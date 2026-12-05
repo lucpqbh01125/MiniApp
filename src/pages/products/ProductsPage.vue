@@ -378,7 +378,7 @@ onBeforeUnmount(stopCarousel)
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 0.83rem;
+  font-size: 0.80rem;
   color: var(--c-white-a88);
   line-height: 1.18rem;
 }
