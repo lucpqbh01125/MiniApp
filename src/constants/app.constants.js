@@ -27,8 +27,6 @@ export const APP_CONFIG = Object.freeze({
 export const STORAGE_KEYS = Object.freeze({
   assignedUserId: 'vnm-assigned-user-v2',
   memberStatePrefix: 'vnm-user-state-v3-',
-  authSession: 'vnm-auth-session-v1',
-  customUsers: 'vnm-custom-users-v1',
   locale: 'vnm-locale-v1',
   notificationsPrefix: 'vnm-notifs-v2-',
   simSettings: 'vnm-notif-sim-v2',
@@ -87,14 +85,10 @@ export const STORE_INFO = Object.freeze({
   name: 'Nông Dược HAI',
   phone: '0900 000 000',
   zaloOA: 'Nông Dược HAI OA',
-  zaloOaId: ENV_CONFIG.zaloOaId || '',
-  zaloPhone: ENV_CONFIG.zaloPhone || '0900000000',
-  zaloUrl: `https://zalo.me/${ENV_CONFIG.zaloOaId || ENV_CONFIG.zaloPhone || '0900000000'}`,
   address: {
     vi: '123 Quốc lộ 30, xã Mỹ Tân, TP. Cao Lãnh, Đồng Tháp',
     en: '123 National Hwy 30, My Tan, Cao Lanh, Dong Thap',
   },
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=123+Quoc+lo+30+My+Tan+Cao+Lanh+Dong+Thap',
   hours: {
     vi: '6:30 – 18:30, tất cả các ngày',
     en: '6:30 AM – 6:30 PM, daily',

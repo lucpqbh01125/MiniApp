@@ -6,16 +6,15 @@ import {
   POINT_BUCKETS,
   ROUTE_PATHS,
 } from '@/constants'
-import { MISSION_TYPES } from '@/mocks'
+import { findDemoUserByCode, MISSION_TYPES } from '@/mocks'
 import {
   appendLedgerEntry,
-  findAnyUserByCode,
   logActivity,
   memberState,
   pushNotification,
   resetMemberState,
 } from '@/stores'
-import { calcSurveyPoints, createId, currentMonthIso, parseScannedQrPayload, todayIso } from '@/utils'
+import { calcSurveyPoints, createId, currentMonthIso, todayIso } from '@/utils'
 import { fail, ok, request, runWithMockAdapter } from './http.client'
 import { missionService } from './mission.service'
 
@@ -43,8 +42,7 @@ export const memberService = {
    * Simulates scanning / entering another user's QR referral code with strict anti-duplicate protection.
    */
   claimReferralCode(rawCode) {
-    const parsed = parseScannedQrPayload(rawCode)
-    const code = parsed.kind === 'member-ref' ? parsed.code : String(rawCode || '').trim().toUpperCase()
+    const code = String(rawCode || '').trim().toUpperCase()
     if (!code) return fail('Vui lòng nhập hoặc quét mã giới thiệu.', 'EMPTY_CODE')
 
     if (code === memberState.referral.code.toUpperCase()) {
@@ -56,9 +54,9 @@ export const memberService = {
       return fail('Mã giới thiệu này đã được xác nhận trước đó (không cộng trùng).', 'ALREADY_CLAIMED')
     }
 
-    const matched = findAnyUserByCode(code)
+    const matched = findDemoUserByCode(code)
     if (!matched) {
-      return fail('Không tìm thấy mã thành viên hợp lệ (ví dụ: VNM-TA419).', 'CODE_NOT_FOUND')
+      return fail('Không tìm thấy mã thành viên hợp lệ (ví dụ: VNM-MAI419).', 'CODE_NOT_FOUND')
     }
 
     if (!memberState.referral.claimedCodes) memberState.referral.claimedCodes = []

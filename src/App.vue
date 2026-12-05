@@ -17,9 +17,8 @@ import {
   useToast,
 } from '@/composables'
 import { APP_CONFIG, ROUTE_PATHS } from '@/constants'
-import LoginScreen from '@/pages/auth/LoginScreen.vue'
-import { memberService, notificationService, wait } from '@/services'
-import { chatbotState, isAuthenticated, notificationState, pendingRefCode } from '@/stores'
+import { notificationService, wait } from '@/services'
+import { chatbotState, notificationState } from '@/stores'
 
 const route = useRoute()
 const router = useRouter()
@@ -122,32 +121,9 @@ watch(
   { immediate: true },
 )
 
-function captureIncomingReferral(refParam) {
-  const fromSearch =
-    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('ref') : ''
-  const raw = String(refParam || fromSearch || '').trim().toUpperCase()
-  if (!raw) return
-
-  if (!isAuthenticated.value) {
-    pendingRefCode.value = raw
-    return
-  }
-
-  const res = memberService.claimReferralCode(raw)
-  if (res.ok) {
-    notify(`Quét thành công mã QR của ${res.data.targetUser.name} (+${res.data.points} điểm)!`)
-  }
-  const nextQuery = { ...route.query }
-  delete nextQuery.ref
-  router.replace({ path: route.path, query: nextQuery }).catch(() => {})
-}
-
 watch(
-  () => [route.query.notif, route.query.chat, route.query.ref],
-  ([n, c, refCode]) => {
-    if (refCode || (typeof window !== 'undefined' && window.location.search.includes('ref='))) {
-      captureIncomingReferral(refCode)
-    }
+  () => [route.query.notif, route.query.chat],
+  ([n, c]) => {
     if (n === '1') notifOpen.value = true
     if (c === '1') chatbotState.open = true
   },
@@ -197,54 +173,48 @@ watch(
           </span>
         </div>
 
-        <LoginScreen v-if="!isAuthenticated" />
+        <AppHeader
+          :drawer-open="drawerOpen"
+          :notif-open="notifOpen"
+          :scrolled="scrolled"
+          @open-drawer="drawerOpen = true"
+          @open-notifications="notifOpen = true"
+        />
 
-        <template v-else>
-          <AppHeader
-            :drawer-open="drawerOpen"
-            :notif-open="notifOpen"
-            :scrolled="scrolled"
-            @open-drawer="drawerOpen = true"
-            @open-notifications="notifOpen = true"
-          />
+        <div
+          v-if="pullDistance > 0 || refreshing"
+          class="ptr-indicator"
+          :style="{ blockSize: `${(pullDistance / 14).toFixed(4)}rem` }"
+          role="status"
+          aria-live="polite"
+        >
+          <BaseIcon name="refresh" :size="16" :class="{ 'ptr-spin': refreshing }" />
+          <span>{{ refreshing ? t('common.refreshing') : t('common.pullRefresh') }}</span>
+        </div>
 
-          <div
-            v-if="pullDistance > 0 || refreshing"
-            class="ptr-indicator"
-            :style="{ blockSize: `${(pullDistance / 14).toFixed(4)}rem` }"
-            role="status"
-            aria-live="polite"
-          >
-            <BaseIcon name="refresh" :size="16" :class="{ 'ptr-spin': refreshing }" />
-            <span>{{ refreshing ? t('common.refreshing') : t('common.pullRefresh') }}</span>
+        <main id="main" tabindex="-1">
+          <div v-if="refreshing" class="page stack">
+            <BaseSkeleton height="13.5714rem" radius="1.7143rem" />
+            <BaseSkeleton height="6rem" radius="1.4286rem" />
+            <div class="sk-grid">
+              <BaseSkeleton height="11.4286rem" radius="1.4286rem" />
+              <BaseSkeleton height="11.4286rem" radius="1.4286rem" />
+            </div>
           </div>
 
-          <main id="main" tabindex="-1">
-            <div v-if="refreshing" class="page stack">
-              <BaseSkeleton height="13.5714rem" radius="1.7143rem" />
-              <BaseSkeleton height="6rem" radius="1.4286rem" />
-              <div class="sk-grid">
-                <BaseSkeleton height="11.4286rem" radius="1.4286rem" />
-                <BaseSkeleton height="11.4286rem" radius="1.4286rem" />
-              </div>
-            </div>
+          <RouterView v-else v-slot="{ Component }">
+            <Transition :name="transitionName" mode="out-in">
+              <component :is="Component" :key="route.path" />
+            </Transition>
+          </RouterView>
+        </main>
 
-            <RouterView v-else v-slot="{ Component }">
-              <Transition :name="transitionName" mode="out-in">
-                <component :is="Component" :key="route.path" />
-              </Transition>
-            </RouterView>
-          </main>
-
-          <AppBottomNav />
-        </template>
+        <AppBottomNav />
       </div>
 
-      <template v-if="isAuthenticated">
-        <ChatbotWidget />
-        <NotificationSheet :open="notifOpen" @close="notifOpen = false" @retry="notifPolling.retryNow()" />
-        <AppDrawer :open="drawerOpen" @close="drawerOpen = false" />
-      </template>
+      <ChatbotWidget />
+      <NotificationSheet :open="notifOpen" @close="notifOpen = false" @retry="notifPolling.retryNow()" />
+      <AppDrawer :open="drawerOpen" @close="drawerOpen = false" />
     </div>
 
     <div

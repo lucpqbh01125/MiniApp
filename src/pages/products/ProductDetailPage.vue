@@ -20,24 +20,6 @@ const reviews = computed(() => reviewService.listByProduct(route.params.id))
 const stats = computed(() => calcReviewStats(memberState.reviews, route.params.id))
 const similar = computed(() => productService.getRelated(product.value, 4))
 const isNewProduct = computed(() => Boolean(product.value?.badges.includes('Sản phẩm mới')))
-
-const inquiryText = computed(() =>
-  product.value
-    ? t('products.contactQuote', {
-        name: product.value.name,
-        crop: memberState.farm.crop.toLowerCase(),
-        area: memberState.farm.area,
-      })
-    : '',
-)
-
-function onOpenZalo() {
-  contact.openZaloChat({
-    message: inquiryText.value,
-    productName: product.value?.name || '',
-    toastMessage: t('products.zaloOpenedToast'),
-  })
-}
 </script>
 
 <template>
@@ -51,11 +33,11 @@ function onOpenZalo() {
       <BaseDialog :open="contact.open.value" :title="t('products.contactTitle')" @close="contact.hide()">
         <p>{{ t('products.contactIntro') }} <strong>{{ STORE_INFO.zaloOA }}</strong>:</p>
         <blockquote class="quote">
-          {{ inquiryText }}
+          {{ t('products.contactQuote', { name: product.name, crop: memberState.farm.crop.toLowerCase(), area: memberState.farm.area }) }}
         </blockquote>
         <template #actions>
-          <BaseButton variant="secondary" icon="phone" @click="contact.callHotline()">{{ t('common.call') }}</BaseButton>
-          <BaseButton icon="chat" @click="onOpenZalo">{{ t('products.openZalo') }}</BaseButton>
+          <BaseButton variant="ghost" @click="contact.hide()">{{ t('common.later') }}</BaseButton>
+          <BaseButton @click="contact.openZaloDemo(t('products.zaloDemoToast'))">{{ t('products.openZalo') }}</BaseButton>
         </template>
       </BaseDialog>
     </template>
