@@ -7,6 +7,9 @@ const rawModels = String(
   .filter(Boolean)
 
 const geminiApiKey = String(import.meta.env.VITE_GEMINI_API_KEY || '').trim()
+const zaloOaId = String(import.meta.env.VITE_ZALO_OA_ID || '').trim()
+const zaloPhone = String(import.meta.env.VITE_ZALO_PHONE || '').replace(/\D+/g, '')
+const zaloAppId = String(import.meta.env.VITE_ZALO_APP_ID || '').trim()
 
 export const ENV_CONFIG = Object.freeze({
   appName: String(import.meta.env.VITE_APP_NAME || 'Nông Dược HAI').trim(),
@@ -18,4 +21,7 @@ export const ENV_CONFIG = Object.freeze({
     import.meta.env.VITE_GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta/models',
   ).replace(/\/+$/, ''),
   geminiModels: Object.freeze(rawModels.length ? rawModels : ['gemini-3.1-flash-lite']),
+  zaloOaId,
+  zaloPhone,
+  zaloAppId,
 })

@@ -2,10 +2,14 @@
 import { BaseButton, BaseCard, BaseIcon } from '@/components/base'
 import { useI18n } from '@/composables'
 import { STORE_INFO } from '@/constants'
+import { zaloService } from '@/services'
 
 const emit = defineEmits(['contact'])
-const { t, pickLocale } = useI18n()
-const telHref = `tel:${STORE_INFO.phone.replace(/\s+/g, '')}`
+const { isVi, t, pickLocale } = useI18n()
+
+function onCall() {
+  zaloService.makePhoneCall(STORE_INFO.phone)
+}
 </script>
 
 <template>
@@ -15,6 +19,9 @@ const telHref = `tel:${STORE_INFO.phone.replace(/\s+/g, '')}`
       <li class="list-row">
         <span class="lg-ico lg-sm lg-rose"><BaseIcon name="pin" :size="18" /></span>
         <span class="grow"><strong>{{ t('about.addressLabel') }}</strong><small>{{ pickLocale(STORE_INFO.address) }}</small></span>
+        <BaseButton :href="STORE_INFO.mapsUrl" target="_blank" rel="noopener noreferrer" variant="secondary" size="sm">
+          {{ isVi ? 'Chỉ đường' : 'Map' }}
+        </BaseButton>
       </li>
       <li class="list-row">
         <span class="lg-ico lg-sm lg-amber"><BaseIcon name="clock" :size="18" /></span>
@@ -23,7 +30,7 @@ const telHref = `tel:${STORE_INFO.phone.replace(/\s+/g, '')}`
       <li class="list-row">
         <span class="lg-ico lg-sm lg-emerald"><BaseIcon name="phone" :size="18" /></span>
         <span class="grow"><strong>{{ t('about.phoneLabel') }}</strong><small>{{ STORE_INFO.phone }}</small></span>
-        <BaseButton :href="telHref" variant="secondary" size="sm">{{ t('common.call') }}</BaseButton>
+        <BaseButton variant="secondary" size="sm" @click="onCall">{{ t('common.call') }}</BaseButton>
       </li>
       <li class="list-row">
         <span class="lg-ico lg-sm lg-sky"><BaseIcon name="chat" :size="18" /></span>

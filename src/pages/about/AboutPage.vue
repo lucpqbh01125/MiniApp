@@ -8,9 +8,18 @@ import AboutJourneyTeamSection from './sections/AboutJourneyTeamSection.vue'
 import AboutStatsSection from './sections/AboutStatsSection.vue'
 import AboutStoreInfoSection from './sections/AboutStoreInfoSection.vue'
 
-const { t } = useI18n()
+const { isVi, t } = useI18n()
 const contact = useContactDialog()
-const telHref = `tel:${STORE_INFO.phone.replace(/\s+/g, '')}`
+
+function onOpenZalo() {
+  const msg = isVi.value
+    ? `Chào ${STORE_INFO.zaloOA}, mình cần tư vấn sản phẩm và chăm sóc mùa vụ.`
+    : `Hello ${STORE_INFO.zaloOA}, I need seasonal product advice.`
+  contact.openZaloChat({
+    message: msg,
+    toastMessage: t('products.zaloOpenedToast'),
+  })
+}
 </script>
 
 <template>
@@ -24,8 +33,12 @@ const telHref = `tel:${STORE_INFO.phone.replace(/\s+/g, '')}`
     <BaseDialog :open="contact.open.value" :title="t('about.contactDialogTitle')" @close="contact.hide()">
       <p>{{ t('about.contactDialogDesc', { oa: STORE_INFO.zaloOA }) }}</p>
       <template #actions>
-        <BaseButton variant="ghost" @click="contact.hide()">{{ t('common.later') }}</BaseButton>
-        <BaseButton :href="telHref">{{ t('common.callNow') }}</BaseButton>
+        <BaseButton variant="secondary" icon="phone" @click="contact.callHotline()">
+          {{ t('common.callNow') }}
+        </BaseButton>
+        <BaseButton icon="chat" @click="onOpenZalo">
+          {{ t('products.openZalo') }}
+        </BaseButton>
       </template>
     </BaseDialog>
   </div>

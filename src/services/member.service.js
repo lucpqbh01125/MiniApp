@@ -56,7 +56,7 @@ export const memberService = {
 
     const matched = findDemoUserByCode(code)
     if (!matched) {
-      return fail('Không tìm thấy mã thành viên hợp lệ (ví dụ: VNM-MAI419).', 'CODE_NOT_FOUND')
+      return fail('Không tìm thấy mã thành viên hợp lệ (ví dụ: VNM-TA419).', 'CODE_NOT_FOUND')
     }
 
     if (!memberState.referral.claimedCodes) memberState.referral.claimedCodes = []

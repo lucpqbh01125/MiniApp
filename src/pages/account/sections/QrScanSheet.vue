@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseButton, BaseIcon } from '@/components/base'
 import { useI18n, useToast } from '@/composables'
-import { memberService } from '@/services'
+import { memberService, zaloService } from '@/services'
 import { activeUserId, allDemoUsers } from '@/stores'
 
 const props = defineProps({ open: Boolean })
@@ -39,6 +39,13 @@ function stopCamera() {
 
 async function startCamera() {
   camError.value = ''
+  if (zaloService.isZaloMiniApp()) {
+    const zmpScan = await zaloService.scanQRCode()
+    if (zmpScan.ok && zmpScan.data?.content) {
+      submitCode(zmpScan.data.content)
+      return
+    }
+  }
   if (!navigator.mediaDevices?.getUserMedia) {
     camError.value = isVi.value
       ? 'Trình duyệt không hỗ trợ Camera. Bạn hãy nhập mã thủ công bên dưới.'

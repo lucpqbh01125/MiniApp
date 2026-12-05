@@ -85,10 +85,14 @@ export const STORE_INFO = Object.freeze({
   name: 'Nông Dược HAI',
   phone: '0900 000 000',
   zaloOA: 'Nông Dược HAI OA',
+  zaloOaId: ENV_CONFIG.zaloOaId || '',
+  zaloPhone: ENV_CONFIG.zaloPhone || '0900000000',
+  zaloUrl: `https://zalo.me/${ENV_CONFIG.zaloOaId || ENV_CONFIG.zaloPhone || '0900000000'}`,
   address: {
     vi: '123 Quốc lộ 30, xã Mỹ Tân, TP. Cao Lãnh, Đồng Tháp',
     en: '123 National Hwy 30, My Tan, Cao Lanh, Dong Thap',
   },
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=123+Quoc+lo+30+My+Tan+Cao+Lanh+Dong+Thap',
   hours: {
     vi: '6:30 – 18:30, tất cả các ngày',
     en: '6:30 AM – 6:30 PM, daily',

@@ -1,7 +1,9 @@
+import { zaloService } from '@/services'
 import { useToast } from './useToast'
 
 /**
- * Composable chia sẻ nội dung (Web Share API) kèm fallback sao chép clipboard dùng chung.
+ * Composable chia sẻ nội dung hỗ trợ đồng thời Zalo Mini App (openShareSheet),
+ * Web Share API (mở bảng chia sẻ có Zalo trên iOS/Android) và sao chép clipboard.
  */
 export function useShare() {
   const { notify } = useToast()
@@ -18,16 +20,20 @@ export function useShare() {
   }
 
   async function shareContent({ title, text, url, fallbackText, copiedMsg, errorMsg }) {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, text, url })
-        return true
+    const res = await zaloService.shareViaZalo({
+      title,
+      text: text || fallbackText,
+      url,
+    })
+    if (res.cancelled) return false
+    if (res.ok) {
+      if (res.method === 'clipboard' && copiedMsg) {
+        notify(copiedMsg)
       }
-      return await copyText(fallbackText || url || text || '', copiedMsg, errorMsg)
-    } catch {
-      // Người dùng hủy hộp thoại chia sẻ.
-      return false
+      return true
     }
+    if (errorMsg) notify(errorMsg, 'error')
+    return false
   }
 
   return {
