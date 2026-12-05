@@ -269,11 +269,7 @@ function onReset() {
               <h2>{{ t('chatbot.title') }}</h2>
               <p class="chat-status">
                 <i class="live-dot" :class="{ warn: Boolean(chatbotState.lastApiError) }"></i>
-                {{
-                  chatbotState.activeModel
-                    ? `Trực tuyến · AI thông minh`
-                    : t('chatbot.statusOnline')
-                }}
+                {{ t('chatbot.statusOnline') }}
               </p>
             </div>
           </div>

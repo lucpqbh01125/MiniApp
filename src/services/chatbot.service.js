@@ -847,16 +847,23 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
       parts: [{ text: typeof m.text === 'string' ? m.text : m.text.vi }],
     }))
 
-  const payload = JSON.stringify({
-    systemInstruction: { parts: [{ text: systemPrompt }] },
-    contents: [...recentHistory, { role: 'user', parts: [{ text: userText }] }],
-    generationConfig: { temperature: 0.78, topP: 0.92, maxOutputTokens: 260 },
-  })
+  const baseGenConfig = { temperature: 0.8, topP: 0.92, maxOutputTokens: 420 }
 
   let lastErr = ''
   for (const model of ENV_CONFIG.geminiModels) {
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 8000)
+    const timer = setTimeout(() => controller.abort(), 9000)
+
+    const genConfig =
+      /(2\.5|3\.)/.test(model)
+        ? { ...baseGenConfig, thinkingConfig: { thinkingBudget: 0 } }
+        : baseGenConfig
+
+    const payload = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [...recentHistory, { role: 'user', parts: [{ text: userText }] }],
+      generationConfig: genConfig,
+    })
 
     try {
       const res = await fetch(`${ENV_CONFIG.geminiApiBase}/${model}:streamGenerateContent?alt=sse`, {
@@ -897,10 +904,11 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
           }
         }
         if (combined.trim()) {
-          if (onChunk) onChunk(combined.trim())
+          const cleanText = combined.replace(/\*\*/g, '').trim()
+          if (onChunk) onChunk(cleanText)
           chatbotState.activeModel = model
           chatbotState.lastApiError = ''
-          return combined.trim()
+          return cleanText
         }
         continue
       }
@@ -927,7 +935,7 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
             const piece = json?.candidates?.[0]?.content?.parts?.[0]?.text
             if (piece) {
               fullText += piece
-              if (onChunk) onChunk(fullText)
+              if (onChunk) onChunk(fullText.replace(/\*\*/g, ''))
             }
           } catch {
             // partial JSON line
@@ -936,7 +944,7 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
       }
 
       clearTimeout(timer)
-      const trimmed = fullText.trim()
+      const trimmed = fullText.replace(/\*\*/g, '').trim()
       if (!trimmed) {
         lastErr = `${model} (phản hồi rỗng)`
         continue
