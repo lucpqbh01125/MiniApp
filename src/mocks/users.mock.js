@@ -8,7 +8,7 @@ export const DEMO_USERS = [
     user: {
       id: 'u-minh',
       name: 'Đào Tuấn Minh',
-      age: 32,
+      age: 21,
       bio: 'Chủ vườn sầu riêng Ri6 & Monthong 2 ha tại Đắk Lắk. Đam mê canh tác hữu cơ bền vững.',
       avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.MINH),
       avatarTone: 'linear-gradient(135deg, #10B981, #0D9488)',
@@ -70,7 +70,7 @@ export const DEMO_USERS = [
     user: {
       id: 'u-tuananh',
       name: 'Nguyễn Tuấn Anh',
-      age: 30,
+      age: 22,
       bio: 'Trồng 3,5 ha cà phê Robusta đặc sản tại Bảo Lộc, Lâm Đồng. Quan tâm phân hữu cơ vi sinh & quản lý rệp sáp.',
       avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.TUANANH),
       avatarTone: 'linear-gradient(135deg, #F59E0B, #EA580C)',
@@ -130,7 +130,7 @@ export const DEMO_USERS = [
     user: {
       id: 'u-luc',
       name: 'Phạm Quý Lực',
-      age: 29,
+      age: 22,
       bio: 'Canh tác 4 ha lúa chất lượng cao ST25 tại Đồng Tháp. Ưu tiên giải pháp phòng đạo ôn & rầy nâu an toàn.',
       avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.LUC),
       avatarTone: 'linear-gradient(135deg, #0EA5E9, #2563EB)',
@@ -182,7 +182,7 @@ export const DEMO_USERS = [
     user: {
       id: 'u-trang',
       name: 'Nguyễn Thị Huyền Trang',
-      age: 27,
+      age: 22,
       bio: 'Nhà vườn trẻ trồng 1,5 ha hồ tiêu hữu cơ kết hợp cây ăn trái tại Chư Sê, Gia Lai.',
       avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.TRANG),
       avatarTone: 'linear-gradient(135deg, #8B5CF6, #EC4899)',
@@ -233,7 +233,7 @@ export const DEMO_USERS = [
     user: {
       id: 'u-khanh',
       name: 'Nguyễn Viết Khánh',
-      age: 34,
+      age: 22,
       bio: 'Trồng 2,8 ha sầu riêng & mít Thái tại Cai Lậy, Tiền Giang. Hội viên Vàng kỳ cựu.',
       avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.KHANH),
       avatarTone: 'linear-gradient(135deg, #14B8A6, #047857)',
