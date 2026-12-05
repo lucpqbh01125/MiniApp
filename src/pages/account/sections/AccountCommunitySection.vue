@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { BaseBadge, BaseButton, BaseCard, BaseIcon, BaseTabs } from '@/components/base'
 import { useFormat, useI18n, useShare, useToast } from '@/composables'
 import { LOCALES, STORE_INFO } from '@/constants'
-import { zaloService } from '@/services'
+import { authService, zaloService } from '@/services'
 import { memberState } from '@/stores'
 
 const { isVi, locale, t, setLocale } = useI18n()
@@ -87,6 +87,11 @@ function onShareZalo() {
     errorMsg: t('referral.copyFailed'),
   })
 }
+
+function onLogout() {
+  authService.logout()
+  notify(isVi.value ? 'Đã đăng xuất tài khoản.' : 'Signed out.')
+}
 </script>
 
 <template>
@@ -163,6 +168,12 @@ function onShareZalo() {
         </div>
       </div>
     </BaseCard>
+
+    <BaseCard padded class="logout-card stagger-in" style="--i: 6">
+      <BaseButton variant="ghost" block size="sm" icon="back" class="logout-btn" @click="onLogout">
+        {{ isVi ? 'Đăng xuất / Đổi tài khoản' : 'Sign out / Switch account' }}
+      </BaseButton>
+    </BaseCard>
   </section>
 </template>
 
@@ -228,4 +239,6 @@ function onShareZalo() {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5714rem;
 }
+.logout-card { padding-block: 0.5rem; }
+.logout-btn { color: #dc2626 !important; font-weight: 760; }
 </style>

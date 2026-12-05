@@ -1,59 +1,63 @@
 <script setup>
-// Mã QR minh họa (không quét được) sinh từ chuỗi mã – chỉ để thể hiện bố cục.
-import { computed } from 'vue'
+import { ref, watchEffect } from 'vue'
+import QRCode from 'qrcode'
 
 const props = defineProps({
   value: { type: String, required: true },
-  size: { type: Number, default: 168 },
+  size: { type: Number, default: 176 },
 })
 
-const MATRIX_SIZE = 21
-const FINDERS = [
-  [0, 0],
-  [MATRIX_SIZE - 7, 0],
-  [0, MATRIX_SIZE - 7],
-]
+const dataUrl = ref('')
 
-const cells = computed(() => {
-  let h = 2166136261
-  for (const ch of props.value) {
-    h ^= ch.charCodeAt(0)
-    h = Math.imul(h, 16777619)
+watchEffect(async () => {
+  const text = String(props.value || '').trim()
+  if (!text) {
+    dataUrl.value = ''
+    return
   }
-  const out = []
-  const isFinder = (x, y) => FINDERS.some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7)
-  for (let y = 0; y < MATRIX_SIZE; y++) {
-    for (let x = 0; x < MATRIX_SIZE; x++) {
-      if (isFinder(x, y)) continue
-      h ^= h << 13
-      h ^= h >>> 17
-      h ^= h << 5
-      if ((h >>> 0) % 100 < 46) out.push([x, y])
-    }
+  try {
+    dataUrl.value = await QRCode.toDataURL(text, {
+      width: Math.max(240, props.size * 2),
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#143d27',
+        light: '#ffffff',
+      },
+    })
+  } catch {
+    dataUrl.value = ''
   }
-  return out
 })
 </script>
 
 <template>
-  <svg
-    :width="size"
-    :height="size"
-    :viewBox="`-2 -2 ${MATRIX_SIZE + 4} ${MATRIX_SIZE + 4}`"
-    role="img"
-    :aria-label="`Mã QR minh họa cho mã ${value}`"
-    class="qr"
-  >
-    <rect x="-2" y="-2" :width="MATRIX_SIZE + 4" :height="MATRIX_SIZE + 4" fill="#fff" />
-    <g v-for="([fx, fy], i) in FINDERS" :key="i">
-      <rect :x="fx" :y="fy" width="7" height="7" fill="#143d27" />
-      <rect :x="fx + 1" :y="fy + 1" width="5" height="5" fill="#fff" />
-      <rect :x="fx + 2" :y="fy + 2" width="3" height="3" fill="#143d27" />
-    </g>
-    <rect v-for="([x, y], i) in cells" :key="`c${i}`" :x="x" :y="y" width="1" height="1" fill="#143d27" />
-  </svg>
+  <div class="qr-wrap" :style="{ inlineSize: `${size}px`, blockSize: `${size}px` }">
+    <img
+      v-if="dataUrl"
+      :src="dataUrl"
+      :width="size"
+      :height="size"
+      :alt="`Mã QR cho ${value}`"
+      class="qr"
+    />
+  </div>
 </template>
 
 <style scoped>
-.qr { border-radius: 0.8571rem; border: 0.0714rem solid var(--line); }
+.qr-wrap {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 0.25rem;
+  box-shadow: 0 0.4286rem 1.2857rem rgba(10, 38, 24, 0.16);
+}
+.qr {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0.7857rem;
+  image-rendering: pixelated;
+}
 </style>

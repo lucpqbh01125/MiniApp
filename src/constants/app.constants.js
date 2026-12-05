@@ -27,6 +27,8 @@ export const APP_CONFIG = Object.freeze({
 export const STORAGE_KEYS = Object.freeze({
   assignedUserId: 'vnm-assigned-user-v2',
   memberStatePrefix: 'vnm-user-state-v3-',
+  authSession: 'vnm-auth-session-v1',
+  customUsers: 'vnm-custom-users-v1',
   locale: 'vnm-locale-v1',
   notificationsPrefix: 'vnm-notifs-v2-',
   simSettings: 'vnm-notif-sim-v2',
