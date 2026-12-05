@@ -17,7 +17,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'green',
     badges: ['Bán chạy'],
     crops: ['Lúa', 'Rau màu', 'Cây ăn trái', 'Cà phê'],
-    short: 'Phân hỗn hợp một hạt tan nhanh, cân đối Đạm – Lân – Kali và vi lượng TE giúp bật chồi khỏe, đẻ nhánh đều, xanh lá dày.',
+    short: 'Phân một hạt tan nhanh, cân đối Đạm Lân Kali và TE giúp bật chồi, dày lá.',
     description: 'Phân bón hỗn hợp một hạt cao cấp, tan đều nhanh, không vón cục. Bổ sung cân đối Đạm – Lân – Kali giúp cây kiến thiết khung tán khỏe, đẻ nhánh tập trung và phục hồi nhanh sau thu hoạch.',
     specs: [
       ['Dạng', 'Hạt phức hợp tan nhanh'],
@@ -48,7 +48,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'brown',
     badges: ['+5 điểm/bao', 'Mùa vụ ×2'],
     crops: ['Sầu riêng', 'Cà phê', 'Rau màu', 'Cây ăn trái'],
-    short: 'Cải tạo đất chai cứng, bổ sung hữu cơ ≥15%, Humic và vi sinh nuôi rễ tơ khỏe.',
+    short: 'Cải tạo đất chai cứng, bổ sung hữu cơ ≥15%, Humic và vi sinh nuôi rễ khỏe.',
     description: 'Phân hữu cơ vi sinh lên men tự nhiên giàu chất hữu cơ (OM ≥ 15%), axit humic và chủng vi sinh vật phân giải lân/xenlulo giúp hạ phèn, giải độc đất chai cứng và nuôi bộ rễ tơ khỏe bền.',
     specs: [
       ['Dạng', 'Viên nở / bột mịn'],
@@ -79,7 +79,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'sand',
     badges: ['Mùa vụ ×2'],
     crops: ['Sầu riêng', 'Cây ăn trái', 'Cà phê', 'Lúa'],
-    short: 'Kali Sunfat tinh khiết không Clo giúp lên cơm vàng đậm, ngọt trái, chắc hạt, hạn chế sượng và nứt trái sầu riêng.',
+    short: 'Kali Sunfat không Clo giúp lên cơm vàng đậm, ngọt trái, chắc hạt, chống nứt sượng.',
     description: 'Kali trắng dạng tinh thể tan hoàn toàn, không chứa Clo (Cl < 1%), chuyên dùng giai đoạn nuôi trái lớn, lên cơm và vô gạo giúp tăng độ Brix, màu sắc đẹp và hạn chế sượng/nứt trái.',
     specs: [
       ['Dạng', 'Tinh thể trắng tan hoàn toàn'],
@@ -172,7 +172,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'green',
     badges: ['+5 điểm/gói'],
     crops: ['Sầu riêng', 'Cây ăn trái', 'Rau màu', 'Lúa'],
-    short: 'Tổng hợp Zn, Fe, Mg, B dạng Chelate EDTA khắc phục vàng lá gân xanh, dày bản lá.',
+    short: 'Tổng hợp Zn, Fe, Mg, B dạng Chelate EDTA khắc phục vàng lá, xanh dày bản lá.',
     description: 'Phân bón vi lượng thế hệ mới dạng Chelate EDTA hấp thu tức thì qua khí khổng, đặc trị hiện tượng vàng lá gân xanh, xoăn đọt non, lá mỏng yếu và giúp tăng diệp lục tố mạnh mẽ.',
     specs: [
       ['Dạng', 'Cốm vi lượng tan nhanh'],
@@ -265,7 +265,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'blue',
     badges: ['Mùa vụ ×2'],
     crops: ['Sầu riêng', 'Rau màu', 'Cà phê', 'Cây ăn trái'],
-    short: 'Bột thấm nước bám dính tốt, phòng thán thư, đốm lá mùa mưa theo nguyên tắc 4 đúng.',
+    short: 'Bột thấm nước bám dính tốt, phòng thán thư, đốm lá mùa mưa chuẩn 4 đúng.',
     description: 'Sản phẩm bảo vệ thực vật dạng bột thấm nước hỗ trợ phòng bệnh do nấm gây hại tán lá trong mùa mưa ẩm. Vui lòng đọc kỹ nhãn và hỏi kỹ thuật viên trước khi sử dụng.',
     specs: [
       ['Dạng', 'Bột thấm nước (72 WP)'],
@@ -296,7 +296,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'blue',
     badges: [],
     crops: ['Lúa'],
-    short: 'Huyền phù đậm đặc mát cây, kiểm soát rầy nâu, rầy lưng trắng hại lúa theo 4 đúng.',
+    short: 'Huyền phù đậm đặc mát cây, kiểm soát rầy nâu, rầy lưng trắng chuẩn 4 đúng.',
     description: 'Thuốc bảo vệ thực vật dạng huyền phù đậm đặc (SC) dùng phòng trừ rầy hại lúa khi mật số vượt ngưỡng kinh tế. Phải sử dụng đúng nhãn, đúng liều và đúng thời gian cách ly.',
     specs: [
       ['Dạng', 'Huyền phù đậm đặc (250 SC)'],
@@ -358,7 +358,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'gold',
     badges: ['Đặt trước +10 điểm'],
     crops: ['Lúa'],
-    short: 'Nảy mầm ≥85%, cứng cây chống đổ ngã, cơm dẻo thơm đặc sản, nhận đặt sớm vụ mới.',
+    short: 'Nảy mầm ≥85%, cứng cây chống đổ ngã, cơm dẻo thơm đặc sản, nhận đặt trước.',
     description: 'Giống lúa ST25 cấp xác nhận đóng bao 10 kg chuẩn chất lượng, sạch cỏ dại, tỉ lệ nảy mầm cao, cứng cây chống đổ ngã tốt. Nhận đăng ký đặt trước tối thiểu 20 ngày để chủ động nguồn giống.',
     specs: [
       ['Cấp giống', 'Cấp xác nhận (Certified Seed)'],
@@ -389,7 +389,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'green',
     badges: [],
     crops: ['Rau màu'],
-    short: 'Hạt giống tuyển chọn nảy mầm ≥88%, lá xanh giòn ngọt, trồng quanh năm sau 25 ngày.',
+    short: 'Hạt giống tuyển chọn nảy mầm ≥88%, lá xanh giòn ngọt, thu hoạch sau 25 ngày.',
     description: 'Bộ hạt giống rau ăn lá chọn lọc (cải ngọt, cải thìa, xà lách, rau muống) đóng gói kín ẩm 50g, tỉ lệ nảy mầm cao, phù hợp cả vườn hộ gia đình và luống sản xuất thương phẩm.',
     specs: [
       ['Dạng', 'Hạt giống tuyển chọn sạch bệnh'],
@@ -420,7 +420,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'green',
     badges: ['Sản phẩm mới', 'Đánh giá +20 điểm'],
     crops: ['Rau màu'],
-    short: 'Giống lai F1 năng suất cao, ra nhiều hoa cái từ gốc đến ngọn, trái suôn thẳng xanh đậm giòn ngọt, kháng sương mai.',
+    short: 'Giống lai F1 sai hoa cái, trái suôn thẳng xanh đậm giòn ngọt, kháng tốt sương mai.',
     description: 'Hạt giống dưa leo lai F1 cao sản, sinh trưởng mạnh, ra nhiều hoa cái, trái thẳng đều dài 16–18 cm, đặc ruột giòn ngọt và chống chịu tốt bệnh sương mai, phấn trắng.',
     specs: [
       ['Cấp giống', 'Giống lai F1 cao sản'],
@@ -451,7 +451,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'sand',
     badges: ['Có thể đổi bằng điểm'],
     crops: [],
-    short: 'Nhựa HDPE dày bền, cần inox 304 kèm béc đồng phun sương mịn và van điều áp êm vai.',
+    short: 'Nhựa HDPE dày bền, cần inox 304, béc đồng phun sương mịn, van điều áp êm vai.',
     description: 'Bình xịt đeo vai chuyên dụng 16 lít vỏ nhựa HDPE dày chống ăn mòn, cần phun inox chắc chắn kèm béc đồng phun sương siêu mịn và quai đeo đệm êm giảm mỏi vai.',
     specs: [
       ['Dung tích', '16 lít'],
@@ -482,7 +482,7 @@ const RAW_PRODUCTS_MOCK = [
     tint: 'sand',
     badges: ['Có thể đổi bằng điểm'],
     crops: ['Sầu riêng', 'Cà phê', 'Cây ăn trái'],
-    short: 'Lưỡi thép carbon SK5 Nhật Bản tôi cứng sắc bén, cắt ngọt cành tươi đến 22mm không dập vỏ gỗ giúp vết tỉa mau liền sẹo.',
+    short: 'Lưỡi thép SK5 Nhật sắc bén, cắt ngọt cành đến 22mm không dập vỏ, mau liền sẹo.',
     description: 'Kéo cắt cành chuyên nghiệp lưỡi thép carbon SK5 Nhật Bản tôi cứng chống gỉ, cắt ngọt dứt khoát không làm dập mô vỏ giúp vết cắt mau liền sẹo, tay cầm bọc cao su chống trượt có chốt khóa đồng.',
     specs: [
       ['Chất liệu lưỡi', 'Thép Carbon SK5 Nhật Bản phủ chống dính'],

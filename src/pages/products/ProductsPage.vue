@@ -303,13 +303,13 @@ onBeforeUnmount(stopCarousel)
   mask-image: radial-gradient(circle at 80% 45%, var(--c-black) 0%, transparent 72%);
 }
 
-/* Strictly locked row height -> 0px layout shift across all 16 products */
+/* Balanced height with overflow guard -> 0px layout shift & zero collision on mobile */
 .st-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 9.7143rem;
   align-items: center;
   gap: 0.7143rem;
-  block-size: 10.8571rem;
+  min-block-size: 11.4286rem;
 }
 
 .st-copy {
@@ -346,11 +346,12 @@ onBeforeUnmount(stopCarousel)
   white-space: nowrap;
 }
 
-/* Exact 5-line rhythm: 1-line title + 4-line desc OR 2-line title + 3-line desc -> zero bottom gap */
+/* Fits 2-line product name + up to 4-line short copy cleanly on narrow mobile viewports */
 .st-meta-slot {
   position: relative;
-  block-size: 6.5714rem;
+  block-size: 7.5rem;
   min-inline-size: 0;
+  overflow: hidden;
 }
 .st-prod-meta {
   position: absolute;
@@ -358,21 +359,28 @@ onBeforeUnmount(stopCarousel)
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 0.2857rem;
+  gap: 0.25rem;
   animation: st-copy-in .28s var(--spring) both;
 }
 .st-prod-meta strong {
-  display: block;
-  font-size: 0.9829rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.96rem;
   font-weight: 800;
   color: var(--c-emerald-12);
-  line-height: 1.2857rem;
+  line-height: 1.25rem;
 }
 .st-prod-meta p {
   margin: 0;
-  font-size: 0.84rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.83rem;
   color: var(--c-white-a88);
-  line-height: 1.2143rem;
+  line-height: 1.18rem;
 }
 
 @keyframes st-copy-in {
