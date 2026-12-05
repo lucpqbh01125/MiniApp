@@ -67,7 +67,7 @@ export const REVIEWS_SEED = [
 ]
 
 export const DEFAULT_USER_SEED = {
-  name: 'Nguyễn Văn An',
+  name: 'Đào Tuấn Minh',
   phone: '0900000286',
   linked: true,
   memberSince: '2026-08-12',
@@ -85,6 +85,6 @@ export const DEFAULT_FARM_SEED = {
 }
 
 export const DEFAULT_REFERRAL_SEED = {
-  code: 'VNM-AN286',
+  code: 'VNM-MINH286',
   invited: [{ name: 'Anh B', status: 'Chờ đơn đầu' }],
 }

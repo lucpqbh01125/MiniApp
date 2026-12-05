@@ -1,22 +1,23 @@
-import { LEDGER_TYPES, POINT_BUCKETS, VOUCHER_SOURCE, VOUCHER_STATUS } from '@/constants'
+import { IMAGE_ASSETS, LEDGER_TYPES, POINT_BUCKETS, VOUCHER_SOURCE, VOUCHER_STATUS } from '@/constants'
+import { resolvePublicImage } from '@/utils'
 import { buildMissionsForUser } from './missions.mock'
 
 export const DEMO_USERS = [
   {
-    id: 'u-an',
+    id: 'u-minh',
     user: {
-      id: 'u-an',
-      name: 'Nguyễn Văn An',
-      age: 42,
+      id: 'u-minh',
+      name: 'Đào Tuấn Minh',
+      age: 32,
       bio: 'Chủ vườn sầu riêng Ri6 & Monthong 2 ha tại Đắk Lắk. Đam mê canh tác hữu cơ bền vững.',
-      avatar: '',
+      avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.MINH),
       avatarTone: 'linear-gradient(135deg, #10B981, #0D9488)',
       phone: '0901 234 286',
       zaloLinked: true,
       memberSince: '2026-08-12',
       qualifyingSpend: 7_200_000,
-      referralCode: 'VNM-AN286',
-      referredBy: { id: 'u-tuan', name: 'Võ Minh Tuấn', code: 'VNM-TUAN934' },
+      referralCode: 'VNM-MINH286',
+      referredBy: { id: 'u-khanh', name: 'Nguyễn Viết Khánh', code: 'VNM-KHANH934' },
     },
     farm: {
       crop: 'Sầu riêng',
@@ -28,10 +29,10 @@ export const DEMO_USERS = [
       agreePhoto: true,
     },
     referral: {
-      code: 'VNM-AN286',
-      claimedCodes: ['VNM-TUAN934'],
+      code: 'VNM-MINH286',
+      claimedCodes: ['VNM-KHANH934'],
       invited: [
-        { name: 'Trần Thị Mai', status: 'Đã hoàn tất (+20 điểm)', date: '2026-09-18' },
+        { name: 'Nguyễn Tuấn Anh', status: 'Đã hoàn tất (+20 điểm)', date: '2026-09-18' },
         { name: 'Anh Bình (Đắk Lắk)', status: 'Chờ đơn đầu', date: '2026-12-03' },
       ],
     },
@@ -50,8 +51,8 @@ export const DEMO_USERS = [
       { id: 'l9', date: '2026-12-03', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.PENDING, points: 20, title: 'Giới thiệu khách mới', detail: 'Chờ đơn đầu của Anh Bình' },
     ],
     myVouchers: [
-      { id: 'g-an-1', title: 'Voucher chăm vườn tháng 12', source: VOUCHER_SOURCE.GIFT, code: 'VNM-GT12-4821', status: VOUCHER_STATUS.AVAILABLE, expires: '2026-12-31', desc: 'Cửa hàng gửi tặng – không trừ điểm.' },
-      { id: 'g-an-2', title: 'Quà chào hội viên', source: VOUCHER_SOURCE.GIFT, code: 'VNM-HELLO-1035', status: VOUCHER_STATUS.USED, expires: '2026-11-30', desc: 'Đã sử dụng tại quầy ngày 12/11/2026.' },
+      { id: 'g-minh-1', title: 'Voucher chăm vườn tháng 12', source: VOUCHER_SOURCE.GIFT, code: 'VNM-GT12-4821', status: VOUCHER_STATUS.AVAILABLE, expires: '2026-12-31', desc: 'Cửa hàng gửi tặng – không trừ điểm.' },
+      { id: 'g-minh-2', title: 'Quà chào hội viên', source: VOUCHER_SOURCE.GIFT, code: 'VNM-HELLO-1035', status: VOUCHER_STATUS.USED, expires: '2026-11-30', desc: 'Đã sử dụng tại quầy ngày 12/11/2026.' },
     ],
     missions: buildMissionsForUser({
       'ms-read-news': { progress: 1 },
@@ -65,20 +66,20 @@ export const DEMO_USERS = [
     ],
   },
   {
-    id: 'u-mai',
+    id: 'u-tuananh',
     user: {
-      id: 'u-mai',
-      name: 'Trần Thị Mai',
-      age: 36,
+      id: 'u-tuananh',
+      name: 'Nguyễn Tuấn Anh',
+      age: 30,
       bio: 'Trồng 3,5 ha cà phê Robusta đặc sản tại Bảo Lộc, Lâm Đồng. Quan tâm phân hữu cơ vi sinh & quản lý rệp sáp.',
-      avatar: '',
+      avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.TUANANH),
       avatarTone: 'linear-gradient(135deg, #F59E0B, #EA580C)',
       phone: '0918 456 419',
       zaloLinked: true,
       memberSince: '2026-04-19',
       qualifyingSpend: 12_400_000,
-      referralCode: 'VNM-MAI419',
-      referredBy: { id: 'u-an', name: 'Nguyễn Văn An', code: 'VNM-AN286' },
+      referralCode: 'VNM-TA419',
+      referredBy: { id: 'u-minh', name: 'Đào Tuấn Minh', code: 'VNM-MINH286' },
     },
     farm: {
       crop: 'Cà phê',
@@ -90,11 +91,11 @@ export const DEMO_USERS = [
       agreePhoto: true,
     },
     referral: {
-      code: 'VNM-MAI419',
-      claimedCodes: ['VNM-AN286'],
+      code: 'VNM-TA419',
+      claimedCodes: ['VNM-MINH286'],
       invited: [
-        { name: 'Lê Quốc Hùng', status: 'Đã hoàn tất (+20 điểm)', date: '2026-07-10' },
-        { name: 'Phạm Ngọc Lan', status: 'Đã hoàn tất (+20 điểm)', date: '2026-10-04' },
+        { name: 'Phạm Quý Lực', status: 'Đã hoàn tất (+20 điểm)', date: '2026-07-10' },
+        { name: 'Nguyễn Thị Huyền Trang', status: 'Đã hoàn tất (+20 điểm)', date: '2026-10-04' },
       ],
     },
     readNewsIds: ['sau-dot-mua', 'chuan-bi-cau-hoi', 'dat-truoc-dong-xuan'],
@@ -102,14 +103,14 @@ export const DEMO_USERS = [
     likedNewsIds: ['sau-dot-mua', 'dat-truoc-dong-xuan'],
     ledger: [
       { id: 'lm1', date: '2026-06-14', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 260, title: 'Mua hàng tại cửa hàng', detail: 'HĐ 0614-102 · Cơ bản +220 · Mùa vụ +40' },
-      { id: 'lm2', date: '2026-07-10', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 20, title: 'Giới thiệu Lê Quốc Hùng', detail: 'Đơn đầu hoàn tất' },
+      { id: 'lm2', date: '2026-07-10', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 20, title: 'Giới thiệu Phạm Quý Lực', detail: 'Đơn đầu hoàn tất' },
       { id: 'lm3', date: '2026-09-22', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 340, title: 'Mua phân hữu cơ đầu vụ', detail: 'HĐ 0922-084 · Hạng Vàng ×1,2' },
-      { id: 'lm4', date: '2026-10-04', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 20, title: 'Giới thiệu Phạm Ngọc Lan', detail: 'Đơn đầu hoàn tất' },
+      { id: 'lm4', date: '2026-10-04', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 20, title: 'Giới thiệu Nguyễn Thị Huyền Trang', detail: 'Đơn đầu hoàn tất' },
       { id: 'lm5', date: '2026-12-01', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.PENDING, points: 30, title: 'Đánh giá sản phẩm mới', detail: 'Chờ duyệt đánh giá' },
     ],
     myVouchers: [
-      { id: 'g-mai-1', title: 'Voucher hạng Vàng cuối năm', source: VOUCHER_SOURCE.GIFT, code: 'VNM-GOLD-9012', status: VOUCHER_STATUS.AVAILABLE, expires: '2026-12-31', desc: 'Ưu đãi đặc quyền hội viên Vàng.' },
-      { id: 'g-mai-2', title: 'Voucher chăm sóc vườn', source: VOUCHER_SOURCE.REDEEM, points: 200, code: 'VNM-R-7731', status: VOUCHER_STATUS.AVAILABLE, expires: '2027-01-15', desc: 'Đổi bằng 200 điểm.' },
+      { id: 'g-ta-1', title: 'Voucher hạng Vàng cuối năm', source: VOUCHER_SOURCE.GIFT, code: 'VNM-GOLD-9012', status: VOUCHER_STATUS.AVAILABLE, expires: '2026-12-31', desc: 'Ưu đãi đặc quyền hội viên Vàng.' },
+      { id: 'g-ta-2', title: 'Voucher chăm sóc vườn', source: VOUCHER_SOURCE.REDEEM, points: 200, code: 'VNM-R-7731', status: VOUCHER_STATUS.AVAILABLE, expires: '2027-01-15', desc: 'Đổi bằng 200 điểm.' },
     ],
     missions: buildMissionsForUser({
       'ms-read-news': { progress: 2, completed: true, completedAt: '2026-11-15' },
@@ -121,24 +122,24 @@ export const DEMO_USERS = [
     recentActivities: [
       { id: 'am-1', date: '2026-12-01', text: 'Gửi đánh giá 5 sao cho Phân hữu cơ vi sinh HAI Bio-Humic' },
       { id: 'am-2', date: '2026-11-22', text: 'Đạt mốc hội viên Hạng Vàng với hệ số tích điểm ×1,2' },
-      { id: 'am-3', date: '2026-10-04', text: 'Nhận +20 điểm thưởng giới thiệu thành công Phạm Ngọc Lan' },
+      { id: 'am-3', date: '2026-10-04', text: 'Nhận +20 điểm thưởng giới thiệu thành công Nguyễn Thị Huyền Trang' },
     ],
   },
   {
-    id: 'u-hung',
+    id: 'u-luc',
     user: {
-      id: 'u-hung',
-      name: 'Lê Quốc Hùng',
-      age: 48,
+      id: 'u-luc',
+      name: 'Phạm Quý Lực',
+      age: 29,
       bio: 'Canh tác 4 ha lúa chất lượng cao ST25 tại Đồng Tháp. Ưu tiên giải pháp phòng đạo ôn & rầy nâu an toàn.',
-      avatar: '',
+      avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.LUC),
       avatarTone: 'linear-gradient(135deg, #0EA5E9, #2563EB)',
       phone: '0939 811 802',
       zaloLinked: true,
       memberSince: '2026-07-10',
       qualifyingSpend: 6_100_000,
-      referralCode: 'VNM-HUNG802',
-      referredBy: { id: 'u-mai', name: 'Trần Thị Mai', code: 'VNM-MAI419' },
+      referralCode: 'VNM-LUC802',
+      referredBy: { id: 'u-tuananh', name: 'Nguyễn Tuấn Anh', code: 'VNM-TA419' },
     },
     farm: {
       crop: 'Lúa',
@@ -150,8 +151,8 @@ export const DEMO_USERS = [
       agreePhoto: false,
     },
     referral: {
-      code: 'VNM-HUNG802',
-      claimedCodes: ['VNM-MAI419'],
+      code: 'VNM-LUC802',
+      claimedCodes: ['VNM-TA419'],
       invited: [
         { name: 'Chú Sáu (Cao Lãnh)', status: 'Chờ đơn đầu', date: '2026-11-29' },
       ],
@@ -165,7 +166,7 @@ export const DEMO_USERS = [
       { id: 'lh3', date: '2026-11-29', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.PENDING, points: 20, title: 'Giới thiệu Chú Sáu', detail: 'Chờ đơn đầu hoàn tất' },
     ],
     myVouchers: [
-      { id: 'g-hung-1', title: 'Ưu đãi đặt giống Đông Xuân', source: VOUCHER_SOURCE.GIFT, code: 'VNM-DX26-3109', status: VOUCHER_STATUS.AVAILABLE, expires: '2026-12-28', desc: 'Áp dụng tại quầy hạt giống.' },
+      { id: 'g-luc-1', title: 'Ưu đãi đặt giống Đông Xuân', source: VOUCHER_SOURCE.GIFT, code: 'VNM-DX26-3109', status: VOUCHER_STATUS.AVAILABLE, expires: '2026-12-28', desc: 'Áp dụng tại quầy hạt giống.' },
     ],
     missions: buildMissionsForUser({
       'ms-read-news': { progress: 1 },
@@ -177,20 +178,20 @@ export const DEMO_USERS = [
     ],
   },
   {
-    id: 'u-lan',
+    id: 'u-trang',
     user: {
-      id: 'u-lan',
-      name: 'Phạm Ngọc Lan',
-      age: 31,
+      id: 'u-trang',
+      name: 'Nguyễn Thị Huyền Trang',
+      age: 27,
       bio: 'Nhà vườn trẻ trồng 1,5 ha hồ tiêu hữu cơ kết hợp cây ăn trái tại Chư Sê, Gia Lai.',
-      avatar: '',
+      avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.TRANG),
       avatarTone: 'linear-gradient(135deg, #8B5CF6, #EC4899)',
       phone: '0977 302 517',
       zaloLinked: true,
       memberSince: '2026-10-04',
       qualifyingSpend: 2_850_000,
-      referralCode: 'VNM-LAN517',
-      referredBy: { id: 'u-mai', name: 'Trần Thị Mai', code: 'VNM-MAI419' },
+      referralCode: 'VNM-TRANG517',
+      referredBy: { id: 'u-tuananh', name: 'Nguyễn Tuấn Anh', code: 'VNM-TA419' },
     },
     farm: {
       crop: 'Hồ tiêu',
@@ -202,20 +203,20 @@ export const DEMO_USERS = [
       agreePhoto: true,
     },
     referral: {
-      code: 'VNM-LAN517',
-      claimedCodes: ['VNM-MAI419'],
+      code: 'VNM-TRANG517',
+      claimedCodes: ['VNM-TA419'],
       invited: [],
     },
     readNewsIds: ['sau-dot-mua', 'chuan-bi-cau-hoi'],
     rewardedNewsIds: ['sau-dot-mua'],
     likedNewsIds: ['chuan-bi-cau-hoi'],
     ledger: [
-      { id: 'll1', date: '2026-10-04', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 10, title: 'Thưởng người được giới thiệu', detail: 'Nhập mã VNM-MAI419' },
+      { id: 'll1', date: '2026-10-04', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 10, title: 'Thưởng người được giới thiệu', detail: 'Nhập mã VNM-TA419' },
       { id: 'll2', date: '2026-10-08', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 85, title: 'Mua chế phẩm Trichoderma', detail: 'HĐ 1008-019 · Cơ bản +85' },
       { id: 'll3', date: '2026-11-12', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 50, title: 'Khảo sát hồ sơ vườn lần đầu', detail: 'Vườn hồ tiêu 1,5 ha' },
     ],
     myVouchers: [
-      { id: 'g-lan-1', title: 'Quà chào hội viên mới', source: VOUCHER_SOURCE.GIFT, code: 'VNM-NEW-5170', status: VOUCHER_STATUS.AVAILABLE, expires: '2027-01-04', desc: 'Tặng riêng cho thành viên mới.' },
+      { id: 'g-trang-1', title: 'Quà chào hội viên mới', source: VOUCHER_SOURCE.GIFT, code: 'VNM-NEW-5170', status: VOUCHER_STATUS.AVAILABLE, expires: '2027-01-04', desc: 'Tặng riêng cho thành viên mới.' },
     ],
     missions: buildMissionsForUser({
       'ms-read-news': { progress: 1 },
@@ -228,19 +229,19 @@ export const DEMO_USERS = [
     ],
   },
   {
-    id: 'u-tuan',
+    id: 'u-khanh',
     user: {
-      id: 'u-tuan',
-      name: 'Võ Minh Tuấn',
-      age: 54,
-      bio: 'Hơn 15 năm trồng 2,8 ha sầu riêng & mít Thái tại Cai Lậy, Tiền Giang. Hội viên Vàng kỳ cựu.',
-      avatar: '',
+      id: 'u-khanh',
+      name: 'Nguyễn Viết Khánh',
+      age: 34,
+      bio: 'Trồng 2,8 ha sầu riêng & mít Thái tại Cai Lậy, Tiền Giang. Hội viên Vàng kỳ cựu.',
+      avatar: resolvePublicImage(IMAGE_ASSETS.AVATARS.KHANH),
       avatarTone: 'linear-gradient(135deg, #14B8A6, #047857)',
       phone: '0908 612 934',
       zaloLinked: true,
       memberSince: '2025-11-02',
       qualifyingSpend: 16_800_000,
-      referralCode: 'VNM-TUAN934',
+      referralCode: 'VNM-KHANH934',
       referredBy: null,
     },
     farm: {
@@ -253,10 +254,10 @@ export const DEMO_USERS = [
       agreePhoto: true,
     },
     referral: {
-      code: 'VNM-TUAN934',
+      code: 'VNM-KHANH934',
       claimedCodes: [],
       invited: [
-        { name: 'Nguyễn Văn An', status: 'Đã hoàn tất (+20 điểm)', date: '2026-08-12' },
+        { name: 'Đào Tuấn Minh', status: 'Đã hoàn tất (+20 điểm)', date: '2026-08-12' },
         { name: 'Anh Hoàng (Tiền Giang)', status: 'Đã hoàn tất (+20 điểm)', date: '2026-09-29' },
       ],
     },
@@ -265,12 +266,12 @@ export const DEMO_USERS = [
     likedNewsIds: ['sau-dot-mua', 'chuong-trinh-mua-mua'],
     ledger: [
       { id: 'lt1', date: '2026-05-10', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 420, title: 'Mua phân Kali & hữu cơ nuôi trái', detail: 'HĐ 0510-301 · Hạng Vàng ×1,2' },
-      { id: 'lt2', date: '2026-08-12', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 20, title: 'Giới thiệu Nguyễn Văn An', detail: 'Đơn đầu hoàn tất' },
+      { id: 'lt2', date: '2026-08-12', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 20, title: 'Giới thiệu Đào Tuấn Minh', detail: 'Đơn đầu hoàn tất' },
       { id: 'lt3', date: '2026-09-29', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 20, title: 'Giới thiệu Anh Hoàng', detail: 'Đơn đầu hoàn tất' },
       { id: 'lt4', date: '2026-11-18', type: LEDGER_TYPES.EARN, bucket: POINT_BUCKETS.AVAILABLE, points: 355, title: 'Mua vật tư chuẩn bị vụ Tết', detail: 'HĐ 1118-412 · Hạng Vàng ×1,2' },
     ],
     myVouchers: [
-      { id: 'g-tuan-1', title: 'Kỹ thuật viên thăm vườn VIP', source: VOUCHER_SOURCE.GIFT, code: 'VNM-VIP-9340', status: VOUCHER_STATUS.AVAILABLE, expires: '2027-02-28', desc: 'Tri ân hội viên Vàng kỳ cựu.' },
+      { id: 'g-khanh-1', title: 'Kỹ thuật viên thăm vườn VIP', source: VOUCHER_SOURCE.GIFT, code: 'VNM-VIP-9340', status: VOUCHER_STATUS.AVAILABLE, expires: '2027-02-28', desc: 'Tri ân hội viên Vàng kỳ cựu.' },
     ],
     missions: buildMissionsForUser({
       'ms-read-news': { progress: 2, completed: true, completedAt: '2026-10-12' },

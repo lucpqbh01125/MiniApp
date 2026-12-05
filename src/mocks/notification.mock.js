@@ -47,19 +47,19 @@ export const NOTIFICATION_POOL = [
   n('nw07', CAT.NEWS, 'book', 'lg-gold', R.NEWS, 'Lưu ý an toàn khi phun thuốc BVTV', 'Đọc kỹ nguyên tắc 4 đúng và thời gian cách ly trước thu hoạch.', 'Safe crop protection reminders', 'Review the 4-Right principles and pre-harvest intervals.', 'An toàn'),
 
   // --- REFERRAL (6) ---
-  n('rf01', CAT.REFERRAL, 'users', 'lg-indigo', R.REFERRAL, 'Chị Trần Thị Mai vừa chia sẻ mã của bạn', 'Liên kết giới thiệu của bạn đang được nhiều nhà vườn Lâm Đồng quan tâm.', 'Tran Thi Mai shared your code', 'Your referral link is gaining traction among Lam Dong growers.', 'Giới thiệu'),
+  n('rf01', CAT.REFERRAL, 'users', 'lg-indigo', R.REFERRAL, 'Nguyễn Tuấn Anh vừa chia sẻ mã của bạn', 'Liên kết giới thiệu của bạn đang được nhiều nhà vườn Lâm Đồng quan tâm.', 'Nguyen Tuan Anh shared your code', 'Your referral link is gaining traction among Lam Dong growers.', 'Giới thiệu'),
   n('rf02', CAT.REFERRAL, 'qr', 'lg-teal', R.REFERRAL, 'Mời 1 nhà vườn mới nhận ngay +20 điểm', 'Người được mời cũng nhận +10 điểm chào mừng ngay khi hoàn tất đơn đầu.', 'Invite a grower for +20 pts', 'Your friend also gets +10 welcome points on their first order.', '+20đ'),
-  n('rf03', CAT.REFERRAL, 'users', 'lg-emerald', R.REFERRAL, 'Lê Quốc Hùng đã liên kết mạng lưới nhà vườn', 'Kết nối qua mã giới thiệu giúp cả hai nhận ưu đãi hội thảo chung.', 'Le Quoc Hung joined the network', 'Referral links unlock shared workshop perks for both growers.', 'Kết nối'),
+  n('rf03', CAT.REFERRAL, 'users', 'lg-emerald', R.REFERRAL, 'Phạm Quý Lực đã liên kết mạng lưới nhà vườn', 'Kết nối qua mã giới thiệu giúp cả hai nhận ưu đãi hội thảo chung.', 'Pham Quy Luc joined the network', 'Referral links unlock shared workshop perks for both growers.', 'Kết nối'),
   n('rf04', CAT.REFERRAL, 'gift', 'lg-amber', R.REFERRAL, 'Thưởng giới thiệu tháng 12 còn 4 suất', 'Mỗi tháng bạn được nhận thưởng tối đa 5 lượt giới thiệu hợp lệ.', '4 referral bonus slots left', 'You can earn up to 5 verified referral bonuses each month.', '4 suất'),
-  n('rf05', CAT.REFERRAL, 'users', 'lg-sky', R.REFERRAL, 'Phạm Ngọc Lan vừa tham gia cộng đồng', 'Nhà vườn hồ tiêu Gia Lai vừa nhập mã giới thiệu từ Chị Mai.', 'Pham Ngoc Lan joined the community', 'A pepper grower from Gia Lai just activated a referral code.', 'Mới'),
+  n('rf05', CAT.REFERRAL, 'users', 'lg-sky', R.REFERRAL, 'Nguyễn Thị Huyền Trang vừa tham gia cộng đồng', 'Nhà vườn hồ tiêu Gia Lai vừa nhập mã giới thiệu từ Nguyễn Tuấn Anh.', 'Nguyen Thi Huyen Trang joined the community', 'A pepper grower from Gia Lai just activated a referral code.', 'Mới'),
   n('rf06', CAT.REFERRAL, 'qr', 'lg-violet', R.ACCOUNT, 'Mã QR cá nhân của bạn đã sẵn sàng', 'Đưa mã QR trong trang Tài khoản để bạn bè quét trực tiếp tại vườn.', 'Your personal QR is ready', 'Show your Account QR code for instant scanning on site.', 'QR'),
 
   // --- USER / COMMUNITY (7) ---
-  n('us01', CAT.USER, 'star', 'lg-gold', R.REVIEWS, 'Trần Thị Mai vừa đánh giá 5★ Phân hữu cơ A', '“Rễ tơ ra khỏe sau 2 tuần bón, đất tơi xốp hơn hẳn vụ trước.”', 'Tran Thi Mai rated Bio-Fertilizer A 5★', '“Stronger feeder roots after 2 weeks, much looser soil.”', '5★'),
-  n('us02', CAT.USER, 'star', 'lg-sky', R.REVIEWS, 'Lê Quốc Hùng khen Lipman 80WG hiệu quả', 'Nhà vườn Đồng Tháp vừa chia sẻ trải nghiệm thực tế vụ lúa Thu Đông.', 'Le Quoc Hung reviewed Lipman 80WG', 'A Dong Thap rice grower shared field results.', 'Đánh giá'),
-  n('us03', CAT.USER, 'users', 'lg-teal', R.EVENTS, 'Võ Minh Tuấn đã đăng ký Hội thảo cà phê', '42 nhà vườn đã giữ chỗ cho buổi chia sẻ kỹ thuật ngày 18/12.', 'Vo Minh Tuan joined the workshop', '42 growers have reserved seats for the Dec 18 workshop.', 'Sự kiện'),
-  n('us04', CAT.USER, 'heart', 'lg-rose', R.REVIEWS, 'Đánh giá của bạn nhận thêm lượt Hữu ích', 'Phạm Ngọc Lan và 2 nhà vườn khác thấy nhận xét của bạn hữu ích.', 'Your review got helpful votes', 'Pham Ngoc Lan and 2 others marked your review helpful.', 'Hữu ích'),
-  n('us05', CAT.USER, 'sprout', 'lg-emerald', R.FARM, 'Gợi ý chăm vườn từ Chú Võ Minh Tuấn', 'Hội viên Vàng Tiền Giang chia sẻ lịch tưới giữ ẩm cho sầu riêng nuôi trái.', 'Care tip from Vo Minh Tuan', 'Gold member shared moisture tips for fruit-filling durian.', 'Chia sẻ'),
+  n('us01', CAT.USER, 'star', 'lg-gold', R.REVIEWS, 'Nguyễn Tuấn Anh vừa đánh giá 5★ Phân hữu cơ', '“Rễ tơ ra khỏe sau 2 tuần bón, đất tơi xốp hơn hẳn vụ trước.”', 'Nguyen Tuan Anh rated Bio-Fertilizer 5★', '“Stronger feeder roots after 2 weeks, much looser soil.”', '5★'),
+  n('us02', CAT.USER, 'star', 'lg-sky', R.REVIEWS, 'Phạm Quý Lực khen giống lúa ST25 hiệu quả', 'Nhà vườn Đồng Tháp vừa chia sẻ trải nghiệm thực tế vụ lúa Thu Đông.', 'Pham Quy Luc reviewed ST25 seeds', 'A Dong Thap rice grower shared field results.', 'Đánh giá'),
+  n('us03', CAT.USER, 'users', 'lg-teal', R.EVENTS, 'Nguyễn Viết Khánh đã đăng ký Hội thảo cà phê', '42 nhà vườn đã giữ chỗ cho buổi chia sẻ kỹ thuật ngày 18/12.', 'Nguyen Viet Khanh joined the workshop', '42 growers have reserved seats for the Dec 18 workshop.', 'Sự kiện'),
+  n('us04', CAT.USER, 'heart', 'lg-rose', R.REVIEWS, 'Đánh giá của bạn nhận thêm lượt Hữu ích', 'Nguyễn Thị Huyền Trang và 2 nhà vườn khác thấy nhận xét của bạn hữu ích.', 'Your review got helpful votes', 'Nguyen Thi Huyen Trang and 2 others marked your review helpful.', 'Hữu ích'),
+  n('us05', CAT.USER, 'sprout', 'lg-emerald', R.FARM, 'Gợi ý chăm vườn từ Nguyễn Viết Khánh', 'Hội viên Vàng Tiền Giang chia sẻ lịch tưới giữ ẩm cho sầu riêng nuôi trái.', 'Care tip from Nguyen Viet Khanh', 'Gold member shared moisture tips for fruit-filling durian.', 'Chia sẻ'),
   n('us06', CAT.USER, 'camera', 'lg-amber', R.CROP_REPORT, 'Kỹ thuật viên đã phản hồi 12 báo cáo hôm nay', 'Gửi ảnh lá hoặc gốc cây rõ nét để được tư vấn trong giờ làm việc.', '12 crop reports answered today', 'Send clear leaf/root photos for timely technician advice.', 'Kỹ thuật'),
   n('us07', CAT.USER, 'users', 'lg-indigo', R.PRODUCTS, 'Sản phẩm được nhà vườn xem nhiều nhất tuần', 'NPK 16-16-8+TE và Hữu cơ HAI Bio-Humic đang dẫn đầu lượt quan tâm.', 'Top viewed products this week', 'NPK 16-16-8+TE and HAI Bio-Humic lead interest.', 'Nổi bật'),
 
@@ -93,15 +93,15 @@ export const NOTIFICATION_POOL = [
  * Distinct initial notification seeds per each of the 5 demo users.
  */
 const USER_INITIAL_IDS = {
-  'u-an': ['p02', 'sy02', 'p04', 'p01', 'rf01'],
-  'u-mai': ['ac02', 'p03', 'us04', 'nw04', 'm01'],
-  'u-hung': ['nw03', 'p06', 'rf03', 'm02', 'sy04'],
-  'u-lan': ['rf05', 'm07', 'nw02', 'cb01', 'sy01'],
-  'u-tuan': ['ac01', 'us03', 'p05', 'nw01', 'sy07'],
+  'u-minh': ['p02', 'sy02', 'p04', 'p01', 'rf01'],
+  'u-tuananh': ['ac02', 'p03', 'us04', 'nw04', 'm01'],
+  'u-luc': ['nw03', 'p06', 'rf03', 'm02', 'sy04'],
+  'u-trang': ['rf05', 'm07', 'nw02', 'cb01', 'sy01'],
+  'u-khanh': ['ac01', 'us03', 'p05', 'nw01', 'sy07'],
 }
 
 export function createInitialNotificationsForUser(userId) {
-  const ids = USER_INITIAL_IDS[userId] || USER_INITIAL_IDS['u-an']
+  const ids = USER_INITIAL_IDS[userId] || USER_INITIAL_IDS['u-minh']
   const now = Date.now()
   return ids.map((id, idx) => {
     const tpl = NOTIFICATION_POOL.find((item) => item.id === id) || NOTIFICATION_POOL[idx]

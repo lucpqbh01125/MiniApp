@@ -580,7 +580,7 @@ export const ARTICLES_MOCK = [
     image: IMAGE_ASSETS.NEWS.N4,
     category: 'Kinh nghiệm nhà vườn',
     title: 'Kinh nghiệm ủ phân chuồng với nấm đối kháng Trichoderma',
-    author: 'Anh Nguyễn Văn An · Đắk Lắk',
+    author: 'Anh Đào Tuấn Minh · Đắk Lắk',
     date: '2026-11-20',
     read: 6,
     views: 386,

@@ -139,7 +139,7 @@ onBeforeUnmount(stopCamera)
                 id="qr-code-in"
                 v-model="manualCode"
                 class="input"
-                placeholder="VD: VNM-MAI419"
+                placeholder="VD: VNM-TA419"
                 autocomplete="off"
               />
               <BaseButton type="submit" size="sm">{{ isVi ? 'Xác nhận' : 'Verify' }}</BaseButton>

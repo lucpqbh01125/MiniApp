@@ -72,6 +72,13 @@ export const IMAGE_ASSETS = Object.freeze({
     E3: 'event-3.jpg',
     E4: 'event-4.jpg',
   }),
+  AVATARS: Object.freeze({
+    MINH: 'nv-minh.jpg',
+    TUANANH: 'nv-tuananh.jpg',
+    LUC: 'nv-luc.jpg',
+    TRANG: 'nv-trang.jpg',
+    KHANH: 'nv-khanh.jpg',
+  }),
 })
 
 export const STORE_INFO = Object.freeze({
