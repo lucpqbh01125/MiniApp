@@ -1,0 +1,120 @@
+@import './colors.css';
+
+:root {
+  color-scheme: light;
+
+  /* 8pt spacing grid & iOS radii */
+  --sp-1: 0.2857rem;
+  --sp-2: 0.5714rem;
+  --sp-3: 0.8571rem;
+  --sp-4: 1.1429rem;
+  --sp-5: 1.4286rem;
+  --sp-6: 1.7143rem;
+  --radius-xl: 1.7143rem;
+  --radius: 1.4286rem;
+  --radius-sm: 0.8571rem;
+
+  /* Spring physics */
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Light Mode — 2026 Vibrant Botanical Super-App */
+  --green-900: var(--c-forest-10);
+  --green-800: var(--c-emerald-2);
+  --green-700: var(--c-forest-1);
+  --green-600: var(--c-emerald-1);
+  --green-100: var(--c-emerald-4);
+  --green-50: var(--c-emerald-5);
+  --leaf: var(--c-emerald-13);
+
+  --sand: var(--c-gold-2);
+  --sand-700: var(--c-amber-2);
+  --gold: var(--c-amber-1);
+  --red: var(--c-rose-11);
+  --red-50: var(--c-rose-5);
+  --blue: var(--c-sky-8);
+  --blue-50: var(--c-sky-4);
+  --indigo: var(--c-indigo-6);
+  --indigo-50: var(--c-indigo-3);
+
+  --ink: var(--c-forest-11);
+  --ink-2: var(--c-neutral-4);
+  --ink-3: var(--c-neutral-5);
+  --line: var(--c-forest-a8-14);
+  --line-strong: var(--c-forest-a14-36);
+
+  --bg: var(--c-emerald-31);
+  --bg-mesh:
+    radial-gradient(85% 32% at 6% 0%, var(--c-emerald-a13-45), transparent 62%),
+    radial-gradient(75% 28% at 96% 2%, var(--c-gold-a14-29), transparent 58%),
+    radial-gradient(60% 24% at 52% 10%, var(--c-sky-a9-17), transparent 60%),
+    var(--c-emerald-31);
+  --surface-2: var(--c-emerald-32);
+  --card: var(--c-white);
+  --card-elevated: var(--c-white);
+  --input-fill: var(--c-forest-a5-39);
+  --glass: var(--c-emerald-a82-46);
+  --glass-tab: var(--c-white-a88);
+  --stage-bg:
+    radial-gradient(60% 50% at 15% 10%, var(--c-emerald-4) 0%, transparent 55%),
+    radial-gradient(55% 45% at 88% 12%, var(--c-gold-2) 0%, transparent 52%),
+    radial-gradient(65% 55% at 50% 100%, var(--c-sky-4) 0%, var(--c-emerald-33) 65%, var(--c-emerald-34) 100%);
+  --skeleton-base: var(--c-emerald-35);
+  --skeleton-shine: var(--c-emerald-36);
+  --art-bg-studio: var(--c-forest-2);
+  --art-bg-green: radial-gradient(80% 80% at 50% 40%, var(--c-forest-12) 0%, var(--c-forest-2) 100%);
+  --art-bg-warm: radial-gradient(80% 80% at 50% 40%, var(--c-forest-13) 0%, var(--c-forest-2) 100%);
+  --art-bg-blue: radial-gradient(80% 80% at 50% 40%, var(--c-teal-7) 0%, var(--c-forest-2) 100%);
+  --art-bg-teal: radial-gradient(80% 80% at 50% 40%, var(--c-teal-8) 0%, var(--c-forest-2) 100%);
+
+  /* Unified Brand Hero Banner Palette (harmonized across Home, Products, Points, Vouchers, Missions) */
+  --banner-brand-bg:
+    radial-gradient(85% 95% at 94% 6%, var(--c-gold-a26-13) 0%, transparent 54%),
+    radial-gradient(80% 90% at 6% 100%, var(--c-emerald-a34-20) 0%, transparent 56%),
+    linear-gradient(138deg, var(--c-forest-14) 0%, var(--c-forest-15) 50%, var(--c-forest-16) 100%);
+  --banner-brand-border: 0.0714rem solid var(--c-gold-a24-14);
+  --banner-brand-shadow:
+    0 1.4286rem 3rem -0.8571rem var(--c-forest-a48-40),
+    inset 0 0.0714rem 0 var(--c-white-a24);
+
+  --shadow-sm: 0 0.1429rem 0.4286rem var(--c-forest-a4-17), 0 0.2857rem 1rem var(--c-forest-a5-39);
+  --shadow: 0 0.2857rem 0.8571rem var(--c-forest-a5-39), 0 0.8571rem 2rem var(--c-forest-a8-14);
+  --shadow-md: 0 0.5714rem 1.5714rem var(--c-forest-a10-15), 0 0.1429rem 0.5714rem var(--c-forest-a5-39);
+  --shadow-lg: 0 1.1429rem 2.8571rem var(--c-forest-a16-41);
+  --neu-inset: inset 0 0.0714rem 0 var(--c-white-a90);
+
+  --target-size: 1.7143rem;
+  --app-max-w: 28.0714rem;
+  --header-h: 3.8571rem;
+  --bottom-h: 5.5714rem;
+
+  /* Unified 2026 Fluid Typography Scale */
+  --fs-xs: 0.8229rem;
+  --fs-sm: 0.9143rem;
+  --fs-body: 1rem;
+  --fs-title: 1.0743rem;
+  --fs-h2: 1.2343rem;
+  --fs-h1: 1.5771rem;
+  --fs-hero: 2.1486rem;
+
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-size: 87.5%;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 3.1429rem;
+  }
+}
+
+
+/* Base rem scale: 1rem = 14px (87.5% of browser 16px default); body renders at 16px visual baseline */
+html { font-size: 87.5%; }
+body { font-size: 1.1429rem; }

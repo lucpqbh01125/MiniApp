@@ -1,0 +1,6 @@
+export * from './catalog.mock'
+export * from './loyalty.mock'
+export * from './community.mock'
+export * from './notification.mock'
+export * from './missions.mock'
+export * from './users.mock'

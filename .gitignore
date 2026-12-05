@@ -1,0 +1,15 @@
+# Dependencies & Build
+node_modules/
+dist/
+*.log
+
+# Environment secrets (NEVER push real keys to Git)
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

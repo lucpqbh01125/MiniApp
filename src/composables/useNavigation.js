@@ -1,0 +1,26 @@
+import { useRoute, useRouter } from 'vue-router'
+import { ROUTE_PATHS } from '@/constants'
+
+/**
+ * Composable điều hướng dùng chung cho web giả mobile (quay lại, đồng bộ query param).
+ */
+export function useNavigation() {
+  const route = useRoute()
+  const router = useRouter()
+
+  function goBack(fallbackPath = ROUTE_PATHS.HOME) {
+    if (window.history.length > 1) router.back()
+    else router.push(fallbackPath)
+  }
+
+  function replaceQuery(patch) {
+    router.replace({ query: { ...route.query, ...patch } })
+  }
+
+  return {
+    route,
+    router,
+    goBack,
+    replaceQuery,
+  }
+}

@@ -1,0 +1,130 @@
+import { computed, reactive, watch } from 'vue'
+import { POLLING_PHASES, STORAGE_KEYS } from '@/constants'
+import { createInitialNotificationsForUser } from '@/mocks'
+import { createId, playChime, safeStorageGet, safeStorageSet } from '@/utils'
+import { activeUserId } from './member.store'
+
+function loadNotifsForUser(userId) {
+  const saved = safeStorageGet(`${STORAGE_KEYS.notificationsPrefix}${userId}`)
+  if (Array.isArray(saved) && saved.length) return saved
+  return createInitialNotificationsForUser(userId)
+}
+
+function loadSimSettings() {
+  const saved = safeStorageGet(STORAGE_KEYS.simSettings)
+  if (saved && typeof saved === 'object') {
+    return {
+      enabled: saved.enabled !== false,
+      stepIndex: Number(saved.stepIndex) || 0,
+      usedIds: Array.isArray(saved.usedIds) ? saved.usedIds : [],
+      resetNonce: 0,
+    }
+  }
+  return { enabled: true, stepIndex: 0, usedIds: [], resetNonce: 0 }
+}
+
+export const notificationState = reactive({
+  items: loadNotifsForUser(activeUserId.value),
+  sheetOpen: false,
+  onPage: false,
+  sim: loadSimSettings(),
+  sync: {
+    isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    phase: POLLING_PHASES.ONLINE_ACTIVE,
+    nextRetryInSec: 0,
+    inFlight: false,
+    lastSuccessAt: null,
+  },
+})
+
+let saveTimer = null
+function persistNotificationsNow() {
+  clearTimeout(saveTimer)
+  safeStorageSet(`${STORAGE_KEYS.notificationsPrefix}${activeUserId.value}`, notificationState.items)
+  safeStorageSet(STORAGE_KEYS.simSettings, notificationState.sim)
+}
+
+watch(
+  () => notificationState.items,
+  () => {
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(persistNotificationsNow, 150)
+  },
+  { deep: true },
+)
+
+watch(
+  () => notificationState.sim,
+  () => {
+    safeStorageSet(STORAGE_KEYS.simSettings, notificationState.sim)
+  },
+  { deep: true },
+)
+
+watch(activeUserId, (newId) => {
+  notificationState.items.splice(0, notificationState.items.length, ...loadNotifsForUser(newId))
+})
+
+export const unreadNotificationCount = computed(
+  () => notificationState.items.filter((item) => item.unread).length,
+)
+
+export function markNotificationRead(id) {
+  const found = notificationState.items.find((item) => item.id === id)
+  if (found) found.unread = false
+}
+
+export function markAllNotificationsRead() {
+  for (const item of notificationState.items) item.unread = false
+}
+
+export function removeNotification(id) {
+  const idx = notificationState.items.findIndex((item) => item.id === id)
+  if (idx >= 0) notificationState.items.splice(idx, 1)
+}
+
+/**
+ * Push a new notification with strict duplicate prevention and Section 5 sound rules:
+ * - Never duplicates an existing dedupeKey.
+ * - Plays sound ONLY if Notification Center / NotificationsPage is NOT open.
+ */
+export function pushNotification(payload, { silent = false } = {}) {
+  if (payload.dedupeKey && notificationState.items.some((x) => x.dedupeKey === payload.dedupeKey)) {
+    return null
+  }
+  const entry = {
+    id: createId('n'),
+    unread: true,
+    createdAt: new Date().toISOString(),
+    ...payload,
+  }
+  notificationState.items.unshift(entry)
+  if (notificationState.items.length > 250) {
+    notificationState.items.length = 250
+  }
+
+  const isViewingNotifs = notificationState.sheetOpen || notificationState.onPage
+  if (!silent && !isViewingNotifs) {
+    playChime('notification')
+  }
+  return entry
+}
+
+export function toggleNotificationSimulator() {
+  notificationState.sim.enabled = !notificationState.sim.enabled
+  return notificationState.sim.enabled
+}
+
+export function resetNotificationSimulator() {
+  notificationState.sim.stepIndex = 0
+  notificationState.sim.usedIds = []
+  notificationState.sim.resetNonce = (notificationState.sim.resetNonce || 0) + 1
+}
+
+export function resetNotifications() {
+  notificationState.items.splice(
+    0,
+    notificationState.items.length,
+    ...createInitialNotificationsForUser(activeUserId.value),
+  )
+}

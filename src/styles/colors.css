@@ -1,0 +1,398 @@
+/**
+ * Base Color Palette — Single Source of Truth (Nông Dược HAI)
+ * Toàn bộ mã màu trong ứng dụng được khai báo tập trung tại đây và gọi qua var(--c-*).
+ */
+:root {
+
+  /* Solid · amber */
+  --c-amber-1: #F59E0B;
+  --c-amber-10: #451A03;
+  --c-amber-11: #E5A024;
+  --c-amber-12: #DF941A;
+  --c-amber-13: #F3BA48;
+  --c-amber-14: #FB923C;
+  --c-amber-15: #C26B08;
+  --c-amber-16: #B47806;
+  --c-amber-2: #B45309;
+  --c-amber-3: #EA580C;
+  --c-amber-4: #78350F;
+  --c-amber-5: #F5A623;
+  --c-amber-6: #D17B0F;
+  --c-amber-7: #92400E;
+  --c-amber-8: #D97706;
+  --c-amber-9: #8A4B08;
+
+  /* Solid · black */
+  --c-black: #000000;
+
+  /* Solid · emerald */
+  --c-emerald-1: #10B981;
+  --c-emerald-10: #0B7A5D;
+  --c-emerald-11: #F0FDF4;
+  --c-emerald-12: #6EE7B7;
+  --c-emerald-13: #A7F3D0;
+  --c-emerald-14: #1E9E5A;
+  --c-emerald-15: #168049;
+  --c-emerald-16: #31B56F;
+  --c-emerald-17: #34D380;
+  --c-emerald-18: #34D399;
+  --c-emerald-19: #0D7A5F;
+  --c-emerald-2: #059669;
+  --c-emerald-20: #EDF0EA;
+  --c-emerald-21: #F6FBF8;
+  --c-emerald-22: #EDF7F2;
+  --c-emerald-23: #F8FBFA;
+  --c-emerald-24: #EEF4F1;
+  --c-emerald-25: #F4FBF7;
+  --c-emerald-26: #F7FAF9;
+  --c-emerald-27: #E6F4EF;
+  --c-emerald-28: #F5FBF8;
+  --c-emerald-29: #ECF7F2;
+  --c-emerald-3: #22C55E;
+  --c-emerald-30: #15803D;
+  --c-emerald-31: #F4F8F6;
+  --c-emerald-32: #E6EFEA;
+  --c-emerald-33: #E8F0EC;
+  --c-emerald-34: #DCE6E1;
+  --c-emerald-35: #E5EFEA;
+  --c-emerald-36: #F4FAF7;
+  --c-emerald-4: #D1FAE5;
+  --c-emerald-5: #ECFDF5;
+  --c-emerald-6: #27AE60;
+  --c-emerald-7: #167A45;
+  --c-emerald-8: #F8FCFA;
+  --c-emerald-9: #F1F8F5;
+
+  /* Solid · forest */
+  --c-forest-1: #047857;
+  --c-forest-10: #043D2D;
+  --c-forest-11: #0B1914;
+  --c-forest-12: #0A4636;
+  --c-forest-13: #0C4737;
+  --c-forest-14: #052D23;
+  --c-forest-15: #074C3B;
+  --c-forest-16: #0B6D54;
+  --c-forest-2: #073529;
+  --c-forest-3: #0D2F1E;
+  --c-forest-4: #064E3B;
+  --c-forest-5: #065F46;
+  --c-forest-6: #05382B;
+  --c-forest-7: #075E47;
+  --c-forest-8: #0E3521;
+  --c-forest-9: #050706;
+
+  /* Solid · gold */
+  --c-gold-1: #FFFBEB;
+  --c-gold-10: #EAB308;
+  --c-gold-2: #FEF3C7;
+  --c-gold-3: #FFE49E;
+  --c-gold-4: #FEF08A;
+  --c-gold-5: #FDE047;
+  --c-gold-6: #FDE68A;
+  --c-gold-7: #FBBF24;
+  --c-gold-8: #FEF9C3;
+  --c-gold-9: #FFFDF5;
+
+  /* Solid · indigo */
+  --c-indigo-1: #8E6CE8;
+  --c-indigo-2: #5A3DC4;
+  --c-indigo-3: #EEF2FF;
+  --c-indigo-4: #4338CA;
+  --c-indigo-5: #4F46E5;
+  --c-indigo-6: #6366F1;
+
+  /* Solid · ink */
+  --c-ink-1: #3A3F3C;
+  --c-ink-2: #1C201E;
+  --c-ink-3: #111412;
+  --c-ink-4: #232825;
+
+  /* Solid · neutral */
+  --c-neutral-1: #D3D9CF;
+  --c-neutral-2: #D9DED6;
+  --c-neutral-3: #4B524E;
+  --c-neutral-4: #3F524A;
+  --c-neutral-5: #71857C;
+
+  /* Solid · rose */
+  --c-rose-1: #EF4444;
+  --c-rose-10: #5B1210;
+  --c-rose-11: #F43F5E;
+  --c-rose-2: #E11D48;
+  --c-rose-3: #FF4D4F;
+  --c-rose-4: #E02D22;
+  --c-rose-5: #FFF1F2;
+  --c-rose-6: #FDA4AF;
+  --c-rose-7: #E5484D;
+  --c-rose-8: #D9383A;
+  --c-rose-9: #F06265;
+
+  /* Solid · sky */
+  --c-sky-1: #38BDF8;
+  --c-sky-2: #0284C7;
+  --c-sky-3: #F0F9FF;
+  --c-sky-4: #E0F2FE;
+  --c-sky-5: #0369A1;
+  --c-sky-6: #075985;
+  --c-sky-7: #0F172A;
+  --c-sky-8: #0EA5E9;
+  --c-sky-9: #475569;
+
+  /* Solid · teal */
+  --c-teal-1: #0D9488;
+  --c-teal-2: #0F766E;
+  --c-teal-3: #F0FDFA;
+  --c-teal-4: #04251E;
+  --c-teal-5: #074437;
+  --c-teal-6: #0B5E52;
+  --c-teal-7: #084338;
+  --c-teal-8: #09493A;
+
+  /* Solid · violet */
+  --c-violet-1: #6D28D9;
+
+  /* Solid · white */
+  --c-white: #FFFFFF;
+
+  /* Alpha · amber */
+  --c-amber-a18-5: rgb(245 158 11 / 18%);
+  --c-amber-a18-8: rgb(223 149 17 / 18%);
+  --c-amber-a20-12: rgb(245 158 11 / 20%);
+  --c-amber-a22-1: rgb(245 158 11 / 22%);
+  --c-amber-a24-2: rgb(245 158 11 / 24%);
+  --c-amber-a25-9: rgb(245 158 11 / 25%);
+  --c-amber-a30-7: rgb(245 158 11 / 30%);
+  --c-amber-a32-11: rgb(245 190 75 / 32%);
+  --c-amber-a36-6: rgb(234 88 12 / 36%);
+  --c-amber-a38-10: rgb(245 158 11 / 38%);
+  --c-amber-a42-3: rgb(245 158 11 / 42%);
+  --c-amber-a46-4: rgb(245 158 11 / 46%);
+  --c-amber-a5-13: rgb(245 158 11 / 5%);
+
+  /* Alpha · black */
+  --c-black-a10: rgb(0 0 0 / 10%);
+  --c-black-a12: rgb(0 0 0 / 12%);
+  --c-black-a14: rgb(0 0 0 / 14%);
+  --c-black-a16: rgb(0 0 0 / 16%);
+  --c-black-a18: rgb(0 0 0 / 18%);
+  --c-black-a20: rgb(0 0 0 / 20%);
+  --c-black-a24: rgb(0 0 0 / 24%);
+  --c-black-a28: rgb(0 0 0 / 28%);
+  --c-black-a32: rgb(0 0 0 / 32%);
+  --c-black-a35: rgb(0 0 0 / 35%);
+  --c-black-a48: rgb(0 0 0 / 48%);
+  --c-black-a5: rgb(0 0 0 / 5%);
+  --c-black-a56: rgb(0 0 0 / 56%);
+  --c-black-a6: rgb(0 0 0 / 6%);
+  --c-black-a68: rgb(0 0 0 / 68%);
+
+  /* Alpha · emerald */
+  --c-emerald-a13-45: rgb(16 185 129 / 13%);
+  --c-emerald-a14-1: rgb(34 135 83 / 14%);
+  --c-emerald-a14-13: rgb(5 150 105 / 14%);
+  --c-emerald-a14-39: rgb(22 163 74 / 14%);
+  --c-emerald-a16-12: rgb(5 150 105 / 16%);
+  --c-emerald-a16-35: rgb(16 185 129 / 16%);
+  --c-emerald-a16-38: rgb(34 135 83 / 16%);
+  --c-emerald-a18-41: rgb(22 163 74 / 18%);
+  --c-emerald-a18-7: rgb(16 185 129 / 18%);
+  --c-emerald-a20-15: rgb(16 185 129 / 20%);
+  --c-emerald-a20-4: rgb(34 197 94 / 20%);
+  --c-emerald-a20-44: rgb(22 163 74 / 20%);
+  --c-emerald-a22-16: rgb(5 150 105 / 22%);
+  --c-emerald-a22-24: rgb(197 238 160 / 22%);
+  --c-emerald-a22-34: rgb(16 185 129 / 22%);
+  --c-emerald-a22-42: rgb(22 163 74 / 22%);
+  --c-emerald-a22-8: rgb(34 135 83 / 22%);
+  --c-emerald-a24-32: rgb(16 185 129 / 24%);
+  --c-emerald-a24-5: rgb(5 150 105 / 24%);
+  --c-emerald-a25-22: rgb(16 185 129 / 25%);
+  --c-emerald-a26-26: rgb(110 231 183 / 26%);
+  --c-emerald-a26-6: rgb(5 150 105 / 26%);
+  --c-emerald-a28-14: rgb(5 150 105 / 28%);
+  --c-emerald-a28-19: rgb(16 185 129 / 28%);
+  --c-emerald-a30-17: rgb(5 150 105 / 30%);
+  --c-emerald-a32-10: rgb(167 243 208 / 32%);
+  --c-emerald-a34-2: rgb(5 150 105 / 34%);
+  --c-emerald-a34-20: rgb(16 185 129 / 34%);
+  --c-emerald-a35-9: rgb(16 185 129 / 35%);
+  --c-emerald-a36-27: rgb(167 243 208 / 36%);
+  --c-emerald-a38-18: rgb(5 150 105 / 38%);
+  --c-emerald-a4-30: rgb(16 185 129 / 4%);
+  --c-emerald-a4-40: rgb(22 163 74 / 4%);
+  --c-emerald-a40-3: rgb(16 185 129 / 40%);
+  --c-emerald-a44-37: rgb(5 150 105 / 44%);
+  --c-emerald-a45-11: rgb(167 243 208 / 45%);
+  --c-emerald-a45-23: rgb(5 150 105 / 45%);
+  --c-emerald-a45-25: rgb(16 185 129 / 45%);
+  --c-emerald-a5-43: rgb(22 163 74 / 5%);
+  --c-emerald-a52-36: rgb(16 185 129 / 52%);
+  --c-emerald-a55-21: rgb(167 243 208 / 55%);
+  --c-emerald-a6-33: rgb(16 185 129 / 6%);
+  --c-emerald-a62-28: rgb(110 231 183 / 62%);
+  --c-emerald-a70-29: rgb(16 185 129 / 70%);
+  --c-emerald-a8-31: rgb(16 185 129 / 8%);
+  --c-emerald-a82-46: rgb(247 251 249 / 82%);
+
+  /* Alpha · forest */
+  --c-forest-a10-12: rgb(6 24 16 / 10%);
+  --c-forest-a10-15: rgb(6 78 59 / 10%);
+  --c-forest-a10-25: rgb(10 24 16 / 10%);
+  --c-forest-a14-36: rgb(6 78 59 / 14%);
+  --c-forest-a14-8: rgb(8 24 15 / 14%);
+  --c-forest-a16-1: rgb(14 23 18 / 16%);
+  --c-forest-a16-41: rgb(6 78 59 / 16%);
+  --c-forest-a20-18: rgb(20 69 44 / 20%);
+  --c-forest-a22-7: rgb(10 42 26 / 22%);
+  --c-forest-a24-11: rgb(6 24 16 / 24%);
+  --c-forest-a25-19: rgb(10 35 20 / 25%);
+  --c-forest-a26-24: rgb(10 24 16 / 26%);
+  --c-forest-a26-29: rgb(6 78 59 / 26%);
+  --c-forest-a38-21: rgb(12 34 21 / 38%);
+  --c-forest-a4-17: rgb(6 78 59 / 4%);
+  --c-forest-a42-34: rgb(6 78 59 / 42%);
+  --c-forest-a44-13: rgb(6 24 16 / 44%);
+  --c-forest-a44-23: rgb(5 78 59 / 44%);
+  --c-forest-a46-37: rgb(6 14 10 / 46%);
+  --c-forest-a48-40: rgb(4 45 35 / 48%);
+  --c-forest-a5-39: rgb(6 78 59 / 5%);
+  --c-forest-a52-32: rgb(5 35 27 / 52%);
+  --c-forest-a58-9: rgb(8 24 15 / 58%);
+  --c-forest-a6-16: rgb(6 78 59 / 6%);
+  --c-forest-a6-2: rgb(14 23 18 / 6%);
+  --c-forest-a62-30: rgb(5 35 27 / 62%);
+  --c-forest-a66-27: rgb(12 24 17 / 66%);
+  --c-forest-a68-26: rgb(10 24 16 / 68%);
+  --c-forest-a68-3: rgb(6 22 14 / 68%);
+  --c-forest-a68-4: rgb(10 26 18 / 68%);
+  --c-forest-a7-35: rgb(6 78 59 / 7%);
+  --c-forest-a70-31: rgb(5 35 27 / 70%);
+  --c-forest-a74-5: rgb(12 24 17 / 74%);
+  --c-forest-a8-14: rgb(6 78 59 / 8%);
+  --c-forest-a82-20: rgb(10 35 20 / 82%);
+  --c-forest-a82-22: rgb(12 34 21 / 82%);
+  --c-forest-a86-6: rgb(5 45 35 / 86%);
+  --c-forest-a88-33: rgb(4 28 21 / 88%);
+  --c-forest-a92-10: rgb(6 22 14 / 92%);
+  --c-forest-a92-38: rgb(14 23 18 / 92%);
+  --c-forest-a95-28: rgb(6 22 17 / 95%);
+
+  /* Alpha · gold */
+  --c-gold-a12-19: rgb(251 191 36 / 12%);
+  --c-gold-a14-29: rgb(251 191 36 / 14%);
+  --c-gold-a18-4: rgb(255 224 130 / 18%);
+  --c-gold-a22-10: rgb(254 243 199 / 22%);
+  --c-gold-a22-16: rgb(254 240 138 / 22%);
+  --c-gold-a22-26: rgb(234 179 8 / 22%);
+  --c-gold-a24-14: rgb(254 240 138 / 24%);
+  --c-gold-a26-13: rgb(251 191 36 / 26%);
+  --c-gold-a26-25: rgb(250 204 21 / 26%);
+  --c-gold-a26-28: rgb(234 179 8 / 26%);
+  --c-gold-a28-9: rgb(254 240 138 / 28%);
+  --c-gold-a30-8: rgb(251 191 36 / 30%);
+  --c-gold-a32-24: rgb(250 204 21 / 32%);
+  --c-gold-a34-3: rgb(251 191 36 / 34%);
+  --c-gold-a34-5: rgb(255 224 130 / 34%);
+  --c-gold-a38-11: rgb(254 240 138 / 38%);
+  --c-gold-a38-20: rgb(251 191 36 / 38%);
+  --c-gold-a42-17: rgb(254 240 138 / 42%);
+  --c-gold-a44-7: rgb(253 224 71 / 44%);
+  --c-gold-a45-18: rgb(254 240 138 / 45%);
+  --c-gold-a46-22: rgb(253 224 71 / 46%);
+  --c-gold-a46-23: rgb(251 191 36 / 46%);
+  --c-gold-a48-6: rgb(251 191 36 / 48%);
+  --c-gold-a50-21: rgb(251 191 36 / 50%);
+  --c-gold-a55-2: rgb(251 191 36 / 55%);
+  --c-gold-a6-27: rgb(234 179 8 / 6%);
+  --c-gold-a86-15: rgb(254 240 138 / 86%);
+  --c-gold-a94-12: rgb(254 243 199 / 94%);
+  --c-gold-a95-1: rgb(254 243 199 / 95%);
+
+  /* Alpha · indigo */
+  --c-indigo-a18-2: rgb(99 102 241 / 18%);
+  --c-indigo-a18-5: rgb(139 92 246 / 18%);
+  --c-indigo-a22-4: rgb(99 102 241 / 22%);
+  --c-indigo-a22-7: rgb(139 92 246 / 22%);
+  --c-indigo-a32-1: rgb(79 70 229 / 32%);
+  --c-indigo-a5-3: rgb(99 102 241 / 5%);
+  --c-indigo-a5-6: rgb(139 92 246 / 5%);
+
+  /* Alpha · rose */
+  --c-rose-a17-8: rgb(244 63 94 / 17%);
+  --c-rose-a21-10: rgb(244 63 94 / 21%);
+  --c-rose-a24-6: rgb(251 113 133 / 24%);
+  --c-rose-a34-5: rgb(251 113 133 / 34%);
+  --c-rose-a35-2: rgb(225 29 72 / 35%);
+  --c-rose-a35-7: rgb(244 63 94 / 35%);
+  --c-rose-a40-3: rgb(224 45 34 / 40%);
+  --c-rose-a44-4: rgb(251 113 133 / 44%);
+  --c-rose-a45-1: rgb(239 68 68 / 45%);
+  --c-rose-a5-9: rgb(244 63 94 / 5%);
+  --c-rose-a94-11: rgb(180 35 24 / 94%);
+
+  /* Alpha · sky */
+  --c-sky-a10-1: rgb(15 23 42 / 10%);
+  --c-sky-a12-9: rgb(15 23 42 / 12%);
+  --c-sky-a14-8: rgb(15 23 42 / 14%);
+  --c-sky-a16-14: rgb(100 116 139 / 16%);
+  --c-sky-a18-12: rgb(14 165 233 / 18%);
+  --c-sky-a18-2: rgb(15 23 42 / 18%);
+  --c-sky-a20-16: rgb(100 116 139 / 20%);
+  --c-sky-a22-4: rgb(14 165 233 / 22%);
+  --c-sky-a28-7: rgb(56 189 248 / 28%);
+  --c-sky-a32-11: rgb(56 189 248 / 32%);
+  --c-sky-a36-6: rgb(56 189 248 / 36%);
+  --c-sky-a38-5: rgb(56 189 248 / 38%);
+  --c-sky-a42-10: rgb(56 189 248 / 42%);
+  --c-sky-a46-3: rgb(15 23 42 / 46%);
+  --c-sky-a5-13: rgb(14 165 233 / 5%);
+  --c-sky-a5-15: rgb(100 116 139 / 5%);
+  --c-sky-a9-17: rgb(56 189 248 / 9%);
+
+  /* Alpha · teal */
+  --c-teal-a18-5: rgb(20 184 166 / 18%);
+  --c-teal-a22-4: rgb(20 184 166 / 22%);
+  --c-teal-a32-3: rgb(45 212 191 / 32%);
+  --c-teal-a38-1: rgb(20 184 166 / 38%);
+  --c-teal-a5-6: rgb(20 184 166 / 5%);
+  --c-teal-a55-2: rgb(4 37 30 / 55%);
+
+  /* Alpha · white */
+  --c-white-a10: rgb(255 255 255 / 10%);
+  --c-white-a11: rgb(255 255 255 / 11%);
+  --c-white-a12: rgb(255 255 255 / 12%);
+  --c-white-a13: rgb(255 255 255 / 13%);
+  --c-white-a14: rgb(255 255 255 / 14%);
+  --c-white-a16: rgb(255 255 255 / 16%);
+  --c-white-a18: rgb(255 255 255 / 18%);
+  --c-white-a20: rgb(255 255 255 / 20%);
+  --c-white-a22: rgb(255 255 255 / 22%);
+  --c-white-a24: rgb(255 255 255 / 24%);
+  --c-white-a26: rgb(255 255 255 / 26%);
+  --c-white-a28: rgb(255 255 255 / 28%);
+  --c-white-a30: rgb(255 255 255 / 30%);
+  --c-white-a32: rgb(255 255 255 / 32%);
+  --c-white-a34: rgb(255 255 255 / 34%);
+  --c-white-a35: rgb(255 255 255 / 35%);
+  --c-white-a42: rgb(255 255 255 / 42%);
+  --c-white-a45: rgb(255 255 255 / 45%);
+  --c-white-a55: rgb(255 255 255 / 55%);
+  --c-white-a6: rgb(255 255 255 / 6%);
+  --c-white-a62: rgb(255 255 255 / 62%);
+  --c-white-a70: rgb(255 255 255 / 70%);
+  --c-white-a72: rgb(255 255 255 / 72%);
+  --c-white-a76: rgb(255 255 255 / 76%);
+  --c-white-a78: rgb(255 255 255 / 78%);
+  --c-white-a8: rgb(255 255 255 / 8%);
+  --c-white-a80: rgb(255 255 255 / 80%);
+  --c-white-a82: rgb(255 255 255 / 82%);
+  --c-white-a84: rgb(255 255 255 / 84%);
+  --c-white-a85: rgb(255 255 255 / 85%);
+  --c-white-a88: rgb(255 255 255 / 88%);
+  --c-white-a9: rgb(255 255 255 / 9%);
+  --c-white-a90: rgb(255 255 255 / 90%);
+  --c-white-a92: rgb(255 255 255 / 92%);
+  --c-white-a94: rgb(255 255 255 / 94%);
+  --c-white-a95: rgb(255 255 255 / 95%);
+  --c-white-a96: rgb(255 255 255 / 96%);
+}

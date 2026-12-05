@@ -1,0 +1,82 @@
+import { LOYALTY_RULES, LOYALTY_TIERS, REVIEW_STATUS } from '@/constants'
+
+export function sumLedgerByBucket(ledger, bucket) {
+  return ledger
+    .filter((entry) => entry.bucket === bucket)
+    .reduce((total, entry) => total + entry.points, 0)
+}
+
+export function sumEarnedPoints(ledger, bucket) {
+  return ledger
+    .filter((entry) => entry.bucket === bucket && entry.points > 0)
+    .reduce((total, entry) => total + entry.points, 0)
+}
+
+export function sumSpentPoints(ledger, bucket) {
+  return ledger
+    .filter((entry) => entry.bucket === bucket && entry.points < 0)
+    .reduce((total, entry) => total + Math.abs(entry.points), 0)
+}
+
+export function resolveCurrentTier(qualifyingSpend) {
+  return [...LOYALTY_TIERS].reverse().find((tier) => qualifyingSpend >= tier.min) || LOYALTY_TIERS[0]
+}
+
+export function resolveNextTier(qualifyingSpend) {
+  return LOYALTY_TIERS.find((tier) => tier.min > qualifyingSpend) || null
+}
+
+export function calcTierProgressPercent(qualifyingSpend) {
+  const maxTier = LOYALTY_TIERS[LOYALTY_TIERS.length - 1]
+  if (!maxTier?.min) return 100
+  return Math.min(100, Math.round((qualifyingSpend / maxTier.min) * 100))
+}
+
+/**
+ * Quy đổi điểm theo tổng giá trị 1 hóa đơn / 1 lần mua:
+ * Cứ mỗi 10.000 VNĐ = 1 điểm cơ bản (làm tròn xuống theo từng hóa đơn, phần lẻ không cộng dồn),
+ * sau đó nhân hệ số hạng hội viên hiện tại (×1,0 / ×1,1 / ×1,2).
+ */
+export function calcInvoicePoints(invoiceAmount, tier = LOYALTY_TIERS[0]) {
+  const unit = LOYALTY_RULES.spendPerPoint || 10_000
+  const amount = Math.max(0, Math.floor(Number(invoiceAmount) || 0))
+  const basePoints = Math.floor(amount / unit)
+  const multiplierValue = Number(tier?.multiplierValue) || 1
+  const totalPoints = Math.floor(basePoints * multiplierValue)
+  const tierBonus = Math.max(0, totalPoints - basePoints)
+  const remainderVnd = amount % unit
+  return {
+    amount,
+    unit,
+    basePoints,
+    tierBonus,
+    totalPoints,
+    multiplierValue,
+    remainderVnd,
+  }
+}
+
+export function isFullSurvey(farm) {
+  return Boolean(
+    (farm.needs?.length || 0) >= LOYALTY_RULES.surveyMinNeedsForFull &&
+    farm.nextPurchase &&
+    farm.agreePhoto,
+  )
+}
+
+export function calcSurveyPoints(farm) {
+  return isFullSurvey(farm) ? LOYALTY_RULES.surveyFullPoints : LOYALTY_RULES.surveyBasicPoints
+}
+
+export function calcReviewStats(reviews, productId = null) {
+  const approved = reviews.filter(
+    (r) => r.status === REVIEW_STATUS.APPROVED && (!productId || r.productId === productId),
+  )
+  const count = approved.length
+  const avg = count ? approved.reduce((sum, r) => sum + r.rating, 0) / count : 0
+  const breakdown = [5, 4, 3, 2, 1].map((star) => {
+    const n = approved.filter((r) => r.rating === star).length
+    return { star, count: n, percent: count ? Math.round((n / count) * 100) : 0 }
+  })
+  return { count, avg, breakdown }
+}
