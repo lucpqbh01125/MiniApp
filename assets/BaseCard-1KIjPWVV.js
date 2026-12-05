@@ -1,0 +1,1 @@
+import{o as s,d as t,w as d,ah as o,B as r,bh as l}from"./index-BPHJvz0L.js";const p={__name:"BaseCard",props:{as:{type:String,default:"div"},padded:Boolean},setup(a){return(e,n)=>(s(),t(l(a.as),{class:r(["card",{"card-pad":a.padded}])},{default:d(()=>[o(e.$slots,"default")]),_:3},8,["class"]))}};export{p as _};
