@@ -1,6 +1,8 @@
 # Dependencies & Build
 node_modules/
 dist/
+.cloudflare/
+.wrangler/
 *.log
 
 # Environment secrets (NEVER push real keys to Git)

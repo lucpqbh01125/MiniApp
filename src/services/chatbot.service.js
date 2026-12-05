@@ -833,20 +833,113 @@ function buildCompactSystemPrompt(userText, explicitProduct = null) {
   ].join('\n')
 }
 
-async function streamGeminiReply(userText, product = null, onChunk = null) {
-  const apiKey = resolveRuntimeApiKey()
-  if (!apiKey) return null
+async function readGeminiSseStream(res, onChunk) {
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    const text = await res.text()
+    let combined = ''
+    for (const line of text.split('\n')) {
+      if (!line.startsWith('data: ')) continue
+      try {
+        const j = JSON.parse(line.slice(6))
+        const piece = j?.candidates?.[0]?.content?.parts?.[0]?.text
+        if (piece) combined += piece
+      } catch {
+        // ignore
+      }
+    }
+    const cleanText = combined.replace(/\*\*/g, '').trim()
+    if (cleanText && onChunk) onChunk(cleanText)
+    return cleanText
+  }
 
-  const systemPrompt = buildCompactSystemPrompt(userText, product)
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let fullText = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() || ''
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim()
+      if (!line.startsWith('data: ')) continue
+      const dataStr = line.slice(6).trim()
+      if (!dataStr || dataStr === '[DONE]') continue
+      try {
+        const json = JSON.parse(dataStr)
+        const piece = json?.candidates?.[0]?.content?.parts?.[0]?.text
+        if (piece) {
+          fullText += piece
+          if (onChunk) onChunk(fullText.replace(/\*\*/g, ''))
+        }
+      } catch {
+        // partial JSON line
+      }
+    }
+  }
+
+  return fullText.replace(/\*\*/g, '').trim()
+}
+
+function buildConversationContents(userText) {
   const recentHistory = chatbotState.messages
-    .slice(-6)
+    .slice(-8)
     .filter((m) => m.id !== 'm-welcome' && (typeof m.text === 'string' ? m.text : m.text?.vi))
     .slice(0, -1)
     .map((m) => ({
       role: m.role === CHAT_ROLES.USER ? 'user' : 'model',
       parts: [{ text: typeof m.text === 'string' ? m.text : m.text.vi }],
     }))
+  return [...recentHistory, { role: 'user', parts: [{ text: userText }] }]
+}
 
+async function streamProxyReply(userText, product = null, onChunk = null) {
+  const proxyUrl = ENV_CONFIG.aiProxyUrl
+  if (!proxyUrl) return null
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 12000)
+
+  try {
+    const res = await fetch(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: buildCompactSystemPrompt(userText, product) }] },
+        contents: buildConversationContents(userText),
+        generationConfig: { temperature: 0.8, topP: 0.92, maxOutputTokens: 420 },
+      }),
+      signal: controller.signal,
+    })
+
+    if (!res.ok) {
+      clearTimeout(timer)
+      return null
+    }
+
+    const trimmed = await readGeminiSseStream(res, onChunk)
+    clearTimeout(timer)
+    if (!trimmed) return null
+
+    chatbotState.activeModel = res.headers.get('x-ai-model') || ENV_CONFIG.geminiModels[0]
+    chatbotState.lastApiError = ''
+    return trimmed
+  } catch {
+    clearTimeout(timer)
+    return null
+  }
+}
+
+async function streamGeminiReply(userText, product = null, onChunk = null) {
+  const apiKey = resolveRuntimeApiKey()
+  if (!apiKey) return null
+
+  const systemPrompt = buildCompactSystemPrompt(userText, product)
+  const contents = buildConversationContents(userText)
   const baseGenConfig = { temperature: 0.8, topP: 0.92, maxOutputTokens: 420 }
 
   let lastErr = ''
@@ -861,7 +954,7 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
 
     const payload = JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [...recentHistory, { role: 'user', parts: [{ text: userText }] }],
+      contents,
       generationConfig: genConfig,
     })
 
@@ -889,62 +982,8 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
         continue
       }
 
-      if (!res.body || typeof res.body.getReader !== 'function') {
-        clearTimeout(timer)
-        const text = await res.text()
-        let combined = ''
-        for (const line of text.split('\n')) {
-          if (!line.startsWith('data: ')) continue
-          try {
-            const j = JSON.parse(line.slice(6))
-            const piece = j?.candidates?.[0]?.content?.parts?.[0]?.text
-            if (piece) combined += piece
-          } catch {
-            // ignore
-          }
-        }
-        if (combined.trim()) {
-          const cleanText = combined.replace(/\*\*/g, '').trim()
-          if (onChunk) onChunk(cleanText)
-          chatbotState.activeModel = model
-          chatbotState.lastApiError = ''
-          return cleanText
-        }
-        continue
-      }
-
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
-      let buffer = ''
-      let fullText = ''
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n')
-        buffer = lines.pop() || ''
-
-        for (const rawLine of lines) {
-          const line = rawLine.trim()
-          if (!line.startsWith('data: ')) continue
-          const dataStr = line.slice(6).trim()
-          if (!dataStr || dataStr === '[DONE]') continue
-          try {
-            const json = JSON.parse(dataStr)
-            const piece = json?.candidates?.[0]?.content?.parts?.[0]?.text
-            if (piece) {
-              fullText += piece
-              if (onChunk) onChunk(fullText.replace(/\*\*/g, ''))
-            }
-          } catch {
-            // partial JSON line
-          }
-        }
-      }
-
+      const trimmed = await readGeminiSseStream(res, onChunk)
       clearTimeout(timer)
-      const trimmed = fullText.replace(/\*\*/g, '').trim()
       if (!trimmed) {
         lastErr = `${model} (phản hồi rỗng)`
         continue
@@ -997,20 +1036,24 @@ export const chatbotService = {
     let streamedMsg = null
     let finalStreamText = null
 
+    const onPartial = (partialText) => {
+      if (!streamedMsg) {
+        userMsg.status = 'received'
+        chatbotState.typing = false
+        streamedMsg = appendChatMessage({
+          role: CHAT_ROLES.BOT,
+          text: { vi: partialText, en: partialText },
+          actions,
+        })
+      } else {
+        streamedMsg.text = { vi: partialText, en: partialText }
+      }
+    }
+
     if (resolveRuntimeApiKey()) {
-      finalStreamText = await streamGeminiReply(clean, matched, (partialText) => {
-        if (!streamedMsg) {
-          userMsg.status = 'received'
-          chatbotState.typing = false
-          streamedMsg = appendChatMessage({
-            role: CHAT_ROLES.BOT,
-            text: { vi: partialText, en: partialText },
-            actions,
-          })
-        } else {
-          streamedMsg.text = { vi: partialText, en: partialText }
-        }
-      })
+      finalStreamText = await streamGeminiReply(clean, matched, onPartial)
+    } else if (ENV_CONFIG.aiProxyUrl) {
+      finalStreamText = await streamProxyReply(clean, matched, onPartial)
     }
 
     userMsg.status = 'received'
