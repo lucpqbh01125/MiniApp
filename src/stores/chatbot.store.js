@@ -15,8 +15,8 @@ export function createWelcomeMessages() {
       createdAt: new Date().toISOString(),
       reactions: {},
       text: {
-        vi: `Xin chào ${shortName}! Em là trợ lý AI của ${STORE_INFO.name}. Em có thể tư vấn chi tiết toàn bộ 16 sản phẩm vật tư, liều dùng & phối trộn, tra cứu điểm thưởng, hướng dẫn nhiệm vụ hoặc hỗ trợ chăm sóc vườn ${crop}.`,
-        en: `Hello ${shortName}! I am the ${STORE_INFO.name} AI assistant. I can advise in detail on all 16 products, dosage & mixing, check points & missions, or help care for your ${crop} farm.`,
+        vi: `Hế lô ${shortName}! 🌱 Em là trợ lý AI của ${STORE_INFO.name} — rep siêu tốc từ chuyện chăm vườn ${crop}, 16 loại vật tư, điểm thưởng cho tới đố vui hay tán gẫu luôn đó 😄! Hôm nay ${shortName} muốn hỏi em chuyện gì trước nè?`,
+        en: `Hey ${shortName}! 🌱 I'm the ${STORE_INFO.name} AI assistant — super fast on all 16 products, loyalty points, ${crop} care, or just fun banter! What's on your mind today?`,
       },
       actions: [
         { labelKey: 'chatbot.actProducts', to: ROUTE_PATHS.PRODUCTS, icon: 'grid' },
