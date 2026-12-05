@@ -571,7 +571,7 @@ export default {
   chatbot: {
     fabAria: 'Mở trợ lý AI Nông Dược HAI',
     title: 'Trợ lý Nông Dược HAI',
-    statusOnline: 'Knowledge Base 9 chủ đề · Ngữ cảnh thông minh',
+    statusOnline: 'AI hỗ trợ',
     statusGemini: 'Đã bật Gemini API (phiên hiện tại)',
     resetAria: 'Tạo hội thoại mới',
     resetToast: 'Đã làm mới cuộc trò chuyện.',
@@ -581,7 +581,7 @@ export default {
     keySave: 'Áp dụng',
     keyClear: 'Xóa key',
     keySavedToast: 'Đã bật chế độ Gemini cho phiên hiện tại.',
-    keyClearedToast: 'Đã chuyển về Knowledge Base nội bộ.',
+    keyClearedToast: 'Đã chuyển về chế độ AI hỗ trợ.',
     placeholder: 'Hỏi về nhiệm vụ, QR, điểm thưởng, phân bón…',
     sendAria: 'Gửi tin nhắn',
     typing: 'Đang phân tích ngữ cảnh…',

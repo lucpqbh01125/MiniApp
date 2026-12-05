@@ -571,7 +571,7 @@ export default {
   chatbot: {
     fabAria: 'Open Nông Dược HAI AI assistant',
     title: 'Nông Dược HAI Assistant',
-    statusOnline: '9-Topic Knowledge Base · Context-aware',
+    statusOnline: 'AI Assistant',
     statusGemini: 'Gemini API active (session only)',
     resetAria: 'Start new conversation',
     resetToast: 'Conversation reset.',
@@ -581,7 +581,7 @@ export default {
     keySave: 'Apply',
     keyClear: 'Clear key',
     keySavedToast: 'Gemini live mode active for this session.',
-    keyClearedToast: 'Switched back to local Knowledge Base.',
+    keyClearedToast: 'Switched back to AI Assistant mode.',
     placeholder: 'Ask about missions, QR, points, crops…',
     sendAria: 'Send message',
     typing: 'Analyzing context…',
