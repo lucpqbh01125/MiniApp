@@ -1,1 +1,0 @@
-import{X as u}from"./index-CpCVLFwn.js";function c(l){const e=u(!1),r=u(null);async function t(...a){if(e.value)return null;e.value=!0,r.value=null;try{return await l(...a)}catch(n){throw r.value=n,n}finally{e.value=!1}}return{loading:e,error:r,execute:t}}export{c as u};
