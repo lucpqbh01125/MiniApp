@@ -80,4 +80,5 @@ export function toggleSound() {
     lastPlayedAt = 0
     playChime('notification')
   }
+  return soundEnabled.value
 }

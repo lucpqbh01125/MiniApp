@@ -1,6 +1,8 @@
+import { watch } from 'vue'
 import { CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS, STORE_INFO, VOUCHER_STATUS } from '@/constants'
 import { PRODUCTS_MOCK } from '@/mocks'
 import {
+  activeUserId,
   appendChatMessage,
   availablePoints,
   chatbotState,
@@ -28,6 +30,12 @@ function normalizeText(raw) {
 const poolDecks = new Map()
 const recentReplyHistory = []
 let pendingRiddleAnswer = null
+let chatSessionId = 0
+
+watch(activeUserId, () => {
+  chatSessionId += 1
+  chatbotState.typing = false
+})
 
 function pickFresh(poolKey, variants) {
   if (!Array.isArray(variants) || variants.length === 0) return ''
@@ -971,34 +979,24 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
 
       if (!res.ok) {
         clearTimeout(timer)
-        let msg = `HTTP ${res.status}`
-        try {
-          const errJson = await res.json()
-          msg = `HTTP ${res.status}: ${errJson?.error?.message || res.statusText}`
-        } catch {
-          // ignore
-        }
-        lastErr = `${model} (${msg})`
         continue
       }
 
       const trimmed = await readGeminiSseStream(res, onChunk)
       clearTimeout(timer)
       if (!trimmed) {
-        lastErr = `${model} (phản hồi rỗng)`
         continue
       }
 
       chatbotState.activeModel = model
       chatbotState.lastApiError = ''
       return trimmed
-    } catch (err) {
+    } catch {
       clearTimeout(timer)
-      lastErr = `${model} (${err?.name === 'AbortError' ? 'Quá thời gian' : err?.message || 'Lỗi mạng'})`
     }
   }
 
-  chatbotState.lastApiError = lastErr
+  chatbotState.lastApiError = 'FALLBACK_LOCAL'
   return null
 }
 
@@ -1007,6 +1005,7 @@ export const chatbotService = {
     const clean = String(text || '').trim()
     if (!clean || chatbotState.typing) return
 
+    const sessionId = chatSessionId
     const matched = product || findMatchedProduct(normalizeText(clean))
     if (matched) {
       chatbotState.lastTopic = 'product_detail'
@@ -1020,8 +1019,10 @@ export const chatbotService = {
     })
 
     chatbotState.typing = true
-    setTimeout(() => {
-      userMsg.status = 'received'
+    const statusTimer = setTimeout(() => {
+      if (sessionId === chatSessionId) {
+        userMsg.status = 'received'
+      }
     }, 45)
 
     const actions = matched
@@ -1037,6 +1038,7 @@ export const chatbotService = {
     let finalStreamText = null
 
     const onPartial = (partialText) => {
+      if (sessionId !== chatSessionId) return
       if (!streamedMsg) {
         userMsg.status = 'received'
         chatbotState.typing = false
@@ -1050,39 +1052,49 @@ export const chatbotService = {
       }
     }
 
-    if (resolveRuntimeApiKey()) {
-      finalStreamText = await streamGeminiReply(clean, matched, onPartial)
-    } else if (ENV_CONFIG.aiProxyUrl) {
-      finalStreamText = await streamProxyReply(clean, matched, onPartial)
-    }
+    try {
+      if (resolveRuntimeApiKey()) {
+        finalStreamText = await streamGeminiReply(clean, matched, onPartial)
+      } else if (ENV_CONFIG.aiProxyUrl) {
+        finalStreamText = await streamProxyReply(clean, matched, onPartial)
+      }
 
-    userMsg.status = 'received'
-    chatbotState.typing = false
+      if (sessionId !== chatSessionId) return
 
-    if (finalStreamText) {
-      recordReply(finalStreamText)
-      if (streamedMsg) {
-        streamedMsg.text = { vi: finalStreamText, en: finalStreamText }
-      } else {
+      userMsg.status = 'received'
+      chatbotState.typing = false
+
+      if (finalStreamText) {
+        recordReply(finalStreamText)
+        if (streamedMsg) {
+          streamedMsg.text = { vi: finalStreamText, en: finalStreamText }
+        } else {
+          appendChatMessage({
+            role: CHAT_ROLES.BOT,
+            text: { vi: finalStreamText, en: finalStreamText },
+            actions,
+          })
+        }
+      } else if (!streamedMsg) {
+        await wait(55)
+        if (sessionId !== chatSessionId) return
+        const localReply = buildLocalBotReply(clean, matched)
+        recordReply(localReply.text?.vi)
         appendChatMessage({
           role: CHAT_ROLES.BOT,
-          text: { vi: finalStreamText, en: finalStreamText },
-          actions,
+          ...localReply,
         })
       }
-    } else if (!streamedMsg) {
-      await wait(55)
-      const localReply = buildLocalBotReply(clean, matched)
-      recordReply(localReply.text?.vi)
-      appendChatMessage({
-        role: CHAT_ROLES.BOT,
-        ...localReply,
-      })
-    }
 
-    if (!chatbotState.open) {
-      chatbotState.unreadCount += 1
-      playChime('chat')
+      if (!chatbotState.open) {
+        chatbotState.unreadCount += 1
+        playChime('chat')
+      }
+    } finally {
+      clearTimeout(statusTimer)
+      if (sessionId === chatSessionId) {
+        chatbotState.typing = false
+      }
     }
   },
 
@@ -1101,6 +1113,8 @@ export const chatbotService = {
   },
 
   reset() {
+    chatSessionId += 1
+    chatbotState.typing = false
     pendingRiddleAnswer = null
     poolDecks.clear()
     recentReplyHistory.length = 0

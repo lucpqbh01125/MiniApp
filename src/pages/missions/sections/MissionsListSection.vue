@@ -246,7 +246,7 @@ function onMissionAction(mission) {
             <div class="m-prog-bar">
               <span
                 class="m-prog-fill"
-                :style="{ inlineSize: `${Math.min(100, Math.round((m.progress / m.target) * 100))}%` }"
+                :style="{ inlineSize: `${m.target > 0 ? Math.min(100, Math.round(((m.progress || 0) / m.target) * 100)) : 0}%` }"
               ></span>
             </div>
             <span class="m-prog-txt">{{ m.progress }}/{{ m.target }}</span>

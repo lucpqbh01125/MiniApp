@@ -1,35 +1,41 @@
 import { LOYALTY_RULES, LOYALTY_TIERS, REVIEW_STATUS } from '@/constants'
 
 export function sumLedgerByBucket(ledger, bucket) {
+  if (!Array.isArray(ledger)) return 0
   return ledger
-    .filter((entry) => entry.bucket === bucket)
-    .reduce((total, entry) => total + entry.points, 0)
+    .filter((entry) => entry?.bucket === bucket)
+    .reduce((total, entry) => total + (Number(entry.points) || 0), 0)
 }
 
 export function sumEarnedPoints(ledger, bucket) {
+  if (!Array.isArray(ledger)) return 0
   return ledger
-    .filter((entry) => entry.bucket === bucket && entry.points > 0)
-    .reduce((total, entry) => total + entry.points, 0)
+    .filter((entry) => entry?.bucket === bucket && Number(entry.points) > 0)
+    .reduce((total, entry) => total + Number(entry.points), 0)
 }
 
 export function sumSpentPoints(ledger, bucket) {
+  if (!Array.isArray(ledger)) return 0
   return ledger
-    .filter((entry) => entry.bucket === bucket && entry.points < 0)
-    .reduce((total, entry) => total + Math.abs(entry.points), 0)
+    .filter((entry) => entry?.bucket === bucket && Number(entry.points) < 0)
+    .reduce((total, entry) => total + Math.abs(Number(entry.points)), 0)
 }
 
 export function resolveCurrentTier(qualifyingSpend) {
-  return [...LOYALTY_TIERS].reverse().find((tier) => qualifyingSpend >= tier.min) || LOYALTY_TIERS[0]
+  const spend = Math.max(0, Number(qualifyingSpend) || 0)
+  return [...LOYALTY_TIERS].reverse().find((tier) => spend >= tier.min) || LOYALTY_TIERS[0]
 }
 
 export function resolveNextTier(qualifyingSpend) {
-  return LOYALTY_TIERS.find((tier) => tier.min > qualifyingSpend) || null
+  const spend = Math.max(0, Number(qualifyingSpend) || 0)
+  return LOYALTY_TIERS.find((tier) => tier.min > spend) || null
 }
 
 export function calcTierProgressPercent(qualifyingSpend) {
   const maxTier = LOYALTY_TIERS[LOYALTY_TIERS.length - 1]
   if (!maxTier?.min) return 100
-  return Math.min(100, Math.round((qualifyingSpend / maxTier.min) * 100))
+  const spend = Math.max(0, Number(qualifyingSpend) || 0)
+  return Math.min(100, Math.round((spend / maxTier.min) * 100))
 }
 
 /**
@@ -69,11 +75,12 @@ export function calcSurveyPoints(farm) {
 }
 
 export function calcReviewStats(reviews, productId = null) {
-  const approved = reviews.filter(
-    (r) => r.status === REVIEW_STATUS.APPROVED && (!productId || r.productId === productId),
+  const list = Array.isArray(reviews) ? reviews : []
+  const approved = list.filter(
+    (r) => r?.status === REVIEW_STATUS.APPROVED && (!productId || r.productId === productId),
   )
   const count = approved.length
-  const avg = count ? approved.reduce((sum, r) => sum + r.rating, 0) / count : 0
+  const avg = count ? approved.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / count : 0
   const breakdown = [5, 4, 3, 2, 1].map((star) => {
     const n = approved.filter((r) => r.rating === star).length
     return { star, count: n, percent: count ? Math.round((n / count) * 100) : 0 }

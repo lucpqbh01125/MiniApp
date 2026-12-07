@@ -37,7 +37,7 @@ const form = reactive({
 })
 
 const product = computed(() => productService.getById(form.productId))
-const isNewProduct = computed(() => Boolean(product.value?.badges.includes('Sản phẩm mới')))
+const isNewProduct = computed(() => Array.isArray(product.value?.badges) && product.value.badges.includes('Sản phẩm mới'))
 const reviewRewardPts = computed(() => (isNewProduct.value ? LOYALTY_RULES.newProductReviewPoints : 10))
 const alreadyRewardedProduct = computed(() =>
   Array.isArray(memberState.rewardedReviewProductIds) &&
@@ -74,24 +74,30 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
     return
   }
 
-  const res = await reviewService.submitReview({
-    productId: form.productId,
-    productName: product.value?.name || '',
-    rating: form.rating,
-    text: form.text,
-    crop: form.crop,
-    usedDays: form.usedDays,
-    isNewProduct: isNewProduct.value,
-  })
+  try {
+    const res = await reviewService.submitReview({
+      productId: form.productId,
+      productName: product.value?.name || '',
+      rating: form.rating,
+      text: form.text,
+      crop: form.crop,
+      usedDays: form.usedDays,
+      isNewProduct: isNewProduct.value,
+    })
 
-  if (res.ok) {
-    const pts = res.data.awardedPoints || 0
-    notify(
-      pts > 0
-        ? `Cảm ơn bạn! Đã cộng ngay +${pts} điểm đánh giá sản phẩm.`
-        : t('reviews.submittedNormal'),
-    )
-    router.push(ROUTE_PATHS.REVIEWS)
+    if (res?.ok) {
+      const pts = res.data?.awardedPoints || 0
+      notify(
+        pts > 0
+          ? `Cảm ơn bạn! Đã cộng ngay +${pts} điểm đánh giá sản phẩm.`
+          : t('reviews.submittedNormal'),
+      )
+      router.push(ROUTE_PATHS.REVIEWS)
+    } else {
+      notify(res?.error?.message || t('common.errorLabel'), 'error')
+    }
+  } catch {
+    notify(t('common.errorLabel'), 'error')
   }
 })
 </script>

@@ -36,7 +36,7 @@ const checkedInToday = computed(() => {
 })
 const remainingSpendText = computed(() => {
   if (!nextTier.value) return isVi.value ? 'Đạt hạng cao nhất' : 'Top tier unlocked'
-  const diff = Math.max(0, nextTier.value.min - memberState.user.qualifyingSpend)
+  const diff = Math.max(0, nextTier.value.min - (Number(memberState.user.qualifyingSpend) || 0))
   return isVi.value
     ? `Thêm ${fmtCurrency(diff)} lên ${t(nextTier.value.nameKey)}`
     : `${fmtCurrency(diff)} to ${t(nextTier.value.nameKey)}`

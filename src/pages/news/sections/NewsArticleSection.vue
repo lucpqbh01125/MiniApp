@@ -4,6 +4,7 @@ import { BaseButton, BaseIcon, BaseNotice } from '@/components/base'
 import { useFormat, useI18n, useShare, useToast } from '@/composables'
 import { NEWS_CATEGORY_KEYS, ROUTE_PATHS, STORE_INFO } from '@/constants'
 import { newsService } from '@/services'
+import { activeUserId } from '@/stores'
 import { resolvePublicImage } from '@/utils'
 
 const props = defineProps({
@@ -146,9 +147,16 @@ function startReadingSession(article) {
   newsService.recordView(article)
   if (newsService.isRewarded(article.id)) return
 
+  let lastTickAt = Date.now()
   timer = setInterval(() => {
-    if (typeof document !== 'undefined' && document.hidden) return
-    elapsedMs.value += 100
+    const now = Date.now()
+    if (typeof document !== 'undefined' && document.hidden) {
+      lastTickAt = now
+      return
+    }
+    const delta = Math.min(500, Math.max(0, now - lastTickAt))
+    lastTickAt = now
+    elapsedMs.value += delta
     if (elapsedMs.value >= READ_MS) {
       stopTimer()
       const res = newsService.completeReadingReward(article)
@@ -161,7 +169,7 @@ function startReadingSession(article) {
 }
 
 watch(
-  () => props.article?.id,
+  () => [props.article?.id, activeUserId.value],
   () => startReadingSession(props.article),
   { immediate: true },
 )
@@ -209,7 +217,7 @@ function onShare() {
 
     <p class="lead">{{ article.excerpt }}</p>
 
-    <template v-for="(block, idx) in article.body" :key="idx">
+    <template v-for="(block, idx) in (Array.isArray(article.body) ? article.body : [])" :key="idx">
       <h2 v-if="block[0] === 'h'">{{ block[1] }}</h2>
       <p v-else>{{ block[1] }}</p>
     </template>

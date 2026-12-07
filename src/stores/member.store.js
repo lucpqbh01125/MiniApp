@@ -63,42 +63,75 @@ function hydrateMemberState(userId = activeUserId.value) {
   const saved = safeStorageGet(key)
   const base = createInitialMemberState(userId)
   if (!saved || typeof saved !== 'object') return base
+  const savedReferral = saved.referral && typeof saved.referral === 'object' ? saved.referral : {}
   return {
     ...base,
     ...saved,
-    user: { ...base.user, ...(saved.user || {}) },
-    farm: { ...base.farm, ...(saved.farm || {}) },
-    referral: { ...base.referral, ...(saved.referral || {}) },
-    stock: { ...base.stock, ...(saved.stock || {}) },
+    user: { ...base.user, ...(saved.user && typeof saved.user === 'object' ? saved.user : {}) },
+    farm: { ...base.farm, ...(saved.farm && typeof saved.farm === 'object' ? saved.farm : {}) },
+    referral: {
+      ...base.referral,
+      ...savedReferral,
+      invited: Array.isArray(savedReferral.invited) ? savedReferral.invited : base.referral.invited,
+      claimedCodes: Array.isArray(savedReferral.claimedCodes) ? savedReferral.claimedCodes : (base.referral.claimedCodes || []),
+    },
+    stock: { ...base.stock, ...(saved.stock && typeof saved.stock === 'object' ? saved.stock : {}) },
+    ledger: Array.isArray(saved.ledger) ? saved.ledger : base.ledger,
+    myVouchers: Array.isArray(saved.myVouchers) ? saved.myVouchers : base.myVouchers,
+    reviews: Array.isArray(saved.reviews) ? saved.reviews : base.reviews,
+    helpfulVoted: Array.isArray(saved.helpfulVoted) ? saved.helpfulVoted : base.helpfulVoted,
+    registrations:
+      saved.registrations && typeof saved.registrations === 'object' && !Array.isArray(saved.registrations)
+        ? saved.registrations
+        : base.registrations,
+    cropReports: Array.isArray(saved.cropReports) ? saved.cropReports : base.cropReports,
+    favorites: Array.isArray(saved.favorites) ? saved.favorites : base.favorites,
+    readNewsIds: Array.isArray(saved.readNewsIds) ? saved.readNewsIds : base.readNewsIds,
+    rewardedNewsIds: Array.isArray(saved.rewardedNewsIds) ? saved.rewardedNewsIds : base.rewardedNewsIds,
+    likedNewsIds: Array.isArray(saved.likedNewsIds) ? saved.likedNewsIds : base.likedNewsIds,
+    newsViewBoosts:
+      saved.newsViewBoosts && typeof saved.newsViewBoosts === 'object' && !Array.isArray(saved.newsViewBoosts)
+        ? saved.newsViewBoosts
+        : base.newsViewBoosts,
     missions: Array.isArray(saved.missions) && saved.missions.length ? saved.missions : base.missions,
+    recentActivities: Array.isArray(saved.recentActivities) ? saved.recentActivities : base.recentActivities,
+    checkinDates: Array.isArray(saved.checkinDates) ? saved.checkinDates : base.checkinDates,
+    rewardedReviewProductIds: Array.isArray(saved.rewardedReviewProductIds)
+      ? saved.rewardedReviewProductIds
+      : base.rewardedReviewProductIds,
   }
 }
 
 export const memberState = reactive(hydrateMemberState(activeUserId.value))
 
 let saveTimer = null
-function persistMemberStateNow() {
+let pendingUserId = activeUserId.value
+
+function persistMemberStateNow(targetUserId = pendingUserId || activeUserId.value) {
   clearTimeout(saveTimer)
-  safeStorageSet(`${STORAGE_KEYS.memberStatePrefix}${activeUserId.value}`, memberState)
+  saveTimer = null
+  safeStorageSet(`${STORAGE_KEYS.memberStatePrefix}${targetUserId}`, memberState)
 }
 
 watch(
   memberState,
   () => {
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(persistMemberStateNow, 180)
+    pendingUserId = activeUserId.value
+    saveTimer = setTimeout(() => persistMemberStateNow(pendingUserId), 180)
   },
   { deep: true },
 )
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('beforeunload', persistMemberStateNow)
+  window.addEventListener('beforeunload', () => persistMemberStateNow(activeUserId.value))
 }
 
 export function switchDemoUser(userId) {
   if (!DEMO_USERS.some((u) => u.id === userId) || userId === activeUserId.value) return
-  persistMemberStateNow()
+  persistMemberStateNow(activeUserId.value)
   activeUserId.value = userId
+  pendingUserId = userId
   safeStorageSet(STORAGE_KEYS.assignedUserId, userId)
   const next = hydrateMemberState(userId)
   Object.assign(memberState, next)

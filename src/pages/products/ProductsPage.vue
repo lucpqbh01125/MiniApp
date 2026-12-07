@@ -23,8 +23,21 @@ const crop = ref('')
 const query = ref(route.query.q || '')
 const sort = ref(PRODUCT_SORT_KEYS.POPULAR)
 
+watch(
+  () => [route.query.cat, route.query.q],
+  ([nextCat, nextQ]) => {
+    const resolvedCat = PRODUCT_CATEGORIES.includes(nextCat) ? nextCat : ALL_FILTER
+    if (category.value !== resolvedCat) category.value = resolvedCat
+    const resolvedQ = typeof nextQ === 'string' ? nextQ : ''
+    if (nextQ !== undefined && query.value !== resolvedQ) query.value = resolvedQ
+  },
+)
+
 watch(category, (val) => {
-  replaceQuery({ cat: val === ALL_FILTER ? undefined : val })
+  const targetCat = val === ALL_FILTER ? undefined : val
+  if (route.query.cat !== targetCat) {
+    replaceQuery({ cat: targetCat })
+  }
 })
 
 const products = computed(() =>
@@ -121,6 +134,7 @@ function openActiveProduct() {
 // Vuốt / kéo chuột trái-phải trực tiếp trên banner 3D để chuyển 16 sản phẩm như mobile
 let bannerDragStart = null
 let bannerSwiped = false
+let swipeResetTimer = null
 
 function onBannerPointerDown(e) {
   if (e.button && e.button !== 0) return
@@ -137,7 +151,9 @@ function onBannerPointerUp(e) {
   if (Math.abs(dx) >= 38 && Math.abs(dx) > dy * 1.1) {
     bannerSwiped = true
     stepSlide(dx < 0 ? 1 : -1)
-    setTimeout(() => {
+    clearTimeout(swipeResetTimer)
+    swipeResetTimer = setTimeout(() => {
+      swipeResetTimer = null
       bannerSwiped = false
     }, 240)
   }
@@ -151,7 +167,11 @@ onMounted(() => {
   preloadAllShowcaseImages()
   startCarousel()
 })
-onBeforeUnmount(stopCarousel)
+onBeforeUnmount(() => {
+  stopCarousel()
+  clearTimeout(swipeResetTimer)
+  swipeResetTimer = null
+})
 </script>
 
 <template>

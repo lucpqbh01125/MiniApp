@@ -18,6 +18,10 @@ const camError = ref('')
 const mountedShell = ref(false)
 let stream = null
 let scanTimer = null
+let cameraSessionId = 0
+let isStartingCamera = false
+let isDetectingFrame = false
+let hasScannedFrame = false
 
 onMounted(() => {
   mountedShell.value = Boolean(document.querySelector('.mobile-shell'))
@@ -26,6 +30,10 @@ onMounted(() => {
 const otherUsers = computed(() => allDemoUsers.filter((u) => u.id !== activeUserId.value))
 
 function stopCamera() {
+  cameraSessionId += 1
+  isStartingCamera = false
+  isDetectingFrame = false
+  hasScannedFrame = false
   if (scanTimer) {
     clearInterval(scanTimer)
     scanTimer = null
@@ -34,10 +42,14 @@ function stopCamera() {
     for (const track of stream.getTracks()) track.stop()
     stream = null
   }
+  if (videoEl.value) {
+    videoEl.value.srcObject = null
+  }
   camActive.value = false
 }
 
 async function startCamera() {
+  if (isStartingCamera || camActive.value) return
   camError.value = ''
   if (!navigator.mediaDevices?.getUserMedia) {
     camError.value = isVi.value
@@ -45,35 +57,64 @@ async function startCamera() {
       : 'Camera unavailable. Please enter the referral code below.'
     return
   }
+  const sessionId = ++cameraSessionId
+  isStartingCamera = true
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
+    const mediaStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'environment' },
       audio: false,
     })
+    if (sessionId !== cameraSessionId || !props.open) {
+      for (const track of mediaStream.getTracks()) track.stop()
+      return
+    }
+    stream = mediaStream
     camActive.value = true
     if (videoEl.value) {
       videoEl.value.srcObject = stream
       await videoEl.value.play().catch(() => {})
     }
+    if (sessionId !== cameraSessionId || !props.open) {
+      stopCamera()
+      return
+    }
     if ('BarcodeDetector' in window) {
       const detector = new window.BarcodeDetector({ formats: ['qr_code'] })
       scanTimer = setInterval(async () => {
-        if (!videoEl.value || !camActive.value) return
+        if (
+          sessionId !== cameraSessionId ||
+          !videoEl.value ||
+          !camActive.value ||
+          isDetectingFrame ||
+          hasScannedFrame
+        ) {
+          return
+        }
+        isDetectingFrame = true
         try {
           const codes = await detector.detect(videoEl.value)
+          if (sessionId !== cameraSessionId || hasScannedFrame) return
           if (codes.length && codes[0].rawValue) {
+            hasScannedFrame = true
             stopCamera()
             submitCode(codes[0].rawValue)
           }
         } catch {
           // ignore single frame error
+        } finally {
+          isDetectingFrame = false
         }
       }, 450)
     }
   } catch {
+    if (sessionId !== cameraSessionId) return
     camError.value = isVi.value
       ? 'Chưa có quyền truy cập Camera. Bạn hãy nhập mã thủ công hoặc chọn mã mẫu bên dưới.'
       : 'Camera permission denied. Enter the code manually below.'
+  } finally {
+    if (sessionId === cameraSessionId) {
+      isStartingCamera = false
+    }
   }
 }
 
@@ -89,7 +130,7 @@ function submitCode(codeVal) {
     stopCamera()
     emit('close')
   } else {
-    notify(res.error.message, 'error')
+    notify(res.error?.message || (isVi.value ? 'Mã giới thiệu không hợp lệ.' : 'Invalid referral code.'), 'error')
   }
 }
 

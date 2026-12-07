@@ -12,12 +12,17 @@ import { notificationState, pushNotification } from '@/stores'
  */
 export function useNotificationSimulator() {
   let timer = null
+  let bonusTimer = null
   let lastTemplateId = null
 
   function clear() {
     if (timer) {
       clearTimeout(timer)
       timer = null
+    }
+    if (bonusTimer) {
+      clearTimeout(bonusTimer)
+      bonusTimer = null
     }
   }
 
@@ -67,8 +72,11 @@ export function useNotificationSimulator() {
       emitOne()
       // At the 60s mark (step 6), optionally emit a second complementary alert per flow.md
       if (idx === 6) {
-        setTimeout(() => {
-          if (notificationState.sim.enabled) emitOne()
+        bonusTimer = setTimeout(() => {
+          bonusTimer = null
+          if (notificationState.sim.enabled && !(typeof document !== 'undefined' && document.hidden)) {
+            emitOne()
+          }
         }, 2_200)
       }
       notificationState.sim.stepIndex += 1

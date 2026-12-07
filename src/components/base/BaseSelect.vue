@@ -59,7 +59,10 @@ onBeforeUnmount(() => {
       :aria-expanded="open"
       @click="toggle"
     >
-      <span class="sel-text" :class="{ placeholder: !model && placeholder && currentLabel === placeholder }">
+      <span
+        class="sel-text"
+        :class="{ placeholder: (model === '' || model === null || model === undefined) && placeholder && currentLabel === placeholder }"
+      >
         {{ currentLabel }}
       </span>
       <BaseIcon name="chevron" :size="14" class="sel-chev" />

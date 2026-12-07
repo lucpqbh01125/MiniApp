@@ -34,7 +34,8 @@ const cancelOpen = ref(false)
 
 function doRegister() {
   confirmOpen.value = false
-  if (ev.value && eventService.register(ev.value)) {
+  if (!ev.value || isPast.value || isFull.value) return
+  if (eventService.register(ev.value)) {
     notify(t('events.registerSuccess', { points: ev.value.points.register }))
     ticketOpen.value = true
   }
@@ -47,25 +48,29 @@ function doCancel() {
   }
 }
 
+function sanitizeIcsText(val) {
+  return String(val || '').replace(/\r?\n/g, ' ').trim()
+}
+
 function addCalendar() {
   if (!ev.value) return
   const e = ev.value
-  const dt = e.date.replaceAll('-', '')
+  const dt = String(e.date || '').replaceAll('-', '')
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'BEGIN:VEVENT',
-    `SUMMARY:${e.title}`,
+    `SUMMARY:${sanitizeIcsText(e.title)}`,
     `DTSTART;VALUE=DATE:${dt}`,
-    `LOCATION:${e.place}`,
-    `DESCRIPTION:${e.summary}`,
+    `LOCATION:${sanitizeIcsText(e.place)}`,
+    `DESCRIPTION:${sanitizeIcsText(e.summary)}`,
     'END:VEVENT',
     'END:VCALENDAR',
-  ].join('\n')
+  ].join('\r\n')
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
   const link = Object.assign(document.createElement('a'), { href: url, download: `${e.id}.ics` })
   link.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 </script>
 

@@ -25,17 +25,23 @@ const provinceOptions = computed(() => PROVINCES.map((item) => ({ value: item, l
 const stageOptions = computed(() => FARM_STAGES.map((item) => ({ value: item, label: item })))
 
 const { loading: saving, execute: submit } = useAsyncAction(async () => {
-  const res = await memberService.saveFarmSurvey({
-    crop: form.crop,
-    area: form.area,
-    province: form.province,
-    stage: form.stage,
-    nextPurchase: form.nextPurchase,
-    needs: [...form.needs],
-    agreePhoto: form.agreePhoto,
-  })
-  if (res.ok) {
-    notify(t('farm.savedToast', { points: res.data.points }))
+  try {
+    const res = await memberService.saveFarmSurvey({
+      crop: form.crop,
+      area: form.area,
+      province: form.province,
+      stage: form.stage,
+      nextPurchase: form.nextPurchase,
+      needs: [...form.needs],
+      agreePhoto: form.agreePhoto,
+    })
+    if (res?.ok) {
+      notify(t('farm.savedToast', { points: res.data?.points || 0 }))
+    } else {
+      notify(res?.error?.message || t('common.errorLabel'), 'error')
+    }
+  } catch {
+    notify(t('common.errorLabel'), 'error')
   }
 })
 </script>

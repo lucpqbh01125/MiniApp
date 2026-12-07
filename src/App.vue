@@ -32,7 +32,7 @@ const screenEl = ref(null)
 const scrolled = ref(false)
 const transitionName = ref('page-fade')
 
-router.beforeEach((to, from) => {
+const removeBeforeEach = router.beforeEach((to, from) => {
   if (to.meta.back && !from.meta.back) transitionName.value = 'ios-push'
   else if (!to.meta.back && from.meta.back) transitionName.value = 'ios-pop'
   else transitionName.value = 'page-fade'
@@ -107,6 +107,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  removeBeforeEach()
   screenEl.value?.removeEventListener('scroll', onScroll)
   window.removeEventListener('scroll', onScroll)
 })

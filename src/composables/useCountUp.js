@@ -1,4 +1,4 @@
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 /**
  * Đếm số mượt kiểu easeOutExpo (tôn trọng prefers-reduced-motion).
@@ -32,6 +32,7 @@ export function useCountUp(sourceGetter, duration = 680) {
 
   onMounted(() => animateTo(sourceGetter()))
   watch(sourceGetter, (val) => animateTo(val))
+  onBeforeUnmount(() => cancelAnimationFrame(rafId))
 
   return display
 }

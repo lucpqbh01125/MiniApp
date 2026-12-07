@@ -69,7 +69,7 @@ function save() {
     notify(isVi.value ? 'Đã cập nhật hồ sơ thành viên.' : 'Profile updated.')
     emit('close')
   } else {
-    notify(res.error.message, 'error')
+    notify(res.error?.message || (isVi.value ? 'Không thể cập nhật hồ sơ.' : 'Could not update profile.'), 'error')
   }
 }
 </script>

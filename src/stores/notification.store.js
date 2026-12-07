@@ -38,9 +38,12 @@ export const notificationState = reactive({
 })
 
 let saveTimer = null
-function persistNotificationsNow() {
+let pendingUserId = activeUserId.value
+
+function persistNotificationsNow(targetUserId = pendingUserId || activeUserId.value) {
   clearTimeout(saveTimer)
-  safeStorageSet(`${STORAGE_KEYS.notificationsPrefix}${activeUserId.value}`, notificationState.items)
+  saveTimer = null
+  safeStorageSet(`${STORAGE_KEYS.notificationsPrefix}${targetUserId}`, notificationState.items)
   safeStorageSet(STORAGE_KEYS.simSettings, notificationState.sim)
 }
 
@@ -48,10 +51,15 @@ watch(
   () => notificationState.items,
   () => {
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(persistNotificationsNow, 150)
+    pendingUserId = activeUserId.value
+    saveTimer = setTimeout(() => persistNotificationsNow(pendingUserId), 150)
   },
   { deep: true },
 )
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', () => persistNotificationsNow(activeUserId.value))
+}
 
 watch(
   () => notificationState.sim,
@@ -61,9 +69,20 @@ watch(
   { deep: true },
 )
 
-watch(activeUserId, (newId) => {
-  notificationState.items.splice(0, notificationState.items.length, ...loadNotifsForUser(newId))
-})
+watch(
+  activeUserId,
+  (newId, oldId) => {
+    if (oldId && saveTimer !== null) {
+      persistNotificationsNow(oldId)
+    } else {
+      clearTimeout(saveTimer)
+      saveTimer = null
+    }
+    pendingUserId = newId
+    notificationState.items.splice(0, notificationState.items.length, ...loadNotifsForUser(newId))
+  },
+  { flush: 'sync' },
+)
 
 export const unreadNotificationCount = computed(
   () => notificationState.items.filter((item) => item.unread).length,
@@ -127,4 +146,5 @@ export function resetNotifications() {
     notificationState.items.length,
     ...createInitialNotificationsForUser(activeUserId.value),
   )
+  persistNotificationsNow(activeUserId.value)
 }

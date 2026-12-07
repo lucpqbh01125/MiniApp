@@ -19,7 +19,7 @@ const product = computed(() => productService.getById(route.params.id))
 const reviews = computed(() => reviewService.listByProduct(route.params.id))
 const stats = computed(() => calcReviewStats(memberState.reviews, route.params.id))
 const similar = computed(() => productService.getRelated(product.value, 4))
-const isNewProduct = computed(() => Boolean(product.value?.badges.includes('Sản phẩm mới')))
+const isNewProduct = computed(() => Array.isArray(product.value?.badges) && product.value.badges.includes('Sản phẩm mới'))
 </script>
 
 <template>
@@ -33,7 +33,7 @@ const isNewProduct = computed(() => Boolean(product.value?.badges.includes('Sả
       <BaseDialog :open="contact.open.value" :title="t('products.contactTitle')" @close="contact.hide()">
         <p>{{ t('products.contactIntro') }} <strong>{{ STORE_INFO.zaloOA }}</strong>:</p>
         <blockquote class="quote">
-          {{ t('products.contactQuote', { name: product.name, crop: memberState.farm.crop.toLowerCase(), area: memberState.farm.area }) }}
+          {{ t('products.contactQuote', { name: product.name, crop: String(memberState.farm.crop || '').toLowerCase(), area: memberState.farm.area }) }}
         </blockquote>
         <template #actions>
           <BaseButton variant="ghost" @click="contact.hide()">{{ t('common.later') }}</BaseButton>

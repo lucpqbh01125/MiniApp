@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, useId, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from '@/composables'
 import BaseIcon from './BaseIcon.vue'
 
@@ -20,23 +20,33 @@ function sync(isOpen) {
   if (!isOpen && d.open) d.close()
 }
 
+function onBackdropClick(event) {
+  const d = dialogEl.value
+  if (!d || event.target !== d) return
+  const rect = d.getBoundingClientRect()
+  const inside =
+    rect.top <= event.clientY &&
+    event.clientY <= rect.top + rect.height &&
+    rect.left <= event.clientX &&
+    event.clientX <= rect.left + rect.width
+  if (!inside) d.close()
+}
+
 watch(() => props.open, sync)
 
 onMounted(() => {
   sync(props.open)
   const d = dialogEl.value
   if (d && !('closedBy' in HTMLDialogElement.prototype)) {
-    d.addEventListener('click', (event) => {
-      if (event.target !== d) return
-      const rect = d.getBoundingClientRect()
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width
-      if (!inside) d.close()
-    })
+    d.addEventListener('click', onBackdropClick)
   }
+})
+
+onBeforeUnmount(() => {
+  const d = dialogEl.value
+  if (!d) return
+  d.removeEventListener('click', onBackdropClick)
+  if (d.open) d.close()
 })
 </script>
 

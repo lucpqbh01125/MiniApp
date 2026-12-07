@@ -18,12 +18,14 @@ export function fail(message, code = 'BUSINESS_ERROR') {
  */
 export async function request(endpoint, { method = 'GET', body, headers = {}, signal } = {}) {
   const url = `${APP_CONFIG.apiBaseUrl}${endpoint}`
+  const requestHeaders =
+    body !== undefined
+      ? { 'Content-Type': 'application/json', ...headers }
+      : { ...headers }
+
   const response = await fetch(url, {
     method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...headers,
-    },
+    headers: requestHeaders,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal,
   })

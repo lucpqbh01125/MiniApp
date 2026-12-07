@@ -34,23 +34,29 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
     return
   }
 
-  const res = await memberService.submitCropReport({
-    crop: form.crop,
-    symptoms: [...form.symptoms],
-    affected: form.affected,
-    desc: form.desc.trim(),
-    photos: photos.value.length,
-  })
+  try {
+    const res = await memberService.submitCropReport({
+      crop: form.crop,
+      symptoms: [...form.symptoms],
+      affected: form.affected,
+      desc: form.desc.trim(),
+      photos: photos.value.length,
+    })
 
-  if (res.ok) {
-    notify(
-      res.data.rewarded
-        ? t('cropReport.toastRewarded', { points: LOYALTY_RULES.cropReportPoints })
-        : t('cropReport.toastCapReached', { cap: LOYALTY_RULES.cropReportMonthlyCap }),
-    )
-    clearPhotos()
-    Object.assign(form, { symptoms: [], affected: '', desc: '' })
-    formEl.value?.reset()
+    if (res?.ok) {
+      notify(
+        res.data?.rewarded
+          ? t('cropReport.toastRewarded', { points: LOYALTY_RULES.cropReportPoints })
+          : t('cropReport.toastCapReached', { cap: LOYALTY_RULES.cropReportMonthlyCap }),
+      )
+      clearPhotos()
+      Object.assign(form, { symptoms: [], affected: '', desc: '' })
+      formEl.value?.reset()
+    } else {
+      notify(res?.error?.message || t('common.errorLabel'), 'error')
+    }
+  } catch {
+    notify(t('common.errorLabel'), 'error')
   }
 })
 </script>

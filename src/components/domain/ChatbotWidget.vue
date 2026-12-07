@@ -14,13 +14,14 @@ import {
 import { resolvePublicImage } from '@/utils'
 
 const router = useRouter()
-const { pickLocale, t } = useI18n()
+const { isVi, pickLocale, t } = useI18n()
 const { notify } = useToast()
 
 const listEl = ref(null)
 const draft = ref('')
 const pickerMsgId = ref(null)
 const poppingKey = ref('')
+let popTimer = null
 
 // Draggable Chatbot FAB across the full viewport / .mobile-shell
 const fabEl = ref(null)
@@ -138,7 +139,9 @@ function reactionEntries(msg) {
 function onPickReaction(msgId, emoji) {
   addMessageReaction(msgId, emoji)
   poppingKey.value = `${msgId}-${emoji}`
-  setTimeout(() => {
+  clearTimeout(popTimer)
+  popTimer = setTimeout(() => {
+    popTimer = null
     if (poppingKey.value === `${msgId}-${emoji}`) poppingKey.value = ''
   }, 240)
 }
@@ -188,6 +191,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(popTimer)
+  popTimer = null
   window.removeEventListener('keydown', onKeydown)
 })
 
@@ -296,7 +301,9 @@ function onReset() {
 
         <div v-if="chatbotState.lastApiError" class="api-err-bar">
           <BaseIcon name="alert" :size="13" />
-          <span>AI tạm chuyển chế độ nội bộ ({{ chatbotState.lastApiError }})</span>
+          <span>
+            {{ isVi ? 'AI tạm chuyển chế độ trả lời nhanh nội bộ.' : 'AI switched to local quick-reply mode.' }}
+          </span>
         </div>
 
         <div ref="listEl" class="chat-stream" role="log" aria-live="polite" @scroll="pickerMsgId = null">

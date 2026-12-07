@@ -41,18 +41,23 @@ const flow = computed(() => {
 const grouped = computed(() => {
   const map = new Map()
   for (const e of entries.value) {
-    const [y, m] = e.date.split('-')
-    const key = `${y}-${m}`
+    const parts = typeof e?.date === 'string' ? e.date.split('-') : []
+    const y = parts[0]
+    const m = parts[1]
+    const mNum = Number(m)
+    const validMonth = Boolean(y) && Number.isInteger(mNum) && mNum >= 1 && mNum <= 12
+    const key = validMonth ? `${y}-${m}` : 'unknown'
     if (!map.has(key)) {
-      const mNum = Number(m)
-      const label = isVi.value
-        ? `Tháng ${mNum}, ${y}`
-        : new Date(Number(y), mNum - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })
+      const label = validMonth
+        ? isVi.value
+          ? `Tháng ${mNum}, ${y}`
+          : new Date(Number(y), mNum - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })
+        : '—'
       map.set(key, { key, label, net: 0, items: [] })
     }
     const g = map.get(key)
     g.items.push(e)
-    g.net += e.points
+    g.net += Number(e.points) || 0
   }
   return Array.from(map.values())
 })
@@ -164,7 +169,7 @@ function pillTone(entry) {
                   </span>
                 </div>
                 <div class="tx-meta">
-                  <span>#{{ entry.id.toUpperCase() }}</span>
+                  <span>#{{ String(entry.id || '').toUpperCase() }}</span>
                   <span>{{ fmtDate(entry.date) }}</span>
                 </div>
               </div>

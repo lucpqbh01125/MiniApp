@@ -58,16 +58,27 @@ export const chatbotState = reactive({
 })
 
 let saveTimer = null
+let pendingUserId = activeUserId.value
+
+function persistChatNow(targetUserId = pendingUserId || activeUserId.value) {
+  clearTimeout(saveTimer)
+  saveTimer = null
+  safeStorageSet(`${STORAGE_KEYS.chatbotPrefix}${targetUserId}`, chatbotState.messages.slice(-50))
+}
+
 watch(
   () => chatbotState.messages,
   () => {
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      safeStorageSet(`${STORAGE_KEYS.chatbotPrefix}${activeUserId.value}`, chatbotState.messages.slice(-50))
-    }, 150)
+    pendingUserId = activeUserId.value
+    saveTimer = setTimeout(() => persistChatNow(pendingUserId), 150)
   },
   { deep: true },
 )
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', () => persistChatNow(activeUserId.value))
+}
 
 watch(
   () => chatbotState.unreadCount,
@@ -83,12 +94,23 @@ watch(
   },
 )
 
-watch(activeUserId, (newId) => {
-  chatbotState.lastTopic = ''
-  chatbotState.lastProductId = ''
-  chatbotState.unreadCount = loadUnreadForUser(newId)
-  chatbotState.messages.splice(0, chatbotState.messages.length, ...loadChatForUser(newId))
-})
+watch(
+  activeUserId,
+  (newId, oldId) => {
+    if (oldId && saveTimer !== null) {
+      persistChatNow(oldId)
+    } else {
+      clearTimeout(saveTimer)
+      saveTimer = null
+    }
+    pendingUserId = newId
+    chatbotState.lastTopic = ''
+    chatbotState.lastProductId = ''
+    chatbotState.unreadCount = loadUnreadForUser(newId)
+    chatbotState.messages.splice(0, chatbotState.messages.length, ...loadChatForUser(newId))
+  },
+  { flush: 'sync' },
+)
 
 export function appendChatMessage(msg) {
   const entry = {
@@ -127,4 +149,5 @@ export function resetChatConversation() {
   chatbotState.lastProductId = ''
   chatbotState.unreadCount = 0
   chatbotState.messages.splice(0, chatbotState.messages.length, ...createWelcomeMessages())
+  persistChatNow(activeUserId.value)
 }

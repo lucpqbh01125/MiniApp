@@ -36,19 +36,33 @@ const tabs = computed(() => [
 ])
 
 function openConfirm(reward) {
+  if (redeeming.value) return
   selectedReward.value = reward
   idempotencyKey = createIdempotencyKey('redeem')
 }
 
+function closeConfirm() {
+  if (redeeming.value) return
+  selectedReward.value = null
+}
+
 const { loading: redeeming, execute: confirmRedeem } = useAsyncAction(async () => {
-  if (!selectedReward.value) return
-  const res = await loyaltyService.redeemReward(selectedReward.value, idempotencyKey)
-  if (res.ok) {
-    notify(t('vouchers.redeemSuccess', { code: res.data.code }))
-    selectedReward.value = null
-    tab.value = VOUCHER_TABS.MINE
-  } else {
-    notify(res.error.message, 'error')
+  const targetReward = selectedReward.value
+  const requestKey = idempotencyKey
+  if (!targetReward) return
+  try {
+    const res = await loyaltyService.redeemReward(targetReward, requestKey)
+    if (res?.ok) {
+      notify(t('vouchers.redeemSuccess', { code: res.data.code }))
+      if (selectedReward.value?.id === targetReward.id) {
+        selectedReward.value = null
+      }
+      tab.value = VOUCHER_TABS.MINE
+    } else {
+      notify(res?.error?.message || t('common.errorLabel'), 'error')
+    }
+  } catch {
+    notify(t('common.errorLabel'), 'error')
   }
 })
 </script>
@@ -91,7 +105,7 @@ const { loading: redeeming, execute: confirmRedeem } = useAsyncAction(async () =
       @show-code="(v) => (activeVoucher = v)"
     />
 
-    <BaseDialog :open="Boolean(selectedReward)" :title="t('vouchers.confirmTitle')" @close="selectedReward = null">
+    <BaseDialog :open="Boolean(selectedReward)" :title="t('vouchers.confirmTitle')" @close="closeConfirm">
       <template v-if="selectedReward">
         <p>{{ t('vouchers.confirmQuestion', { title: selectedReward.title, points: fmtNumber(selectedReward.points) }) }}</p>
         <ul class="small sum">
@@ -101,8 +115,8 @@ const { loading: redeeming, execute: confirmRedeem } = useAsyncAction(async () =
         </ul>
       </template>
       <template #actions>
-        <BaseButton variant="ghost" @click="selectedReward = null">{{ t('common.back') }}</BaseButton>
-        <BaseButton :loading="redeeming" @click="confirmRedeem">
+        <BaseButton variant="ghost" :disabled="redeeming" @click="closeConfirm">{{ t('common.back') }}</BaseButton>
+        <BaseButton :loading="redeeming" @click="confirmRedeem()">
           {{ redeeming ? t('vouchers.processing') : t('vouchers.confirmBtn') }}
         </BaseButton>
       </template>

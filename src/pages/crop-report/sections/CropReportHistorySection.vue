@@ -15,7 +15,7 @@ const { fmtDate } = useFormat()
       <li v-for="report in memberState.cropReports" :key="report.id" class="rep-row">
         <span class="lg-ico lg-sm lg-rose"><BaseIcon name="camera" :size="18" /></span>
         <span class="grow">
-          <strong>{{ report.crop }} · {{ report.symptoms.join(', ') }}</strong>
+          <strong>{{ report.crop }} · {{ (Array.isArray(report.symptoms) ? report.symptoms : []).join(', ') }}</strong>
           <small>{{ fmtDate(report.date) }} · {{ report.status }} · {{ t('cropReport.photosCount', { count: report.photos }) }}</small>
         </span>
         <span :class="report.rewarded ? 'rep-pill' : 'muted small'">

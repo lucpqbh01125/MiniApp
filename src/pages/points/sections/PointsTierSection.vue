@@ -23,9 +23,15 @@ function thresholdLabel(tier) {
 }
 
 function shortMilestone(tier) {
-  if (tier.min === 0) return '0đ'
-  return `${tier.min / 1_000_000}tr`
+  if (tier.min === 0) return isVi.value ? '0đ' : '0 VND'
+  const millions = tier.min / 1_000_000
+  return isVi.value ? `${millions}tr` : `${millions}M`
 }
+
+const remainingToNextTier = computed(() => {
+  if (!nextTier.value) return 0
+  return Math.max(0, nextTier.value.min - (Number(memberState.user.qualifyingSpend) || 0))
+})
 
 onMounted(() => {
   requestAnimationFrame(() => {
@@ -92,9 +98,9 @@ watch(targetProgress, (val) => {
       <p>
         {{
           isVi
-            ? `Chi tiêu thêm ${fmtCurrency(nextTier.min - memberState.user.qualifyingSpend)} lên ${t(nextTier.nameKey)} · thưởng +${LOYALTY_RULES.tierUpgradeGoldBonus}đ`
+            ? `Chi tiêu thêm ${fmtCurrency(remainingToNextTier)} lên ${t(nextTier.nameKey)} · thưởng +${LOYALTY_RULES.tierUpgradeGoldBonus}đ`
             : t('points.tierNext', {
-                amount: fmtCurrency(nextTier.min - memberState.user.qualifyingSpend),
+                amount: fmtCurrency(remainingToNextTier),
                 tier: t(nextTier.nameKey),
                 bonus: LOYALTY_RULES.tierUpgradeGoldBonus,
               })

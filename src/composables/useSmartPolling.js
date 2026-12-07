@@ -37,6 +37,7 @@ export function useSmartPolling(taskFn, options = {}) {
   let controller = null
   let lastActivityAt = Date.now()
   let stopped = false
+  let started = false
 
   const nextRetryInSec = computed(() => {
     if (!nextRunAt.value) return 0
@@ -108,6 +109,10 @@ export function useSmartPolling(taskFn, options = {}) {
 
     const plan = computeNextSchedule()
     phase.value = plan.phase
+    if (!isVisible.value) {
+      nextDelayMs.value = 0
+      return
+    }
     const delay = overrideDelayMs ?? plan.delayMs
     if (delay == null) {
       nextDelayMs.value = 0
@@ -131,13 +136,20 @@ export function useSmartPolling(taskFn, options = {}) {
     clearTimers()
     inFlight.value = true
     controller?.abort()
-    controller = new AbortController()
+    const myController = new AbortController()
+    controller = myController
+    let aborted = false
 
     try {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         throw new Error('NETWORK_OFFLINE')
       }
-      await taskFn({ signal: controller.signal, manual })
+      await taskFn({ signal: myController.signal, manual })
+
+      if (stopped || myController.signal.aborted || controller !== myController) {
+        aborted = true
+        return
+      }
 
       const wasDegraded = consecutiveErrors.value > 0 || !isOnline.value
       isOnline.value = true
@@ -148,7 +160,10 @@ export function useSmartPolling(taskFn, options = {}) {
 
       if (wasDegraded) onStatusChange?.('recovered')
     } catch (err) {
-      if (err?.name === 'AbortError') return
+      if (err?.name === 'AbortError' || err?.code === 'ERR_CANCELED' || myController.signal.aborted) {
+        aborted = true
+        return
+      }
       const wasHealthy = consecutiveErrors.value === 0
       if (!degradedSince.value) degradedSince.value = Date.now()
       consecutiveErrors.value += 1
@@ -156,8 +171,12 @@ export function useSmartPolling(taskFn, options = {}) {
 
       if (wasHealthy) onStatusChange?.('degraded')
     } finally {
-      inFlight.value = false
-      scheduleNext()
+      if (controller === myController) {
+        inFlight.value = false
+      }
+      if (!aborted && !stopped && controller === myController) {
+        scheduleNext()
+      }
     }
   }
 
@@ -206,6 +225,8 @@ export function useSmartPolling(taskFn, options = {}) {
   }
 
   function start() {
+    if (started) return
+    started = true
     stopped = false
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
@@ -221,9 +242,11 @@ export function useSmartPolling(taskFn, options = {}) {
   }
 
   function stop() {
+    started = false
     stopped = true
     clearTimers()
     controller?.abort()
+    controller = null
     if (countdownTimer) {
       clearInterval(countdownTimer)
       countdownTimer = null

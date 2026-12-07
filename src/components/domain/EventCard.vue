@@ -15,9 +15,10 @@ const { fmtDate } = useFormat()
 
 const calendar = computed(() => getCalendarBadgeParts(props.event.date))
 const isPast = computed(() => !isUpcomingDate(props.event.date))
-const isFull = computed(() => props.event.registered >= props.event.capacity)
 const registration = computed(() => eventService.getRegistration(props.event.id))
-const fillPct = computed(() => Math.min(100, Math.round((props.event.registered / Math.max(1, props.event.capacity)) * 100)))
+const registeredCount = computed(() => eventService.getCurrentRegisteredCount(props.event))
+const isFull = computed(() => registeredCount.value >= props.event.capacity && !registration.value)
+const fillPct = computed(() => Math.min(100, Math.round((registeredCount.value / Math.max(1, props.event.capacity)) * 100)))
 
 const status = computed(() => {
   if (isPast.value) return { label: t('events.statusPast'), tone: 'gray' }
@@ -42,7 +43,7 @@ const status = computed(() => {
 
       <div class="eseat-pill" aria-hidden="true">
         <BaseIcon name="users" :size="12" />
-        <span>{{ event.registered }}/{{ event.capacity }}</span>
+        <span>{{ registeredCount }}/{{ event.capacity }}</span>
         <span class="sbar"><i :style="{ width: `${fillPct}%` }"></i></span>
       </div>
     </div>
