@@ -56,7 +56,9 @@ export const reviewService = {
 
         let awardedPoints = 0
         if (!memberState.rewardedReviewProductIds.includes(productId)) {
-          awardedPoints = isNewProduct ? LOYALTY_RULES.newProductReviewPoints : 10
+          awardedPoints = isNewProduct
+            ? LOYALTY_RULES.newProductReviewPoints
+            : LOYALTY_RULES.standardReviewPoints
           memberState.rewardedReviewProductIds.push(productId)
           appendLedgerEntry({
             type: LEDGER_TYPES.EARN,

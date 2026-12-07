@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@/constants'
+import { LOYALTY_RULES, MISSION_RULES, ROUTE_PATHS } from '@/constants'
 
 export const MISSION_TYPES = Object.freeze({
   READ_NEWS: 'read_news',
@@ -11,17 +11,28 @@ export const MISSION_TYPES = Object.freeze({
   DAILY_CHECKIN: 'daily_checkin',
 })
 
+const READ_SECONDS = LOYALTY_RULES.newsReadDurationSeconds
+
 export const MISSION_TEMPLATES = Object.freeze([
   {
     id: 'ms-read-news',
     type: MISSION_TYPES.READ_NEWS,
     icon: 'book',
     tone: 'lg-emerald',
-    title: { vi: 'Đọc 2 bài kiến thức nhà vườn', en: 'Read 2 garden articles' },
-    desc: { vi: 'Mở và đọc trọn vẹn ít nhất 30 giây mỗi bài viết kỹ thuật.', en: 'Read at least 30 seconds per article.' },
-    condition: { vi: 'Đọc đủ 30 giây/bài · 2 bài viết', en: '30s read/article · 2 articles' },
-    rewardPoints: 25,
-    target: 2,
+    title: {
+      vi: `Đọc ${MISSION_RULES.readNews.targetCount} bài kiến thức nhà vườn`,
+      en: `Read ${MISSION_RULES.readNews.targetCount} garden articles`,
+    },
+    desc: {
+      vi: `Mở và đọc trọn vẹn ít nhất ${READ_SECONDS} giây mỗi bài viết kỹ thuật.`,
+      en: `Read at least ${READ_SECONDS} seconds per article.`,
+    },
+    condition: {
+      vi: `Đọc đủ ${READ_SECONDS} giây/bài · ${MISSION_RULES.readNews.targetCount} bài viết`,
+      en: `${READ_SECONDS}s read/article · ${MISSION_RULES.readNews.targetCount} articles`,
+    },
+    rewardPoints: MISSION_RULES.readNews.rewardPoints,
+    target: MISSION_RULES.readNews.targetCount,
     deadline: '2026-12-31',
     ctaTo: ROUTE_PATHS.NEWS,
   },
@@ -33,8 +44,8 @@ export const MISSION_TEMPLATES = Object.freeze([
     title: { vi: 'Hoàn thiện hồ sơ cá nhân', en: 'Complete personal profile' },
     desc: { vi: 'Cập nhật tên hiển thị, tuổi và mô tả giới thiệu vườn của bạn.', en: 'Update your display name, age, and garden bio.' },
     condition: { vi: 'Lưu thông tin hồ sơ 1 lần', en: 'Save profile details once' },
-    rewardPoints: 30,
-    target: 1,
+    rewardPoints: MISSION_RULES.completeProfile.rewardPoints,
+    target: MISSION_RULES.completeProfile.targetCount,
     deadline: null,
     ctaTo: ROUTE_PATHS.ACCOUNT,
   },
@@ -46,8 +57,8 @@ export const MISSION_TEMPLATES = Object.freeze([
     title: { vi: 'Cập nhật ảnh đại diện', en: 'Update profile avatar' },
     desc: { vi: 'Tải lên ảnh đại diện mới để cộng đồng nhà vườn dễ nhận diện.', en: 'Upload a custom avatar photo.' },
     condition: { vi: 'Tải lên 1 ảnh đại diện', en: 'Upload 1 avatar photo' },
-    rewardPoints: 20,
-    target: 1,
+    rewardPoints: MISSION_RULES.updateAvatar.rewardPoints,
+    target: MISSION_RULES.updateAvatar.targetCount,
     deadline: null,
     ctaTo: ROUTE_PATHS.ACCOUNT,
   },
@@ -59,8 +70,8 @@ export const MISSION_TEMPLATES = Object.freeze([
     title: { vi: 'Giới thiệu nhà vườn mới', en: 'Refer a new grower' },
     desc: { vi: 'Mời 1 người bạn tham gia bằng mã giới thiệu hoặc quét QR.', en: 'Invite 1 friend with your referral code or QR.' },
     condition: { vi: 'Giới thiệu thành công 1 bạn mới', en: '1 confirmed referral' },
-    rewardPoints: 40,
-    target: 1,
+    rewardPoints: MISSION_RULES.referFriend.rewardPoints,
+    target: MISSION_RULES.referFriend.targetCount,
     deadline: '2026-12-31',
     ctaTo: ROUTE_PATHS.REFERRAL,
   },
@@ -72,8 +83,8 @@ export const MISSION_TEMPLATES = Object.freeze([
     title: { vi: 'Quét mã QR kết nối thành viên', en: 'Scan member QR code' },
     desc: { vi: 'Quét mã QR hoặc nhập mã giới thiệu của một nhà vườn khác.', en: 'Scan or enter another member QR referral code.' },
     condition: { vi: 'Quét thành công 1 mã QR hợp lệ', en: 'Scan 1 valid QR code' },
-    rewardPoints: 25,
-    target: 1,
+    rewardPoints: MISSION_RULES.scanQr.rewardPoints,
+    target: MISSION_RULES.scanQr.targetCount,
     deadline: null,
     ctaTo: ROUTE_PATHS.ACCOUNT,
   },
@@ -85,8 +96,8 @@ export const MISSION_TEMPLATES = Object.freeze([
     title: { vi: 'Tham gia hoạt động & hội thảo', en: 'Join a store workshop' },
     desc: { vi: 'Đăng ký ít nhất 1 buổi hội thảo kỹ thuật sắp diễn ra.', en: 'Register for at least 1 upcoming workshop.' },
     condition: { vi: 'Đăng ký 1 sự kiện', en: 'Register for 1 event' },
-    rewardPoints: 30,
-    target: 1,
+    rewardPoints: MISSION_RULES.joinEvent.rewardPoints,
+    target: MISSION_RULES.joinEvent.targetCount,
     deadline: '2026-12-31',
     ctaTo: ROUTE_PATHS.EVENTS,
   },
@@ -97,9 +108,12 @@ export const MISSION_TEMPLATES = Object.freeze([
     tone: 'lg-gold',
     title: { vi: 'Tương tác cộng đồng nhà vườn', en: 'Engage with community' },
     desc: { vi: 'Thích bài viết, đánh giá sản phẩm hoặc gửi báo cáo tình trạng cây.', en: 'Like an article, write a review, or submit a crop report.' },
-    condition: { vi: 'Thực hiện 2 lượt tương tác', en: '2 community interactions' },
-    rewardPoints: 20,
-    target: 2,
+    condition: {
+      vi: `Thực hiện ${MISSION_RULES.interactContent.targetCount} lượt tương tác`,
+      en: `${MISSION_RULES.interactContent.targetCount} community interactions`,
+    },
+    rewardPoints: MISSION_RULES.interactContent.rewardPoints,
+    target: MISSION_RULES.interactContent.targetCount,
     deadline: '2026-12-31',
     ctaTo: ROUTE_PATHS.NEWS,
   },
@@ -111,24 +125,24 @@ export const MISSION_TEMPLATES = Object.freeze([
     title: { vi: 'Điểm danh hoạt động hằng ngày', en: 'Daily activity check-in' },
     desc: { vi: 'Duy trì thói quen kiểm tra lịch mùa vụ mỗi ngày nhận điểm thưởng.', en: 'Check in daily to stay on top of seasonal care.' },
     condition: { vi: 'Bấm điểm danh hôm nay', en: 'Tap daily check-in' },
-    rewardPoints: 15,
-    target: 1,
+    rewardPoints: MISSION_RULES.dailyCheckin.rewardPoints,
+    target: MISSION_RULES.dailyCheckin.targetCount,
     deadline: 'Hôm nay',
     ctaTo: ROUTE_PATHS.MISSIONS,
   },
 ])
 
 export function buildMissionsForUser(progressOverrides = {}) {
-  return MISSION_TEMPLATES.map((tpl) => {
-    const ov = progressOverrides[tpl.id] || {}
-    const progress = Math.min(tpl.target, ov.progress ?? 0)
-    const completed = Boolean(ov.completed ?? progress >= tpl.target)
+  return MISSION_TEMPLATES.map((missionTemplate) => {
+    const overrideState = progressOverrides[missionTemplate.id] || {}
+    const progress = Math.min(missionTemplate.target, overrideState.progress ?? 0)
+    const completed = Boolean(overrideState.completed ?? progress >= missionTemplate.target)
     return {
-      ...tpl,
+      ...missionTemplate,
       progress,
       completed,
       rewarded: completed,
-      completedAt: ov.completedAt || null,
+      completedAt: overrideState.completedAt || null,
     }
   })
 }

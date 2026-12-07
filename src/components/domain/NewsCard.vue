@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useFormat, useI18n } from '@/composables'
-import { NEWS_CATEGORY_KEYS, ROUTE_PATHS } from '@/constants'
+import { LOYALTY_RULES, NEWS_CATEGORY_KEYS, ROUTE_PATHS } from '@/constants'
 import { newsService } from '@/services'
 import { resolvePublicImage } from '@/utils'
 
@@ -22,6 +22,7 @@ const isUnread = computed(() => !newsService.isRead(props.article.id))
 const isRewarded = computed(() => newsService.isRewarded(props.article.id))
 const viewsCount = computed(() => newsService.getViews(props.article))
 const likesCount = computed(() => newsService.getLikes(props.article))
+const rewardPoints = computed(() => props.article.rewardPoints || LOYALTY_RULES.newsReadRewardPoints)
 </script>
 
 <template>
@@ -31,7 +32,7 @@ const likesCount = computed(() => newsService.getLikes(props.article))
         <div class="nh-top">
           <span v-if="isUnread" class="unread-dot" aria-label="Chưa đọc"></span>
           <span class="nh-cat">{{ categoryLabel }}</span>
-          <span v-if="!isRewarded" class="pts-tag">+{{ article.rewardPoints || 10 }}đ</span>
+          <span v-if="!isRewarded" class="pts-tag">+{{ rewardPoints }}đ</span>
         </div>
         <h3>{{ article.title }}</h3>
         <p class="nmeta">
@@ -52,7 +53,7 @@ const likesCount = computed(() => newsService.getLikes(props.article))
         <img :src="resolvePublicImage(article.image)" :alt="article.title" width="960" height="540" loading="lazy" decoding="async" />
         <span class="ncat-pill">{{ categoryLabel }}</span>
         <span v-if="!isRewarded" class="npts-pill">
-          <BaseIcon name="coin" :size="11" /> +{{ article.rewardPoints || 10 }}đ
+          <BaseIcon name="coin" :size="11" /> +{{ rewardPoints }}đ
         </span>
         <span v-else class="nread-pill">
           <BaseIcon name="check" :size="11" /> Đã nhận

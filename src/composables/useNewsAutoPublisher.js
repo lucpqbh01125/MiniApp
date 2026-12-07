@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'vue'
+import { UI_TIMING } from '@/constants'
 import { liveNewsState, newsService } from '@/services/catalog.service'
 import { useToast } from './useToast'
 
@@ -23,7 +24,7 @@ export function useNewsAutoPublisher() {
     if (!newsService.hasMoreLiveArticles()) return
 
     const waitMinutes = Math.max(1, Number(liveNewsState.step) || 1)
-    const delayMs = waitMinutes * 60_000
+    const delayMs = waitMinutes * UI_TIMING.newsAutoPublishUnitMs
 
     timerId = setTimeout(() => {
       timerId = null

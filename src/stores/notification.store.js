@@ -1,5 +1,5 @@
 import { computed, reactive, watch } from 'vue'
-import { POLLING_PHASES, STORAGE_KEYS } from '@/constants'
+import { APP_LIMITS, POLLING_PHASES, STORAGE_KEYS, UI_TIMING } from '@/constants'
 import { createInitialNotificationsForUser } from '@/mocks/notification.mock'
 import { createId, playChime, safeStorageGet, safeStorageSet, showBrowserNotification } from '@/utils'
 import { activeUserId } from './member.store'
@@ -52,7 +52,7 @@ watch(
   () => {
     clearTimeout(saveTimer)
     pendingUserId = activeUserId.value
-    saveTimer = setTimeout(() => persistNotificationsNow(pendingUserId), 150)
+    saveTimer = setTimeout(() => persistNotificationsNow(pendingUserId), UI_TIMING.notificationPersistDebounceMs)
   },
   { deep: true },
 )
@@ -97,9 +97,9 @@ export function markAllNotificationsRead() {
   for (const item of notificationState.items) item.unread = false
 }
 
-export function removeNotification(id) {
-  const idx = notificationState.items.findIndex((item) => item.id === id)
-  if (idx >= 0) notificationState.items.splice(idx, 1)
+export function removeNotification(notificationId) {
+  const itemIndex = notificationState.items.findIndex((item) => item.id === notificationId)
+  if (itemIndex >= 0) notificationState.items.splice(itemIndex, 1)
 }
 
 /**
@@ -108,7 +108,7 @@ export function removeNotification(id) {
  * - Plays sound ONLY if Notification Center / NotificationsPage is NOT open.
  */
 export function pushNotification(payload, { silent = false } = {}) {
-  if (payload.dedupeKey && notificationState.items.some((x) => x.dedupeKey === payload.dedupeKey)) {
+  if (payload.dedupeKey && notificationState.items.some((existingItem) => existingItem.dedupeKey === payload.dedupeKey)) {
     return null
   }
   const entry = {
@@ -118,8 +118,8 @@ export function pushNotification(payload, { silent = false } = {}) {
     ...payload,
   }
   notificationState.items.unshift(entry)
-  if (notificationState.items.length > 250) {
-    notificationState.items.length = 250
+  if (notificationState.items.length > APP_LIMITS.maxNotifications) {
+    notificationState.items.length = APP_LIMITS.maxNotifications
   }
 
   const isViewingNotifs = notificationState.sheetOpen || notificationState.onPage

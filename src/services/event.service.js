@@ -30,38 +30,38 @@ export const eventService = {
     return memberState.registrations[eventId] || null
   },
 
-  getCurrentRegisteredCount(ev) {
-    return ev.registered + (memberState.registrations[ev.id] ? 1 : 0)
+  getCurrentRegisteredCount(eventItem) {
+    return eventItem.registered + (memberState.registrations[eventItem.id] ? 1 : 0)
   },
 
-  register(ev) {
-    if (memberState.registrations[ev.id]) return null
-    const reg = {
+  register(eventItem) {
+    if (memberState.registrations[eventItem.id]) return null
+    const registration = {
       status: REGISTRATION_STATUS.REGISTERED,
       at: todayIso(),
-      code: createEventCode(ev.id),
+      code: createEventCode(eventItem.id),
     }
-    memberState.registrations[ev.id] = reg
+    memberState.registrations[eventItem.id] = registration
     appendLedgerEntry({
       type: LEDGER_TYPES.EARN,
       bucket: POINT_BUCKETS.PENDING,
-      points: ev.points.register,
-      title: `Đăng ký: ${ev.title}`,
+      points: eventItem.points.register,
+      title: `Đăng ký: ${eventItem.title}`,
       detail: 'Điểm chỉ khả dụng khi check-in tại sự kiện',
     })
-    logActivity(`Đăng ký tham gia sự kiện "${ev.title}"`)
+    logActivity(`Đăng ký tham gia sự kiện "${eventItem.title}"`)
     missionService.track(MISSION_TYPES.JOIN_EVENT, 1)
-    return reg
+    return registration
   },
 
-  cancelRegistration(ev) {
-    if (!memberState.registrations[ev.id]) return false
-    delete memberState.registrations[ev.id]
+  cancelRegistration(eventItem) {
+    if (!memberState.registrations[eventItem.id]) return false
+    delete memberState.registrations[eventItem.id]
     appendLedgerEntry({
       type: LEDGER_TYPES.CANCEL,
       bucket: POINT_BUCKETS.PENDING,
-      points: -ev.points.register,
-      title: `Hủy đăng ký: ${ev.title}`,
+      points: -eventItem.points.register,
+      title: `Hủy đăng ký: ${eventItem.title}`,
       detail: 'Điểm chờ được hủy',
     })
     return true

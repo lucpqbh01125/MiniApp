@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { BaseButton, BaseIcon } from '@/components/base'
 import { useEscapeKey, useI18n, useMobileShell, useToast } from '@/composables'
+import { LOYALTY_RULES, UI_TIMING } from '@/constants'
 import { memberService } from '@/services'
 import { activeUserId, allDemoUsers } from '@/stores'
 
@@ -25,7 +26,7 @@ let hasScannedFrame = false
 
 useEscapeKey(() => props.open, () => emit('close'))
 
-const otherUsers = computed(() => allDemoUsers.filter((u) => u.id !== activeUserId.value))
+const otherUsers = computed(() => allDemoUsers.filter((demoUser) => demoUser.id !== activeUserId.value))
 
 function stopCamera() {
   cameraSessionId += 1
@@ -102,7 +103,7 @@ async function startCamera() {
         } finally {
           isDetectingFrame = false
         }
-      }, 450)
+      }, UI_TIMING.qrScanPollIntervalMs)
     }
   } catch {
     if (sessionId !== cameraSessionId) return
@@ -116,19 +117,19 @@ async function startCamera() {
   }
 }
 
-function submitCode(codeVal) {
-  const res = memberService.claimReferralCode(codeVal ?? manualCode.value)
-  if (res.ok) {
+function submitCode(codeValue) {
+  const claimResult = memberService.claimReferralCode(codeValue ?? manualCode.value)
+  if (claimResult.ok) {
     notify(
       isVi.value
-        ? `Quét thành công mã của ${res.data.targetUser.name} (+${res.data.points} điểm)!`
-        : `Verified ${res.data.targetUser.name}'s code (+${res.data.points} pts)!`,
+        ? `Quét thành công mã của ${claimResult.data.targetUser.name} (+${claimResult.data.points} điểm)!`
+        : `Verified ${claimResult.data.targetUser.name}'s code (+${claimResult.data.points} pts)!`,
     )
     manualCode.value = ''
     stopCamera()
     emit('close')
   } else {
-    notify(res.error?.message || (isVi.value ? 'Mã giới thiệu không hợp lệ.' : 'Invalid referral code.'), 'error')
+    notify(claimResult.error?.message || (isVi.value ? 'Mã giới thiệu không hợp lệ.' : 'Invalid referral code.'), 'error')
   }
 }
 
@@ -160,7 +161,13 @@ onBeforeUnmount(stopCamera)
             <video v-show="camActive" ref="videoEl" class="cam-video" playsinline muted></video>
             <div v-if="!camActive" class="cam-idle">
               <span class="lg-ico lg-lg lg-teal"><BaseIcon name="camera" :size="22" /></span>
-              <p class="small muted">{{ isVi ? 'Quét trực tiếp mã QR của nhà vườn khác để nhận +20 điểm' : 'Scan another grower QR code to earn +20 pts' }}</p>
+              <p class="small muted">
+                {{
+                  isVi
+                    ? `Quét trực tiếp mã QR của nhà vườn khác để nhận +${LOYALTY_RULES.referralInviterPoints} điểm`
+                    : `Scan another grower QR code to earn +${LOYALTY_RULES.referralInviterPoints} pts`
+                }}
+              </p>
               <BaseButton size="sm" variant="secondary" icon="camera" :icon-size="15" @click="startCamera">
                 {{ isVi ? 'Bật Camera quét QR' : 'Open QR Camera' }}
               </BaseButton>

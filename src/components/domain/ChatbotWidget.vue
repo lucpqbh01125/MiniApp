@@ -3,7 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseIcon } from '@/components/base'
 import { useEscapeKey, useFloatingDrag, useI18n, useToast } from '@/composables'
-import { CHAT_QUICK_PROMPTS, CHAT_ROLES, IMAGE_ASSETS, STORE_INFO } from '@/constants'
+import { CHAT_QUICK_PROMPTS, CHAT_ROLES, IMAGE_ASSETS, STORE_INFO, UI_TIMING } from '@/constants'
 import { loadChatbotService } from '@/services/chatbot.loader'
 import {
   addMessageReaction,
@@ -42,19 +42,19 @@ const {
   onPointerMove: onFabMove,
   onPointerUp: onFabUp,
 } = useFloatingDrag({
-  threshold: 6,
+  threshold: UI_TIMING.chatbotFabTapThresholdPx,
   onTap: openChat,
 })
 
 useEscapeKey(() => chatbotState.open, closeChat)
 
-function formatClock(iso) {
-  if (!iso) return ''
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  const hh = String(d.getHours()).padStart(2, '0')
-  const mm = String(d.getMinutes()).padStart(2, '0')
-  return `${hh}:${mm}`
+function formatClock(isoTimestamp) {
+  if (!isoTimestamp) return ''
+  const parsedDate = new Date(isoTimestamp)
+  if (Number.isNaN(parsedDate.getTime())) return ''
+  const hours = String(parsedDate.getHours()).padStart(2, '0')
+  const minutes = String(parsedDate.getMinutes()).padStart(2, '0')
+  return `${hours}:${minutes}`
 }
 
 function reactionEntries(msg) {
@@ -72,7 +72,7 @@ function onPickReaction(msgId, emoji) {
   popTimer = setTimeout(() => {
     popTimer = null
     if (poppingKey.value === `${msgId}-${emoji}`) poppingKey.value = ''
-  }, 240)
+  }, UI_TIMING.reactionPopDurationMs)
 }
 
 function onRemoveReaction(msgId, emoji) {
@@ -124,22 +124,22 @@ onBeforeUnmount(() => {
 })
 
 async function submitText(text) {
-  const val = String(text ?? draft.value).trim()
-  if (!val || chatbotState.typing) return
+  const trimmedText = String(text ?? draft.value).trim()
+  if (!trimmedText || chatbotState.typing) return
   draft.value = ''
   pickerMsgId.value = null
-  const svc = await loadChatbotService()
-  await svc.send(val)
+  const chatbotService = await loadChatbotService()
+  await chatbotService.send(trimmedText)
 }
 
-function onActionClick(to) {
+function onActionClick(destinationPath) {
   closeChat()
-  if (to) router.push(to)
+  if (destinationPath) router.push(destinationPath)
 }
 
 async function onReset() {
-  const svc = await loadChatbotService()
-  svc.reset()
+  const chatbotService = await loadChatbotService()
+  chatbotService.reset()
   pickerMsgId.value = null
   notify(t('chatbot.resetToast'))
 }

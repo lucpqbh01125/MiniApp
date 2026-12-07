@@ -1,42 +1,43 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { UI_TIMING } from '@/constants'
 
-const DESKTOP_SHELL_BREAKPOINT = 520
+const DESKTOP_SHELL_BREAKPOINT_PX = UI_TIMING.desktopShellBreakpointPx
 
 /**
  * Draggable floating element clamped within `.mobile-shell` (desktop) or viewport (mobile).
  * Automatically distinguishes drag gestures from taps and re-clamps on viewport resize.
  */
-export function useFloatingDrag({ threshold = 5, onTap } = {}) {
+export function useFloatingDrag({ threshold = UI_TIMING.floatingDragTapThresholdPx, onTap } = {}) {
   const elRef = ref(null)
-  const pos = ref({ x: null, y: null })
+  const position = ref({ x: null, y: null })
   const dragging = ref(false)
 
-  let dragStart = null
-  let dragMoved = false
-  let lastWasDesktop = typeof window !== 'undefined' ? window.innerWidth >= DESKTOP_SHELL_BREAKPOINT : false
+  let dragOrigin = null
+  let hasMoved = false
+  let lastWasDesktop = typeof window !== 'undefined' ? window.innerWidth >= DESKTOP_SHELL_BREAKPOINT_PX : false
 
   const style = computed(() => {
-    if (pos.value.x === null || pos.value.y === null) return {}
+    if (position.value.x === null || position.value.y === null) return {}
     return {
-      insetInlineStart: `${(pos.value.x / 14).toFixed(4)}rem`,
-      insetBlockStart: `${(pos.value.y / 14).toFixed(4)}rem`,
+      insetInlineStart: `${(position.value.x / 14).toFixed(4)}rem`,
+      insetBlockStart: `${(position.value.y / 14).toFixed(4)}rem`,
       insetInlineEnd: 'auto',
       insetBlockEnd: 'auto',
     }
   })
 
   function getBounds() {
-    const isDesktopShell = window.innerWidth >= DESKTOP_SHELL_BREAKPOINT
-    const shell = isDesktopShell ? document.querySelector('.mobile-shell') : null
-    if (shell) {
-      const r = shell.getBoundingClientRect()
+    const isDesktopShell = window.innerWidth >= DESKTOP_SHELL_BREAKPOINT_PX
+    const shellElement = isDesktopShell ? document.querySelector('.mobile-shell') : null
+    if (shellElement) {
+      const shellRect = shellElement.getBoundingClientRect()
       return {
-        left: r.left + 14,
-        top: r.top + 96,
-        width: r.width - 28,
-        height: r.height - 178,
-        originX: r.left,
-        originY: r.top,
+        left: shellRect.left + 14,
+        top: shellRect.top + 96,
+        width: shellRect.width - 28,
+        height: shellRect.height - 178,
+        originX: shellRect.left,
+        originY: shellRect.top,
       }
     }
     return {
@@ -49,64 +50,69 @@ export function useFloatingDrag({ threshold = 5, onTap } = {}) {
     }
   }
 
-  function clampPosition(x, y, w, h) {
+  function clampPosition(nextX, nextY, elementWidth, elementHeight) {
     const bounds = getBounds()
     const minX = bounds.left - bounds.originX
-    const maxX = Math.max(minX, minX + bounds.width - w)
+    const maxX = Math.max(minX, minX + bounds.width - elementWidth)
     const minY = bounds.top - bounds.originY
-    const maxY = Math.max(minY, minY + bounds.height - h)
+    const maxY = Math.max(minY, minY + bounds.height - elementHeight)
     return {
-      x: Math.max(minX, Math.min(maxX, x)),
-      y: Math.max(minY, Math.min(maxY, y)),
+      x: Math.max(minX, Math.min(maxX, nextX)),
+      y: Math.max(minY, Math.min(maxY, nextY)),
     }
   }
 
-  function onPointerDown(e) {
-    if (e.button && e.button !== 0) return
-    const el = elRef.value
-    if (!el) return
-    const rect = el.getBoundingClientRect()
+  function onPointerDown(pointerEvent) {
+    if (pointerEvent.button && pointerEvent.button !== 0) return
+    const targetElement = elRef.value
+    if (!targetElement) return
+    const rect = targetElement.getBoundingClientRect()
     const bounds = getBounds()
     dragging.value = true
-    dragMoved = false
-    dragStart = {
-      px: e.clientX,
-      py: e.clientY,
+    hasMoved = false
+    dragOrigin = {
+      pointerStartX: pointerEvent.clientX,
+      pointerStartY: pointerEvent.clientY,
       startX: rect.left - bounds.originX,
       startY: rect.top - bounds.originY,
-      w: rect.width,
-      h: rect.height,
+      width: rect.width,
+      height: rect.height,
     }
-    el.setPointerCapture?.(e.pointerId)
+    targetElement.setPointerCapture?.(pointerEvent.pointerId)
   }
 
-  function onPointerMove(e) {
-    if (!dragging.value || !dragStart) return
-    const dx = e.clientX - dragStart.px
-    const dy = e.clientY - dragStart.py
-    if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) dragMoved = true
-    if (!dragMoved) return
+  function onPointerMove(pointerEvent) {
+    if (!dragging.value || !dragOrigin) return
+    const deltaX = pointerEvent.clientX - dragOrigin.pointerStartX
+    const deltaY = pointerEvent.clientY - dragOrigin.pointerStartY
+    if (Math.abs(deltaX) > threshold || Math.abs(deltaY) > threshold) hasMoved = true
+    if (!hasMoved) return
 
-    pos.value = clampPosition(dragStart.startX + dx, dragStart.startY + dy, dragStart.w, dragStart.h)
+    position.value = clampPosition(
+      dragOrigin.startX + deltaX,
+      dragOrigin.startY + deltaY,
+      dragOrigin.width,
+      dragOrigin.height,
+    )
   }
 
-  function onPointerUp(e) {
+  function onPointerUp(pointerEvent) {
     if (!dragging.value) return
     dragging.value = false
-    elRef.value?.releasePointerCapture?.(e.pointerId)
-    if (!dragMoved) onTap?.()
+    elRef.value?.releasePointerCapture?.(pointerEvent.pointerId)
+    if (!hasMoved) onTap?.()
   }
 
   function onResize() {
-    const isDesktop = window.innerWidth >= DESKTOP_SHELL_BREAKPOINT
+    const isDesktop = window.innerWidth >= DESKTOP_SHELL_BREAKPOINT_PX
     if (isDesktop !== lastWasDesktop) {
       lastWasDesktop = isDesktop
-      pos.value = { x: null, y: null }
+      position.value = { x: null, y: null }
       return
     }
-    if (pos.value.x !== null && pos.value.y !== null && elRef.value) {
+    if (position.value.x !== null && position.value.y !== null && elRef.value) {
       const rect = elRef.value.getBoundingClientRect()
-      pos.value = clampPosition(pos.value.x, pos.value.y, rect.width || 56, rect.height || 56)
+      position.value = clampPosition(position.value.x, position.value.y, rect.width || 56, rect.height || 56)
     }
   }
 
@@ -115,7 +121,7 @@ export function useFloatingDrag({ threshold = 5, onTap } = {}) {
 
   return {
     elRef,
-    pos,
+    pos: position,
     dragging,
     style,
     onPointerDown,

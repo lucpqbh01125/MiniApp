@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { BaseButton, BaseIcon, BaseNotice } from '@/components/base'
 import { useFloatingDrag, useFormat, useI18n, useMobileShell, useShare, useToast } from '@/composables'
-import { NEWS_CATEGORY_KEYS, ROUTE_PATHS, STORE_INFO } from '@/constants'
+import { LOYALTY_RULES, NEWS_CATEGORY_KEYS, ROUTE_PATHS, STORE_INFO, UI_TIMING } from '@/constants'
 import { newsService } from '@/services'
 import { activeUserId } from '@/stores'
 import { resolvePublicImage } from '@/utils'
@@ -17,27 +17,28 @@ const { shareContent } = useShare()
 const { notify } = useToast()
 const { mountedShell } = useMobileShell()
 
-const READ_MS = 30000
+const READ_DURATION_MS = LOYALTY_RULES.newsReadDurationMs
 const elapsedMs = ref(0)
 const justAwarded = ref(false)
-let timer = null
+let readingTimer = null
 
 const categoryLabel = computed(() =>
   NEWS_CATEGORY_KEYS[props.article.category]
     ? t(NEWS_CATEGORY_KEYS[props.article.category])
     : props.article.category,
 )
+const rewardPoints = computed(() => props.article.rewardPoints || LOYALTY_RULES.newsReadRewardPoints)
 const isRewarded = computed(() => newsService.isRewarded(props.article.id))
 const isLiked = computed(() => newsService.isLiked(props.article.id))
 const viewsCount = computed(() => newsService.getViews(props.article))
 const likesCount = computed(() => newsService.getLikes(props.article))
-const remainingSec = computed(() => Math.max(0, Math.ceil((READ_MS - elapsedMs.value) / 1000)))
-const progressRatio = computed(() => (isRewarded.value ? 1 : Math.min(1, elapsedMs.value / READ_MS)))
+const remainingSec = computed(() => Math.max(0, Math.ceil((READ_DURATION_MS - elapsedMs.value) / 1000)))
+const progressRatio = computed(() => (isRewarded.value ? 1 : Math.min(1, elapsedMs.value / READ_DURATION_MS)))
 
 // SVG circle metrics (r = 25, circumference ~ 157.08)
-const RING_R = 25
-const RING_C = 2 * Math.PI * RING_R
-const dashOffset = computed(() => RING_C * (1 - progressRatio.value))
+const RING_RADIUS = 25
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
+const dashOffset = computed(() => RING_CIRCUMFERENCE * (1 - progressRatio.value))
 
 const {
   elRef: coinEl,
@@ -47,20 +48,20 @@ const {
   onPointerMove,
   onPointerUp,
 } = useFloatingDrag({
-  threshold: 5,
+  threshold: UI_TIMING.floatingDragTapThresholdPx,
   onTap() {
     if (isRewarded.value) {
-      notify(`Đã nhận +${props.article.rewardPoints || 10} điểm đọc bài viết này (chỉ cộng 1 lần).`)
+      notify(`Đã nhận +${rewardPoints.value} điểm đọc bài viết này (chỉ cộng 1 lần).`)
     } else {
-      notify(`Đọc thêm ${remainingSec.value} giây nữa để nhận +${props.article.rewardPoints || 10} điểm!`)
+      notify(`Đọc thêm ${remainingSec.value} giây nữa để nhận +${rewardPoints.value} điểm!`)
     }
   },
 })
 
 function stopTimer() {
-  if (timer) {
-    clearInterval(timer)
-    timer = null
+  if (readingTimer) {
+    clearInterval(readingTimer)
+    readingTimer = null
   }
 }
 
@@ -74,24 +75,24 @@ function startReadingSession(article) {
   if (newsService.isRewarded(article.id)) return
 
   let lastTickAt = Date.now()
-  timer = setInterval(() => {
+  readingTimer = setInterval(() => {
     const now = Date.now()
     if (typeof document !== 'undefined' && document.hidden) {
       lastTickAt = now
       return
     }
-    const delta = Math.min(500, Math.max(0, now - lastTickAt))
+    const deltaMs = Math.min(UI_TIMING.newsReadingMaxTickDeltaMs, Math.max(0, now - lastTickAt))
     lastTickAt = now
-    elapsedMs.value += delta
-    if (elapsedMs.value >= READ_MS) {
+    elapsedMs.value += deltaMs
+    if (elapsedMs.value >= READ_DURATION_MS) {
       stopTimer()
-      const res = newsService.completeReadingReward(article)
-      if (res.awarded) {
+      const rewardResult = newsService.completeReadingReward(article)
+      if (rewardResult.awarded) {
         justAwarded.value = true
-        notify(`Chúc mừng! Bạn vừa nhận +${res.points} điểm đọc bài viết`)
+        notify(`Chúc mừng! Bạn vừa nhận +${rewardResult.points} điểm đọc bài viết`)
       }
     }
-  }, 100)
+  }, UI_TIMING.newsReadingTickIntervalMs)
 }
 
 watch(
@@ -177,13 +178,13 @@ function onShare() {
         @pointercancel="onPointerUp"
       >
         <svg class="coin-svg" viewBox="0 0 58 58" aria-hidden="true">
-          <circle class="coin-track" cx="29" cy="29" :r="RING_R" />
+          <circle class="coin-track" cx="29" cy="29" :r="RING_RADIUS" />
           <circle
             class="coin-arc"
             cx="29"
             cy="29"
-            :r="RING_R"
-            :stroke-dasharray="RING_C"
+            :r="RING_RADIUS"
+            :stroke-dasharray="RING_CIRCUMFERENCE"
             :stroke-dashoffset="dashOffset"
           />
         </svg>
@@ -191,7 +192,7 @@ function onShare() {
         <div class="coin-core">
           <template v-if="isRewarded">
             <BaseIcon name="check" :size="17" class="coin-check" />
-            <span class="coin-lbl">+{{ article.rewardPoints || 10 }}đ</span>
+            <span class="coin-lbl">+{{ rewardPoints }}đ</span>
           </template>
           <template v-else>
             <BaseIcon name="coin" :size="15" class="coin-gold" />
@@ -199,7 +200,7 @@ function onShare() {
           </template>
         </div>
 
-        <span v-if="!isRewarded" class="coin-tag">+{{ article.rewardPoints || 10 }}đ</span>
+        <span v-if="!isRewarded" class="coin-tag">+{{ rewardPoints }}đ</span>
       </div>
     </Teleport>
   </article>

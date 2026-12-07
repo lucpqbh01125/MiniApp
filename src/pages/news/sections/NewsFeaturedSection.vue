@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useFormat, useI18n } from '@/composables'
-import { ROUTE_PATHS } from '@/constants'
+import { LOYALTY_RULES, ROUTE_PATHS } from '@/constants'
 import { newsService } from '@/services'
 import { resolvePublicImage } from '@/utils'
 
@@ -15,6 +15,7 @@ const { fmtDate } = useFormat()
 const isUnread = computed(() => !newsService.isRead(props.article.id))
 const isRewarded = computed(() => newsService.isRewarded(props.article.id))
 const viewsCount = computed(() => newsService.getViews(props.article))
+const rewardPoints = computed(() => props.article.rewardPoints || LOYALTY_RULES.newsReadRewardPoints)
 </script>
 
 <template>
@@ -24,7 +25,7 @@ const viewsCount = computed(() => newsService.getViews(props.article))
       <span class="f-pill"><BaseIcon name="sparkle" :size="12" /> {{ t('news.featuredBadge') }}</span>
       <span v-if="!isRewarded" class="f-reward">
         <span v-if="isUnread" class="f-dot"></span>
-        +{{ article.rewardPoints || 10 }}đ · 30s
+        +{{ rewardPoints }}đ · {{ LOYALTY_RULES.newsReadDurationSeconds }}s
       </span>
       <span v-else class="f-done"><BaseIcon name="check" :size="11" /> Đã đọc</span>
     </div>

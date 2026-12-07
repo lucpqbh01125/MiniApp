@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { BaseIcon, BaseTabs } from '@/components/base'
 import { useFormat, useI18n } from '@/composables'
-import { POINTS_TABS, ROUTE_PATHS } from '@/constants'
+import { LOYALTY_RULES, POINTS_TABS, ROUTE_PATHS } from '@/constants'
 import { completedMissionsCount, memberState, pendingPoints } from '@/stores'
 import PointsBalanceSection from './sections/PointsBalanceSection.vue'
 import PointsEarnWaysSection from './sections/PointsEarnWaysSection.vue'
@@ -29,7 +29,7 @@ const tabs = computed(() => [
       <RouterLink :to="ROUTE_PATHS.MISSIONS" class="pq-card pq-indigo">
         <div class="pq-top">
           <span class="pq-ico ico-indigo"><BaseIcon name="sparkle" :size="16" /></span>
-          <span class="pq-pill pill-indigo">+15đ/{{ isVi ? 'ngày' : 'day' }}</span>
+          <span class="pq-pill pill-indigo">+{{ LOYALTY_RULES.dailyCheckinPoints }}đ/{{ isVi ? 'ngày' : 'day' }}</span>
         </div>
         <div class="pq-copy">
           <strong>{{ isVi ? 'Nhiệm vụ ngày' : 'Daily Missions' }}</strong>
@@ -40,11 +40,11 @@ const tabs = computed(() => [
       <RouterLink :to="ROUTE_PATHS.NEWS" class="pq-card pq-emerald">
         <div class="pq-top">
           <span class="pq-ico ico-emerald"><BaseIcon name="book" :size="16" /></span>
-          <span class="pq-pill pill-emerald">+10đ/{{ isVi ? 'bài' : 'read' }}</span>
+          <span class="pq-pill pill-emerald">+{{ LOYALTY_RULES.newsReadRewardPoints }}đ/{{ isVi ? 'bài' : 'read' }}</span>
         </div>
         <div class="pq-copy">
-          <strong>{{ isVi ? 'Đọc tin 30s' : 'Read 30s' }}</strong>
-          <span>{{ isVi ? 'Mở bài đủ 30 giây' : 'Read for 30 sec' }}</span>
+          <strong>{{ isVi ? `Đọc tin ${LOYALTY_RULES.newsReadDurationSeconds}s` : `Read ${LOYALTY_RULES.newsReadDurationSeconds}s` }}</strong>
+          <span>{{ isVi ? `Mở bài đủ ${LOYALTY_RULES.newsReadDurationSeconds} giây` : `Read for ${LOYALTY_RULES.newsReadDurationSeconds} sec` }}</span>
         </div>
       </RouterLink>
     </div>

@@ -8,7 +8,7 @@ import {
   BaseTabs,
 } from '@/components/base'
 import { useAsyncAction, useCountUp, useFormat, useI18n, useToast } from '@/composables'
-import { ROUTE_PATHS, VOUCHER_TABS } from '@/constants'
+import { ROUTE_PATHS, UI_TIMING, VOUCHER_TABS } from '@/constants'
 import { loyaltyService } from '@/services'
 import { activeVouchersCount, availablePoints, memberState } from '@/stores'
 import { createIdempotencyKey } from '@/utils'
@@ -25,7 +25,7 @@ const activeVoucher = ref(null)
 let idempotencyKey = ''
 
 const rewards = loyaltyService.getRewards()
-const animPoints = useCountUp(() => availablePoints.value, 650)
+const animPoints = useCountUp(() => availablePoints.value, UI_TIMING.countUpDefaultDurationMs)
 
 const tabs = computed(() => [
   { value: VOUCHER_TABS.REDEEM, label: t('vouchers.tabRedeem') },

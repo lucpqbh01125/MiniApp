@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useI18n } from '@/composables'
+import { APP_LIMITS } from '@/constants'
 import { unreadNotificationCount } from '@/stores'
 
 defineProps({
@@ -11,9 +12,12 @@ defineProps({
 const emit = defineEmits(['click'])
 
 const { t } = useI18n()
-const badgeText = computed(() =>
-  unreadNotificationCount.value > 99 ? '99+' : String(unreadNotificationCount.value),
-)
+const badgeText = computed(() => {
+  const maxBadge = APP_LIMITS.maxUnreadBadgeDisplay
+  return unreadNotificationCount.value > maxBadge
+    ? `${maxBadge}+`
+    : String(unreadNotificationCount.value)
+})
 </script>
 
 <template>

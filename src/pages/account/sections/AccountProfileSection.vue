@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { BaseBadge, BaseButton, BaseCard, BaseIcon } from '@/components/base'
 import { useCountUp, useFormat, useI18n } from '@/composables'
-import { IMAGE_ASSETS, ROUTE_PATHS } from '@/constants'
+import { APP_LIMITS, IMAGE_ASSETS, ROUTE_PATHS, UI_TIMING } from '@/constants'
 import {
   availablePoints,
   completedMissionsCount,
@@ -17,17 +17,20 @@ const { isVi, t } = useI18n()
 const { fmtDate, fmtNumber, maskPhone } = useFormat()
 
 const userInitial = computed(() => getShortName(memberState.user.name)[0] || 'A')
-const animPoints = useCountUp(() => availablePoints.value, 650)
+const animPoints = useCountUp(() => availablePoints.value, UI_TIMING.countUpDefaultDurationMs)
+const recentActivityItems = computed(() =>
+  memberState.recentActivities.slice(0, APP_LIMITS.recentActivitiesPreviewCount),
+)
 
 function activityMeta(text) {
-  const s = String(text || '').toLowerCase()
-  if (s.includes('đại diện') || s.includes('avatar')) return { icon: 'camera', tone: 'act-sky' }
-  if (s.includes('hồ sơ') || s.includes('profile')) return { icon: 'user', tone: 'act-emerald' }
-  if (s.includes('thích') || s.includes('like')) return { icon: 'heart', tone: 'act-rose' }
-  if (s.includes('đánh giá') || s.includes('sao') || s.includes('review')) return { icon: 'star', tone: 'act-amber' }
-  if (s.includes('đọc') || s.includes('bài')) return { icon: 'book', tone: 'act-teal' }
-  if (s.includes('qr') || s.includes('giới thiệu')) return { icon: 'qr', tone: 'act-indigo' }
-  if (s.includes('điểm') || s.includes('hạng')) return { icon: 'coin', tone: 'act-amber' }
+  const normalizedText = String(text || '').toLowerCase()
+  if (normalizedText.includes('đại diện') || normalizedText.includes('avatar')) return { icon: 'camera', tone: 'act-sky' }
+  if (normalizedText.includes('hồ sơ') || normalizedText.includes('profile')) return { icon: 'user', tone: 'act-emerald' }
+  if (normalizedText.includes('thích') || normalizedText.includes('like')) return { icon: 'heart', tone: 'act-rose' }
+  if (normalizedText.includes('đánh giá') || normalizedText.includes('sao') || normalizedText.includes('review')) return { icon: 'star', tone: 'act-amber' }
+  if (normalizedText.includes('đọc') || normalizedText.includes('bài')) return { icon: 'book', tone: 'act-teal' }
+  if (normalizedText.includes('qr') || normalizedText.includes('giới thiệu')) return { icon: 'qr', tone: 'act-indigo' }
+  if (normalizedText.includes('điểm') || normalizedText.includes('hạng')) return { icon: 'coin', tone: 'act-amber' }
   return { icon: 'sparkle', tone: 'act-emerald' }
 }
 </script>
@@ -113,17 +116,17 @@ function activityMeta(text) {
             <span class="r-head-ico"><BaseIcon name="clock" :size="13" /></span>
             <p class="r-lbl">{{ isVi ? 'Hoạt động gần đây' : 'Recent activity' }}</p>
           </div>
-          <span class="r-cnt">{{ Math.min(memberState.recentActivities.length, 4) }} {{ isVi ? 'mục' : 'items' }}</span>
+          <span class="r-cnt">{{ recentActivityItems.length }} {{ isVi ? 'mục' : 'items' }}</span>
         </div>
 
         <ul class="r-list">
-          <li v-for="act in memberState.recentActivities.slice(0, 4)" :key="act.id" class="r-item">
-            <span class="r-ic" :class="activityMeta(act.text).tone">
-              <BaseIcon :name="activityMeta(act.text).icon" :size="13" />
+          <li v-for="activityItem in recentActivityItems" :key="activityItem.id" class="r-item">
+            <span class="r-ic" :class="activityMeta(activityItem.text).tone">
+              <BaseIcon :name="activityMeta(activityItem.text).icon" :size="13" />
             </span>
             <div class="r-body">
-              <span class="r-txt">{{ act.text }}</span>
-              <span class="r-date">{{ fmtDate(act.date) }}</span>
+              <span class="r-txt">{{ activityItem.text }}</span>
+              <span class="r-date">{{ fmtDate(activityItem.date) }}</span>
             </div>
           </li>
         </ul>

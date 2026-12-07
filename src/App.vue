@@ -17,7 +17,7 @@ import {
   useSwipeBack,
   useToast,
 } from '@/composables'
-import { APP_CONFIG, ROUTE_PATHS } from '@/constants'
+import { APP_CONFIG, APP_LIMITS, ROUTE_PATHS, UI_TIMING } from '@/constants'
 import { wait } from '@/services/http.client'
 import { notificationService } from '@/services/notification.service'
 import { chatbotState, notificationState, unreadNotificationCount } from '@/stores'
@@ -71,7 +71,7 @@ watch(
 )
 
 const { pullDistance, refreshing } = usePullToRefresh(screenEl, async () => {
-  await wait(550)
+  await wait(UI_TIMING.pullToRefreshDelayMs)
   notify(t('common.refreshedToast'))
 })
 
@@ -111,9 +111,12 @@ const { swipeProgress } = useSwipeBack(screenEl, {
 })
 
 function onScroll() {
-  const el = screenEl.value
-  const top = el && el.scrollHeight > el.clientHeight ? el.scrollTop : window.scrollY
-  scrolled.value = top > 24
+  const screenElement = screenEl.value
+  const scrollTop =
+    screenElement && screenElement.scrollHeight > screenElement.clientHeight
+      ? screenElement.scrollTop
+      : window.scrollY
+  scrolled.value = scrollTop > UI_TIMING.scrollHeaderThresholdPx
 }
 
 onMounted(() => {
@@ -139,9 +142,9 @@ watch(
 
 watch(
   () => [route.query.notif, route.query.chat],
-  ([n, c]) => {
-    if (n === '1') notifOpen.value = true
-    if (c === '1') chatbotState.open = true
+  ([notifQuery, chatQuery]) => {
+    if (notifQuery === '1') notifOpen.value = true
+    if (chatQuery === '1') chatbotState.open = true
   },
   { immediate: true },
 )
@@ -151,7 +154,8 @@ watch(
   ([titleKey, , notifUnread, chatUnread]) => {
     const pageTitle = titleKey ? t(titleKey) : APP_CONFIG.brandName
     const totalUnread = Math.max(0, (Number(notifUnread) || 0) + (Number(chatUnread) || 0))
-    const prefix = totalUnread > 0 ? `(${totalUnread > 99 ? '99+' : totalUnread}) ` : ''
+    const maxBadge = APP_LIMITS.maxUnreadBadgeDisplay
+    const prefix = totalUnread > 0 ? `(${totalUnread > maxBadge ? `${maxBadge}+` : totalUnread}) ` : ''
     document.title = `${prefix}${pageTitle} · ${APP_CONFIG.brandName}`
   },
   { immediate: true },

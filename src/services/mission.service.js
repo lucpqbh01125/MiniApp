@@ -1,4 +1,4 @@
-import { LEDGER_TYPES, NOTIFICATION_CATEGORIES, POINT_BUCKETS, ROUTE_PATHS } from '@/constants'
+import { LEDGER_TYPES, LOYALTY_RULES, NOTIFICATION_CATEGORIES, POINT_BUCKETS, ROUTE_PATHS } from '@/constants'
 import { MISSION_TYPES } from '@/mocks'
 import { appendLedgerEntry, logActivity, memberState, pushNotification } from '@/stores'
 import { todayIso } from '@/utils'
@@ -68,17 +68,18 @@ export const missionService = {
     if (!memberState.checkinDates.includes(today)) {
       memberState.checkinDates.push(today)
     }
-    const done = this.track(MISSION_TYPES.DAILY_CHECKIN, 1)
-    if (!done.length) {
+    const checkinPoints = LOYALTY_RULES.dailyCheckinPoints
+    const completedMissions = this.track(MISSION_TYPES.DAILY_CHECKIN, 1)
+    if (!completedMissions.length) {
       appendLedgerEntry({
         type: LEDGER_TYPES.EARN,
         bucket: POINT_BUCKETS.AVAILABLE,
-        points: 15,
+        points: checkinPoints,
         title: 'Điểm danh hằng ngày',
         detail: `Điểm danh ngày ${today}`,
       })
-      logActivity('Điểm danh hoạt động hằng ngày (+15 điểm)')
+      logActivity(`Điểm danh hoạt động hằng ngày (+${checkinPoints} điểm)`)
     }
-    return { ok: true, already: false, points: 15 }
+    return { ok: true, already: false, points: checkinPoints }
   },
 }

@@ -1,7 +1,9 @@
 import { reactive } from 'vue'
 import {
   ALL_FILTER,
+  APP_LIMITS,
   LEDGER_TYPES,
+  LOYALTY_RULES,
   NOTIFICATION_CATEGORIES,
   POINT_BUCKETS,
   ROUTE_PATHS,
@@ -39,12 +41,12 @@ function persistLiveNews() {
 
 function getAllArticlesReactive() {
   const liveArticles = liveNewsState.entries
-    .map((entry) => {
-      const tpl = LIVE_ARTICLES_POOL.find((a) => a.id === entry.id)
-      if (!tpl) return null
+    .map((publishedEntry) => {
+      const templateArticle = LIVE_ARTICLES_POOL.find((article) => article.id === publishedEntry.id)
+      if (!templateArticle) return null
       return {
-        ...tpl,
-        date: entry.publishedDate || todayIso(),
+        ...templateArticle,
+        date: publishedEntry.publishedDate || todayIso(),
         isLiveNew: true,
       }
     })
@@ -58,7 +60,7 @@ export const productService = {
     return PRODUCTS_MOCK
   },
 
-  getFeatured(limit = 4) {
+  getFeatured(limit = APP_LIMITS.featuredProductsCount) {
     return PRODUCTS_MOCK.slice(0, limit)
   },
 
@@ -66,7 +68,7 @@ export const productService = {
     return PRODUCTS_MOCK.find((item) => item.id === id) || null
   },
 
-  getRelated(product, limit = 4) {
+  getRelated(product, limit = APP_LIMITS.relatedProductsCount) {
     if (!product) return []
     return PRODUCTS_MOCK.filter(
       (item) => item.id !== product.id && item.category === product.category,
@@ -100,7 +102,7 @@ export const newsService = {
     return getAllArticlesReactive()
   },
 
-  getLatest(limit = 3) {
+  getLatest(limit = APP_LIMITS.latestNewsCount) {
     return getAllArticlesReactive().slice(0, limit)
   },
 
@@ -113,7 +115,7 @@ export const newsService = {
     return getAllArticlesReactive().find((item) => item.id === id) || null
   },
 
-  getRelated(article, limit = 3) {
+  getRelated(article, limit = APP_LIMITS.relatedNewsCount) {
     if (!article) return []
     return getAllArticlesReactive().filter((item) => item.id !== article.id).slice(0, limit)
   },
@@ -132,47 +134,48 @@ export const newsService = {
    * and pushes a live News notification with sound & direct deep-link.
    */
   publishNextLiveArticle() {
-    const publishedSet = new Set(liveNewsState.entries.map((e) => e.id))
-    const nextTpl = LIVE_ARTICLES_POOL.find((item) => !publishedSet.has(item.id))
-    if (!nextTpl) return null
+    const publishedIds = new Set(liveNewsState.entries.map((publishedEntry) => publishedEntry.id))
+    const nextTemplate = LIVE_ARTICLES_POOL.find((item) => !publishedIds.has(item.id))
+    if (!nextTemplate) return null
 
     const publishedDate = todayIso()
     liveNewsState.entries.unshift({
-      id: nextTpl.id,
+      id: nextTemplate.id,
       publishedDate,
     })
     liveNewsState.step += 1
     persistLiveNews()
 
-    const published = {
-      ...nextTpl,
+    const publishedArticle = {
+      ...nextTemplate,
       date: publishedDate,
       isLiveNew: true,
     }
+    const readRewardPoints = publishedArticle.rewardPoints || LOYALTY_RULES.newsReadRewardPoints
 
     pushNotification({
       category: NOTIFICATION_CATEGORIES.NEWS,
       icon: 'book',
       tone: 'lg-emerald',
-      to: `${ROUTE_PATHS.NEWS}/${published.id}`,
-      dedupeKey: `live-news-${published.id}`,
+      to: `${ROUTE_PATHS.NEWS}/${publishedArticle.id}`,
+      dedupeKey: `live-news-${publishedArticle.id}`,
       title: {
-        vi: 'Bài viết mới vừa đăng · Đọc nhận +10đ',
-        en: 'New article published · Read for +10 pts',
+        vi: `Bài viết mới vừa đăng · Đọc nhận +${readRewardPoints}đ`,
+        en: `New article published · Read for +${readRewardPoints} pts`,
       },
       body: {
-        vi: published.title,
-        en: published.title,
+        vi: publishedArticle.title,
+        en: publishedArticle.title,
       },
       badge: { vi: 'Bài mới', en: 'New' },
     })
 
-    return published
+    return publishedArticle
   },
 
   hasMoreLiveArticles() {
-    const publishedSet = new Set(liveNewsState.entries.map((e) => e.id))
-    return LIVE_ARTICLES_POOL.some((item) => !publishedSet.has(item.id))
+    const publishedIds = new Set(liveNewsState.entries.map((publishedEntry) => publishedEntry.id))
+    return LIVE_ARTICLES_POOL.some((item) => !publishedIds.has(item.id))
   },
 
   isRead(id) {
@@ -205,9 +208,9 @@ export const newsService = {
 
   toggleLike(article) {
     if (!article?.id) return false
-    const idx = memberState.likedNewsIds.indexOf(article.id)
-    if (idx >= 0) {
-      memberState.likedNewsIds.splice(idx, 1)
+    const likedIndex = memberState.likedNewsIds.indexOf(article.id)
+    if (likedIndex >= 0) {
+      memberState.likedNewsIds.splice(likedIndex, 1)
       return false
     }
     memberState.likedNewsIds.push(article.id)
@@ -224,18 +227,19 @@ export const newsService = {
     if (memberState.rewardedNewsIds.includes(article.id)) {
       return { awarded: false, points: 0 }
     }
-    const pts = article.rewardPoints || 10
+    const rewardPoints = article.rewardPoints || LOYALTY_RULES.newsReadRewardPoints
+    const readDurationSeconds = LOYALTY_RULES.newsReadDurationSeconds
     memberState.rewardedNewsIds.push(article.id)
     memberState.ledger.push({
       id: `news-${article.id}-${Date.now()}`,
       date: todayIso(),
       type: LEDGER_TYPES.EARN,
       bucket: POINT_BUCKETS.AVAILABLE,
-      points: pts,
+      points: rewardPoints,
       title: `Đọc tin: ${article.title}`,
-      detail: `Hoàn tất đọc 30 giây · +${pts} điểm`,
+      detail: `Hoàn tất đọc ${readDurationSeconds} giây · +${rewardPoints} điểm`,
     })
-    logActivity(`Đọc đủ 30s bài "${article.title}" (+${pts} điểm)`)
+    logActivity(`Đọc đủ ${readDurationSeconds}s bài "${article.title}" (+${rewardPoints} điểm)`)
     pushNotification({
       category: NOTIFICATION_CATEGORIES.NEWS,
       icon: 'book',
@@ -243,16 +247,16 @@ export const newsService = {
       to: `${ROUTE_PATHS.NEWS}/${article.id}`,
       dedupeKey: `news-reward-${article.id}`,
       title: {
-        vi: `Chúc mừng! Bạn nhận +${pts} điểm đọc tin`,
-        en: `Congrats! +${pts} reading points earned`,
+        vi: `Chúc mừng! Bạn nhận +${rewardPoints} điểm đọc tin`,
+        en: `Congrats! +${rewardPoints} reading points earned`,
       },
       body: {
         vi: `Bạn đã đọc xong bài “${article.title}”. Điểm đã cộng vào số dư khả dụng.`,
         en: `Finished reading “${article.title}”. Points added to your available balance.`,
       },
-      badge: { vi: `+${pts}đ`, en: `+${pts}` },
+      badge: { vi: `+${rewardPoints}đ`, en: `+${rewardPoints}` },
     })
     missionService.track(MISSION_TYPES.READ_NEWS, 1)
-    return { awarded: true, points: pts }
+    return { awarded: true, points: rewardPoints }
   },
 }

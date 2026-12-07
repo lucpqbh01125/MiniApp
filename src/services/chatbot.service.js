@@ -1,5 +1,14 @@
 import { watch } from 'vue'
-import { CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS, STORE_INFO } from '@/constants'
+import {
+  APP_LIMITS,
+  CHAT_ROLES,
+  ENV_CONFIG,
+  LOYALTY_RULES,
+  MISSION_RULES,
+  ROUTE_PATHS,
+  STORE_INFO,
+  UI_TIMING,
+} from '@/constants'
 import { PRODUCTS_MOCK } from '@/mocks/catalog.mock'
 import {
   activeUserId,
@@ -56,7 +65,7 @@ function pickFresh(poolKey, variants) {
 function recordReply(text) {
   if (!text) return
   recentReplyHistory.push(text)
-  if (recentReplyHistory.length > 16) recentReplyHistory.shift()
+  if (recentReplyHistory.length > APP_LIMITS.maxRecentBotRepliesMemory) recentReplyHistory.shift()
 }
 
 function getTimeGreetingVi() {
@@ -327,10 +336,10 @@ function buildKnowledgeTopics() {
       followup: () => ({
         text: {
           vi: pickFresh('topic_points_f', [
-            `Bí kíp gom điểm thần tốc cho ${shortName} 🚀:\n• Mua hàng: 10.000đ = 1 điểm trên tổng hóa đơn (nhân ${mult})\n• Điểm danh hằng ngày: +15đ trong 1 giây\n• Đọc tin 30s: +10đ/bài\n• Đánh giá sản phẩm mới: +20đ\n\n${shortName} muốn làm thử cái dễ ăn điểm nhất ngay bây giờ không?`,
+            `Bí kíp gom điểm thần tốc cho ${shortName} 🚀:\n• Mua hàng: ${LOYALTY_RULES.spendPerPoint.toLocaleString('vi-VN')}đ = 1 điểm trên tổng hóa đơn (nhân ${mult})\n• Điểm danh hằng ngày: +${LOYALTY_RULES.dailyCheckinPoints}đ trong 1 giây\n• Đọc tin ${LOYALTY_RULES.newsReadDurationSeconds}s: +${LOYALTY_RULES.newsReadRewardPoints}đ/bài\n• Đánh giá sản phẩm mới: +${LOYALTY_RULES.newProductReviewPoints}đ\n\n${shortName} muốn làm thử cái dễ ăn điểm nhất ngay bây giờ không?`,
             `Mẹo nhỏ ít ai để ý nè ${shortName} 😉: Quét mã QR giới thiệu bạn bè hoặc thả tim bài viết đều cộng điểm thêm ngoài hóa đơn mua hàng đó!\n\n${shortName} đã điểm danh hôm nay chưa nhỉ?`,
           ]),
-          en: `Fast ways to earn: Daily check-in (+15), 30s article reading (+10), product reviews (+20), and QR referrals! Have you checked in today?`,
+          en: `Fast ways to earn: Daily check-in (+${LOYALTY_RULES.dailyCheckinPoints}), ${LOYALTY_RULES.newsReadDurationSeconds}s article reading (+${LOYALTY_RULES.newsReadRewardPoints}), product reviews (+${LOYALTY_RULES.newProductReviewPoints}), and QR referrals! Have you checked in today?`,
         },
         actions: [
           { labelKey: 'chatbot.actMissions', to: ROUTE_PATHS.MISSIONS, icon: 'sparkle' },
@@ -355,8 +364,8 @@ function buildKnowledgeTopics() {
       }),
       followup: () => ({
         text: {
-          vi: `Trọn bộ 8 nhiệm vụ cày điểm mượt mà nè ${shortName} ✨: Điểm danh (+15đ), Đọc tin 30s (+25đ), Hoàn thiện hồ sơ (+30đ), Đổi avatar (+20đ), Giới thiệu bạn (+40đ), Quét QR (+25đ), Hội thảo (+30đ) và Tương tác (+20đ).\n\n${shortName} thích bắt đầu từ nhiệm vụ nào trước?`,
-          en: 'All 8 missions: Daily check-in, Read news, Profile, Avatar, Referral, QR scan, Workshop, and Community interaction. Which one sounds easiest to do first?',
+          vi: `Trọn bộ ${totalMissions} nhiệm vụ cày điểm mượt mà nè ${shortName} ✨: Điểm danh (+${MISSION_RULES.dailyCheckin.rewardPoints}đ), Đọc tin ${LOYALTY_RULES.newsReadDurationSeconds}s (+${MISSION_RULES.readNews.rewardPoints}đ), Hoàn thiện hồ sơ (+${MISSION_RULES.completeProfile.rewardPoints}đ), Đổi avatar (+${MISSION_RULES.updateAvatar.rewardPoints}đ), Giới thiệu bạn (+${MISSION_RULES.referFriend.rewardPoints}đ), Quét QR (+${MISSION_RULES.scanQr.rewardPoints}đ), Hội thảo (+${MISSION_RULES.joinEvent.rewardPoints}đ) và Tương tác (+${MISSION_RULES.interactContent.rewardPoints}đ).\n\n${shortName} thích bắt đầu từ nhiệm vụ nào trước?`,
+          en: `All ${totalMissions} missions: Daily check-in, Read news, Profile, Avatar, Referral, QR scan, Workshop, and Community interaction. Which one sounds easiest to do first?`,
         },
         actions: [{ labelKey: 'chatbot.actMissions', to: ROUTE_PATHS.MISSIONS, icon: 'sparkle' }],
       }),
@@ -379,8 +388,8 @@ function buildKnowledgeTopics() {
       }),
       followup: () => ({
         text: {
-          vi: `Không cần camera cũng chơi được tuốt ${shortName} nha 😄: Bấm "Quét mã QR" ở trang Tài khoản → gõ tay mã thành viên khác (hoặc chọn nhanh mã mẫu bên dưới) là nhận ngay +15đ!\n\n${shortName} thử luôn chưa?`,
-          en: 'No camera needed — just tap Scan QR in Account and type or pick a code for instant bonus points! Want to try it now?',
+          vi: `Không cần camera cũng chơi được tuốt ${shortName} nha 😄: Bấm "Quét mã QR" ở trang Tài khoản → gõ tay mã thành viên khác (hoặc chọn nhanh mã mẫu bên dưới) là nhận ngay +${LOYALTY_RULES.referralInviterPoints}đ!\n\n${shortName} thử luôn chưa?`,
+          en: `No camera needed — just tap Scan QR in Account and type or pick a code for +${LOYALTY_RULES.referralInviterPoints} instant bonus points! Want to try it now?`,
         },
         actions: [{ labelKey: 'chatbot.actAccount', to: ROUTE_PATHS.ACCOUNT, icon: 'qr' }],
       }),
@@ -391,16 +400,16 @@ function buildKnowledgeTopics() {
       reply: () => ({
         text: {
           vi: pickFresh('topic_news', [
-            `Đọc bài vừa mở mang kỹ thuật vừa có điểm tiêu mới đã chứ ${shortName} 😄! Vào mục Tin tức, lướt bài đủ 30 giây là đồng xu xoay đầy và cộng ngay +10đ khả dụng luôn.\n\n${shortName} đang quan tâm mẹo chăm cây sau mưa hay lịch đặt giống vụ mới để em gửi bài đúng gu?`,
-            `Mẹo kiếm điểm nhẹ nhàng nhất app đây ${shortName} ✨: Mở 1 bài Tin tức, đọc 30 giây nhận ngay +10đ, tiện tay thả tim ♥ cuối bài còn cộng thêm tiến độ nhiệm vụ nữa!\n\n${shortName} muốn em mở sẵn bài hay nhất tuần này không?`,
+            `Đọc bài vừa mở mang kỹ thuật vừa có điểm tiêu mới đã chứ ${shortName} 😄! Vào mục Tin tức, lướt bài đủ ${LOYALTY_RULES.newsReadDurationSeconds} giây là đồng xu xoay đầy và cộng ngay +${LOYALTY_RULES.newsReadRewardPoints}đ khả dụng luôn.\n\n${shortName} đang quan tâm mẹo chăm cây sau mưa hay lịch đặt giống vụ mới để em gửi bài đúng gu?`,
+            `Mẹo kiếm điểm nhẹ nhàng nhất app đây ${shortName} ✨: Mở 1 bài Tin tức, đọc ${LOYALTY_RULES.newsReadDurationSeconds} giây nhận ngay +${LOYALTY_RULES.newsReadRewardPoints}đ, tiện tay thả tim ♥ cuối bài còn cộng thêm tiến độ nhiệm vụ nữa!\n\n${shortName} muốn em mở sẵn bài hay nhất tuần này không?`,
           ]),
-          en: 'Read any News guide for 30s to earn +10 available points automatically! Interested in post-rain care or seasonal seed tips?',
+          en: `Read any News guide for ${LOYALTY_RULES.newsReadDurationSeconds}s to earn +${LOYALTY_RULES.newsReadRewardPoints} available points automatically! Interested in post-rain care or seasonal seed tips?`,
         },
         actions: [{ labelKey: 'chatbot.actNews', to: `${ROUTE_PATHS.NEWS}/sau-dot-mua`, icon: 'book' }],
       }),
       followup: () => ({
         text: {
-          vi: `Nhớ bấm nút Thích (♥) dưới bài viết nữa nha ${shortName} — vừa ủng hộ tác giả vừa tiến gần hơn tới +20đ nhiệm vụ Tương tác đó!\n\n${shortName} hay đọc về cây ${crop} hay các loại cây khác nữa?`,
+          vi: `Nhớ bấm nút Thích (♥) dưới bài viết nữa nha ${shortName} — vừa ủng hộ tác giả vừa tiến gần hơn tới +${MISSION_RULES.interactContent.rewardPoints}đ nhiệm vụ Tương tác đó!\n\n${shortName} hay đọc về cây ${crop} hay các loại cây khác nữa?`,
           en: `Don't forget to tap Like (♥) at the bottom to boost your Community mission too! Mostly reading about ${crop}?`,
         },
         actions: [{ labelKey: 'chatbot.actNews', to: ROUTE_PATHS.NEWS, icon: 'book' }],
@@ -412,11 +421,11 @@ function buildKnowledgeTopics() {
       reply: () => ({
         text: {
           vi: pickFresh('topic_disease', [
-            `Ối, cây có dấu hiệu lạ là phải bắt đúng bệnh mới trị dứt nha ${shortName} 🌱! Đừng vội phun đại tốn tiền — ${shortName} chụp rõ mặt trên/dưới lá và gốc gửi mục Báo cáo tình trạng cây (+5đ) để kỹ thuật viên soi chuẩn 100%.\n\nHiện cây nhà ${shortName} bị ở lá non, lá già hay vùng gốc rễ kể em khoanh vùng sơ bộ trước luôn nè?`,
+            `Ối, cây có dấu hiệu lạ là phải bắt đúng bệnh mới trị dứt nha ${shortName} 🌱! Đừng vội phun đại tốn tiền — ${shortName} chụp rõ mặt trên/dưới lá và gốc gửi mục Báo cáo tình trạng cây (+${LOYALTY_RULES.cropReportPoints}đ) để kỹ thuật viên soi chuẩn 100%.\n\nHiện cây nhà ${shortName} bị ở lá non, lá già hay vùng gốc rễ kể em khoanh vùng sơ bộ trước luôn nè?`,
             `Bình tĩnh nha ${shortName}, bệnh cây xử lý sớm là cứu ngon ơ 💪! Mình ưu tiên kiểm tra rễ, độ ẩm đất trước rồi hãy chọn thuốc theo nguyên tắc 4 ĐÚNG.\n\nTriệu chứng trên vườn ${crop} của ${shortName} mới xuất hiện mấy ngày nay hay lan rộng rồi ạ?`,
             `Nghe ${shortName} mô tả là em bật chế độ "bác sĩ cây trồng" liền 🩺! Để tư vấn sát nhất, ${shortName} cho em biết cây bị vàng cả lá, cháy mép hay có đốm/côn trùng mặt dưới lá nha?`,
           ]),
-          en: `Let's diagnose it right instead of guessing! Avoid blind spraying — send clear leaf/root photos via Crop Report (+5 pts). Is the symptom on young leaves, older leaves, or roots?`,
+          en: `Let's diagnose it right instead of guessing! Avoid blind spraying — send clear leaf/root photos via Crop Report (+${LOYALTY_RULES.cropReportPoints} pts). Is the symptom on young leaves, older leaves, or roots?`,
         },
         actions: [
           { labelKey: 'chatbot.actCropReport', to: ROUTE_PATHS.CROP_REPORT, icon: 'camera' },
@@ -464,7 +473,7 @@ function buildKnowledgeTopics() {
           vi: nextEv
             ? pickFresh('topic_events', [
                 `Sắp có kèo hay lắm nha ${shortName} 📅: "${nextEv.title}" lúc ${nextEv.time} tại ${nextEv.place}! Đăng ký xong check-in QR còn gom thêm điểm thưởng nữa đó.\n\n${shortName} có sắp xếp ghé giao lưu cùng anh em nhà vườn không nè?`,
-                `Note lịch ngay ${shortName} ơi ✨: Hội thảo "${nextEv.title}" (${nextEv.time}, ${nextEv.place}) đang mở giữ chỗ, đi vừa học mẹo mới vừa nhận +30đ nhiệm vụ & +20đ check-in!\n\n${shortName} muốn mở trang Sự kiện xem lịch trình chi tiết luôn không?`,
+                `Note lịch ngay ${shortName} ơi ✨: Hội thảo "${nextEv.title}" (${nextEv.time}, ${nextEv.place}) đang mở giữ chỗ, đi vừa học mẹo mới vừa nhận +${MISSION_RULES.joinEvent.rewardPoints}đ nhiệm vụ & +${LOYALTY_RULES.eventRegisterPoints}đ check-in!\n\n${shortName} muốn mở trang Sự kiện xem lịch trình chi tiết luôn không?`,
               ])
             : `Hiện lịch hội thảo mới đang được cập nhật nha ${shortName} 📅! Bạn thích chủ đề về sầu riêng, cà phê hay lúa để em ghi nhận gợi ý cho cửa hàng nào?`,
           en: nextEv
@@ -576,7 +585,7 @@ function tryConversationalIntents(rawInput, q) {
     const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`
     const vi = pickFresh('intent_time', [
       `Đồng hồ đang điểm ${hh}:${mm}, hôm nay là ${dayStr}, ngày ${dateStr} nha ${shortName} ⏰! Giờ này ${shortName} đang nghỉ ngơi hay chuẩn bị ra thăm vườn thế?`,
-      `Bây giờ là ${hh}:${mm} (${dayStr} · ${dateStr}) nè ${shortName} ✨! Tranh thủ giờ này hỏi em vài mẹo chăm ${crop} hay điểm danh nhận +15đ không?`,
+      `Bây giờ là ${hh}:${mm} (${dayStr} · ${dateStr}) nè ${shortName} ✨! Tranh thủ giờ này hỏi em vài mẹo chăm ${crop} hay điểm danh nhận +${LOYALTY_RULES.dailyCheckinPoints}đ không?`,
     ])
     return { text: { vi, en: `It's ${hh}:${mm} on ${dateStr}. How is your day going, ${shortName}?` }, actions: [] }
   }
@@ -685,7 +694,7 @@ function tryConversationalIntents(rawInput, q) {
   // 10. Thanks & Goodbye
   if (/\b(cam on|thank|tks|tk|bye|tam biet|hen gap|ngu ngon|good night|see ya)\b/.test(q)) {
     const vi = pickFresh('intent_thanks_bye', [
-      `Không có chi đâu ${shortName} ơi 💛! Bất cứ lúc nào cần hỏi chuyện vườn tược hay tán gẫu cứ gõ em liền nha. Trước khi đi, ${shortName} có muốn điểm danh nhẹ lấy +15đ không nè?`,
+      `Không có chi đâu ${shortName} ơi 💛! Bất cứ lúc nào cần hỏi chuyện vườn tược hay tán gẫu cứ gõ em liền nha. Trước khi đi, ${shortName} có muốn điểm danh nhẹ lấy +${LOYALTY_RULES.dailyCheckinPoints}đ không nè?`,
       `Rất vui được hỗ trợ ${shortName} nha ✨! Chúc ${shortName} luôn vui khỏe, vườn cây xanh tốt bội thu 🌱 — lúc nào rảnh quay lại tám tiếp với em nhé!`,
       `Dạ vâng, em luôn trực sẵn ở góc màn hình chờ ${shortName} 😉! Có nhớ ra câu hỏi nào bất chợt thì cứ nhắn liền nha?`,
     ])
@@ -903,10 +912,10 @@ async function streamProxyReply(userText, product = null, onChunk = null) {
   if (!proxyUrl) return null
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 12000)
+  const timeoutTimer = setTimeout(() => controller.abort(), UI_TIMING.chatProxyTimeoutMs)
 
   try {
-    const res = await fetch(proxyUrl, {
+    const response = await fetch(proxyUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -917,20 +926,20 @@ async function streamProxyReply(userText, product = null, onChunk = null) {
       signal: controller.signal,
     })
 
-    if (!res.ok) {
-      clearTimeout(timer)
+    if (!response.ok) {
+      clearTimeout(timeoutTimer)
       return null
     }
 
-    const trimmed = await readGeminiSseStream(res, onChunk)
-    clearTimeout(timer)
+    const trimmed = await readGeminiSseStream(response, onChunk)
+    clearTimeout(timeoutTimer)
     if (!trimmed) return null
 
-    chatbotState.activeModel = res.headers.get('x-ai-model') || ENV_CONFIG.geminiModels[0]
+    chatbotState.activeModel = response.headers.get('x-ai-model') || ENV_CONFIG.geminiModels[0]
     chatbotState.lastApiError = ''
     return trimmed
   } catch {
-    clearTimeout(timer)
+    clearTimeout(timeoutTimer)
     return null
   }
 }
@@ -946,7 +955,7 @@ async function streamGeminiReply(userText, product = null, onChunk = null) {
   let lastErr = ''
   for (const model of ENV_CONFIG.geminiModels) {
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 9000)
+    const timer = setTimeout(() => controller.abort(), UI_TIMING.chatDirectApiTimeoutMs)
 
     const genConfig =
       /(2\.5|3\.)/.test(model)

@@ -1,5 +1,6 @@
 import {
   APP_CONFIG,
+  APP_LIMITS,
   LEDGER_TYPES,
   LOYALTY_RULES,
   NOTIFICATION_CATEGORIES,
@@ -25,7 +26,10 @@ export const memberService = {
 
     const prevAvatar = memberState.user.avatar
     memberState.user.name = cleanName
-    if (age !== undefined && age !== '') memberState.user.age = Math.max(16, Math.min(99, Number(age) || 35))
+    if (age !== undefined && age !== '') {
+      const parsedAge = Number(age) || APP_LIMITS.profileAgeDefault
+      memberState.user.age = Math.max(APP_LIMITS.profileAgeMin, Math.min(APP_LIMITS.profileAgeMax, parsedAge))
+    }
     if (bio !== undefined) memberState.user.bio = String(bio).trim()
     if (avatar !== undefined) memberState.user.avatar = avatar
 
@@ -70,25 +74,25 @@ export const memberService = {
       }
     }
 
-    const existsInInvited = memberState.referral.invited.some((x) => x.name === matched.user.name)
+    const bonusPoints = LOYALTY_RULES.referralInviterPoints
+    const existsInInvited = memberState.referral.invited.some((invitedMember) => invitedMember.name === matched.user.name)
     if (!existsInInvited) {
       memberState.referral.invited.unshift({
         name: matched.user.name,
-        status: 'Đã xác nhận qua QR (+20 điểm)',
+        status: `Đã xác nhận qua QR (+${bonusPoints} điểm)`,
         date: todayIso(),
       })
     }
 
-    const bonus = LOYALTY_RULES.referralInviterPoints
     appendLedgerEntry({
       type: LEDGER_TYPES.EARN,
       bucket: POINT_BUCKETS.AVAILABLE,
-      points: bonus,
+      points: bonusPoints,
       title: `Kết nối QR với ${matched.user.name}`,
-      detail: `Mã ${code} · Xác nhận thành công +${bonus} điểm`,
+      detail: `Mã ${code} · Xác nhận thành công +${bonusPoints} điểm`,
     })
 
-    logActivity(`Quét mã QR giới thiệu của ${matched.user.name} (+${bonus} điểm)`)
+    logActivity(`Quét mã QR giới thiệu của ${matched.user.name} (+${bonusPoints} điểm)`)
 
     pushNotification({
       category: NOTIFICATION_CATEGORIES.REFERRAL,
@@ -97,20 +101,20 @@ export const memberService = {
       to: ROUTE_PATHS.REFERRAL,
       dedupeKey: `qr-claim-${memberState.user.id}-${code}`,
       title: {
-        vi: `Xác nhận mã giới thiệu thành công (+${bonus}đ)`,
-        en: `Referral code verified (+${bonus} pts)`,
+        vi: `Xác nhận mã giới thiệu thành công (+${bonusPoints}đ)`,
+        en: `Referral code verified (+${bonusPoints} pts)`,
       },
       body: {
-        vi: `Bạn đã kết nối với nhà vườn ${matched.user.name} (${code}) và nhận ngay +${bonus} điểm.`,
-        en: `Connected with grower ${matched.user.name} (${code}) and earned +${bonus} points.`,
+        vi: `Bạn đã kết nối với nhà vườn ${matched.user.name} (${code}) và nhận ngay +${bonusPoints} điểm.`,
+        en: `Connected with grower ${matched.user.name} (${code}) and earned +${bonusPoints} points.`,
       },
-      badge: { vi: `+${bonus}đ`, en: `+${bonus} pts` },
+      badge: { vi: `+${bonusPoints}đ`, en: `+${bonusPoints} pts` },
     })
 
     missionService.track(MISSION_TYPES.SCAN_QR, 1)
     missionService.track(MISSION_TYPES.REFER_FRIEND, 1)
 
-    return ok({ targetUser: matched.user, points: bonus })
+    return ok({ targetUser: matched.user, points: bonusPoints })
   },
 
   async saveFarmSurvey(farmPayload, { includeSurveyReward = true } = {}) {
@@ -140,7 +144,7 @@ export const memberService = {
       () => {
         const month = currentMonthIso()
         const rewardedThisMonth = memberState.cropReports.filter(
-          (r) => r.date.startsWith(month) && r.rewarded,
+          (reportItem) => reportItem.date.startsWith(month) && reportItem.rewarded,
         ).length
         const rewarded = rewardedThisMonth < LOYALTY_RULES.cropReportMonthlyCap
         const report = {
@@ -184,9 +188,9 @@ export const memberService = {
   },
 
   toggleFavorite(productId) {
-    const idx = memberState.favorites.indexOf(productId)
-    if (idx >= 0) {
-      memberState.favorites.splice(idx, 1)
+    const favoriteIndex = memberState.favorites.indexOf(productId)
+    if (favoriteIndex >= 0) {
+      memberState.favorites.splice(favoriteIndex, 1)
       return false
     }
     memberState.favorites.push(productId)

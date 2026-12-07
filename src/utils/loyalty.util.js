@@ -75,15 +75,17 @@ export function calcSurveyPoints(farm) {
 }
 
 export function calcReviewStats(reviews, productId = null) {
-  const list = Array.isArray(reviews) ? reviews : []
-  const approved = list.filter(
-    (r) => r?.status === REVIEW_STATUS.APPROVED && (!productId || r.productId === productId),
+  const reviewList = Array.isArray(reviews) ? reviews : []
+  const approvedReviews = reviewList.filter(
+    (review) => review?.status === REVIEW_STATUS.APPROVED && (!productId || review.productId === productId),
   )
-  const count = approved.length
-  const avg = count ? approved.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / count : 0
+  const count = approvedReviews.length
+  const avg = count
+    ? approvedReviews.reduce((sum, review) => sum + (Number(review.rating) || 0), 0) / count
+    : 0
   const breakdown = [5, 4, 3, 2, 1].map((star) => {
-    const n = approved.filter((r) => r.rating === star).length
-    return { star, count: n, percent: count ? Math.round((n / count) * 100) : 0 }
+    const matchedCount = approvedReviews.filter((review) => review.rating === star).length
+    return { star, count: matchedCount, percent: count ? Math.round((matchedCount / count) * 100) : 0 }
   })
   return { count, avg, breakdown }
 }

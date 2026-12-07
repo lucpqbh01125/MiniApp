@@ -1,5 +1,12 @@
+/**
+ * Danh mục sản phẩm, chuyên mục tin tức, thông tin nông nghiệp (cây trồng, khu vực, giai đoạn),
+ * trạng thái đánh giá, sự kiện và nội dung giới thiệu cửa hàng.
+ */
+
+/** Nhãn tùy chọn mặc định cho bộ lọc "Tất cả" */
 export const ALL_FILTER = 'Tất cả'
 
+/** Danh sách nhóm sản phẩm vật tư nông nghiệp */
 export const PRODUCT_CATEGORIES = Object.freeze([
   ALL_FILTER,
   'Phân bón',
@@ -9,6 +16,7 @@ export const PRODUCT_CATEGORIES = Object.freeze([
   'Dụng cụ',
 ])
 
+/** Ánh xạ tên nhóm sản phẩm sang khóa dịch đa ngôn ngữ (i18n) */
 export const PRODUCT_CATEGORY_KEYS = Object.freeze({
   [ALL_FILTER]: 'common.all',
   'Phân bón': 'categories.product.fertilizer',
@@ -18,18 +26,21 @@ export const PRODUCT_CATEGORY_KEYS = Object.freeze({
   'Dụng cụ': 'categories.product.tool',
 })
 
+/** Khóa sắp xếp danh sách sản phẩm */
 export const PRODUCT_SORT_KEYS = Object.freeze({
-  POPULAR: 'popular',
-  POINTS: 'points',
-  NAME: 'name',
+  POPULAR: 'popular', // Nổi bật
+  POINTS: 'points', // Ưu tiên sản phẩm có ưu đãi điểm
+  NAME: 'name', // Theo tên A -> Z
 })
 
+/** Tùy chọn dropdown sắp xếp sản phẩm */
 export const PRODUCT_SORT_OPTIONS = Object.freeze([
   { value: PRODUCT_SORT_KEYS.POPULAR, labelKey: 'products.sortPopular' },
   { value: PRODUCT_SORT_KEYS.POINTS, labelKey: 'products.sortPoints' },
   { value: PRODUCT_SORT_KEYS.NAME, labelKey: 'products.sortName' },
 ])
 
+/** Danh sách chuyên mục Tin nhà vườn */
 export const NEWS_CATEGORIES = Object.freeze([
   ALL_FILTER,
   'Chăm sóc theo mùa',
@@ -38,6 +49,7 @@ export const NEWS_CATEGORIES = Object.freeze([
   'Kinh nghiệm nhà vườn',
 ])
 
+/** Ánh xạ chuyên mục tin tức sang khóa dịch đa ngôn ngữ (i18n) */
 export const NEWS_CATEGORY_KEYS = Object.freeze({
   [ALL_FILTER]: 'common.all',
   'Chăm sóc theo mùa': 'categories.news.seasonal',
@@ -46,6 +58,7 @@ export const NEWS_CATEGORY_KEYS = Object.freeze({
   'Kinh nghiệm nhà vườn': 'categories.news.farmer',
 })
 
+/** Danh sách cây trồng chính cho bộ lọc và hồ sơ vườn */
 export const CROPS = Object.freeze([
   'Lúa',
   'Sầu riêng',
@@ -56,6 +69,7 @@ export const CROPS = Object.freeze([
   'Khác',
 ])
 
+/** Danh sách tỉnh / khu vực phục vụ */
 export const PROVINCES = Object.freeze([
   'Đắk Lắk',
   'Lâm Đồng',
@@ -68,6 +82,7 @@ export const PROVINCES = Object.freeze([
   'Khác',
 ])
 
+/** Các giai đoạn sinh trưởng của cây trồng trong khảo sát mùa vụ */
 export const FARM_STAGES = Object.freeze([
   'Chuẩn bị đất / xuống giống',
   'Sinh trưởng thân lá',
@@ -76,6 +91,7 @@ export const FARM_STAGES = Object.freeze([
   'Sau thu hoạch / phục hồi',
 ])
 
+/** Danh sách nhu cầu vật tư sắp tới trong biểu mẫu khảo sát */
 export const FARM_NEEDS = Object.freeze([
   'Phân bón gốc',
   'Phân bón lá',
@@ -86,6 +102,7 @@ export const FARM_NEEDS = Object.freeze([
   'Dụng cụ',
 ])
 
+/** Các mốc lộ trình chương trình chăm sóc cây theo vụ */
 export const CARE_MILESTONES = Object.freeze([
   { id: 1, titleKey: 'farm.milestones.m1', done: true },
   { id: 2, titleKey: 'farm.milestones.m2', done: true },
@@ -93,6 +110,7 @@ export const CARE_MILESTONES = Object.freeze([
   { id: 4, titleKey: 'farm.milestones.m4', done: false },
 ])
 
+/** Các biểu hiện sâu bệnh thường gặp trong form Báo cáo tình trạng cây */
 export const CROP_SYMPTOMS = Object.freeze([
   'Vàng lá',
   'Đốm lá',
@@ -103,6 +121,7 @@ export const CROP_SYMPTOMS = Object.freeze([
   'Khác',
 ])
 
+/** Mức độ diện tích vườn bị ảnh hưởng */
 export const AFFECTED_AREAS = Object.freeze([
   'Vài cây lẻ',
   'Dưới 20% vườn',
@@ -110,23 +129,27 @@ export const AFFECTED_AREAS = Object.freeze([
   'Trên 50% vườn',
 ])
 
+/** Trạng thái kiểm duyệt đánh giá sản phẩm */
 export const REVIEW_STATUS = Object.freeze({
-  APPROVED: 'approved',
-  PENDING: 'pending',
-  REJECTED: 'rejected',
+  APPROVED: 'approved', // Đã duyệt hiển thị
+  PENDING: 'pending', // Đang chờ duyệt
+  REJECTED: 'rejected', // Bị từ chối
 })
 
+/** Các tab lọc trên trang Đánh giá sản phẩm */
 export const REVIEW_TABS = Object.freeze({
-  ALL: 'all',
-  MINE: 'mine',
+  ALL: 'all', // Tất cả đánh giá
+  MINE: 'mine', // Đánh giá của tôi
 })
 
+/** Tùy chọn sắp xếp danh sách đánh giá */
 export const REVIEW_SORT_OPTIONS = Object.freeze([
   { value: 'newest', labelKey: 'reviews.sortNewest' },
   { value: 'helpful', labelKey: 'reviews.sortHelpful' },
   { value: 'high', labelKey: 'reviews.sortHigh' },
 ])
 
+/** Khóa dịch nhãn mô tả mức sao từ 1★ đến 5★ */
 export const STAR_LABEL_KEYS = Object.freeze([
   'stars.s1',
   'stars.s2',
@@ -135,18 +158,21 @@ export const STAR_LABEL_KEYS = Object.freeze([
   'stars.s5',
 ])
 
+/** Các tab lọc trên trang Sự kiện & Hội thảo */
 export const EVENT_TABS = Object.freeze({
-  UPCOMING: 'upcoming',
-  MINE: 'mine',
-  PAST: 'past',
+  UPCOMING: 'upcoming', // Sắp diễn ra
+  MINE: 'mine', // Đã đăng ký
+  PAST: 'past', // Đã diễn ra
 })
 
+/** Trạng thái tham gia sự kiện của thành viên */
 export const REGISTRATION_STATUS = Object.freeze({
-  REGISTERED: 'REGISTERED',
-  CHECKED_IN: 'CHECKED_IN',
-  COMPLETED: 'COMPLETED',
+  REGISTERED: 'REGISTERED', // Đã giữ chỗ
+  CHECKED_IN: 'CHECKED_IN', // Đã check-in tại sự kiện
+  COMPLETED: 'COMPLETED', // Đã hoàn tất trọn buổi
 })
 
+/** Dữ liệu tĩnh cho trang Giới thiệu cửa hàng (thống kê, cam kết, cột mốc, đội ngũ) */
 export const ABOUT_CONTENT = Object.freeze({
   stats: [
     { value: '12+', labelKey: 'about.stats.years' },

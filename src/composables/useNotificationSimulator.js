@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
-import { NOTIFICATION_SIM_SCHEDULE_MS } from '@/constants'
+import { NOTIFICATION_SIM_SCHEDULE_MS, UI_TIMING } from '@/constants'
 import { NOTIFICATION_POOL } from '@/mocks/notification.mock'
 import { notificationState, pushNotification } from '@/stores'
 
@@ -27,32 +27,32 @@ export function useNotificationSimulator() {
   }
 
   function pickNextTemplate() {
-    const existingIds = new Set(notificationState.items.map((x) => x.templateId).filter(Boolean))
+    const existingIds = new Set(notificationState.items.map((existingItem) => existingItem.templateId).filter(Boolean))
     let candidates = NOTIFICATION_POOL.filter(
-      (tpl) =>
-        !notificationState.sim.usedIds.includes(tpl.id) &&
-        !existingIds.has(tpl.id) &&
-        tpl.id !== lastTemplateId,
+      (notificationTemplate) =>
+        !notificationState.sim.usedIds.includes(notificationTemplate.id) &&
+        !existingIds.has(notificationTemplate.id) &&
+        notificationTemplate.id !== lastTemplateId,
     )
 
-    // Cycle smoothly once all 54 have been shown
+    // Cycle smoothly once all templates have been shown
     if (!candidates.length) {
       notificationState.sim.usedIds = []
-      candidates = NOTIFICATION_POOL.filter((tpl) => tpl.id !== lastTemplateId)
+      candidates = NOTIFICATION_POOL.filter((notificationTemplate) => notificationTemplate.id !== lastTemplateId)
     }
 
-    const picked = candidates[Math.floor(Math.random() * candidates.length)] || NOTIFICATION_POOL[0]
-    lastTemplateId = picked.id
-    notificationState.sim.usedIds.push(picked.id)
-    return picked
+    const pickedTemplate = candidates[Math.floor(Math.random() * candidates.length)] || NOTIFICATION_POOL[0]
+    lastTemplateId = pickedTemplate.id
+    notificationState.sim.usedIds.push(pickedTemplate.id)
+    return pickedTemplate
   }
 
   function emitOne() {
-    const tpl = pickNextTemplate()
+    const notificationTemplate = pickNextTemplate()
     pushNotification({
-      ...structuredClone(tpl),
-      templateId: tpl.id,
-      dedupeKey: `sim-${tpl.id}-${notificationState.sim.stepIndex}`,
+      ...structuredClone(notificationTemplate),
+      templateId: notificationTemplate.id,
+      dedupeKey: `sim-${notificationTemplate.id}-${notificationState.sim.stepIndex}`,
     })
   }
 
@@ -61,27 +61,27 @@ export function useNotificationSimulator() {
     if (!notificationState.sim.enabled) return
     if (typeof document !== 'undefined' && document.hidden) return
 
-    const idx = notificationState.sim.stepIndex
-    const delay =
-      idx < NOTIFICATION_SIM_SCHEDULE_MS.length
-        ? NOTIFICATION_SIM_SCHEDULE_MS[idx]
+    const stepIndex = notificationState.sim.stepIndex
+    const delayMs =
+      stepIndex < NOTIFICATION_SIM_SCHEDULE_MS.length
+        ? NOTIFICATION_SIM_SCHEDULE_MS[stepIndex]
         : NOTIFICATION_SIM_SCHEDULE_MS[NOTIFICATION_SIM_SCHEDULE_MS.length - 1]
 
     timer = setTimeout(() => {
       if (!notificationState.sim.enabled) return
       emitOne()
-      // At the 60s mark (step 6), optionally emit a second complementary alert per flow.md
-      if (idx === 6) {
+      // At the bonus step mark, emit a second complementary alert per flow.md
+      if (stepIndex === UI_TIMING.notificationBonusStepIndex) {
         bonusTimer = setTimeout(() => {
           bonusTimer = null
           if (notificationState.sim.enabled && !(typeof document !== 'undefined' && document.hidden)) {
             emitOne()
           }
-        }, 2_200)
+        }, UI_TIMING.notificationBonusAlertDelayMs)
       }
       notificationState.sim.stepIndex += 1
       scheduleNext()
-    }, delay)
+    }, delayMs)
   }
 
   function setEnabled(val) {

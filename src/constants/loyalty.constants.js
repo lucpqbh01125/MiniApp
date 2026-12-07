@@ -1,29 +1,38 @@
+/**
+ * Cấu hình tích điểm, hạng hội viên, ưu đãi (voucher) và nhiệm vụ thưởng.
+ * Khi thay đổi chính sách điểm hoặc định mức, chỉ cần sửa tại file này rồi build lại.
+ */
 import { ROUTE_PATHS } from './app.constants'
 
+/** Phân loại quỹ điểm trong sổ cái (khả dụng vs đang chờ duyệt) */
 export const POINT_BUCKETS = Object.freeze({
-  AVAILABLE: 'AVAILABLE',
-  PENDING: 'PENDING',
+  AVAILABLE: 'AVAILABLE', // Điểm khả dụng, dùng đổi quà/voucher ngay
+  PENDING: 'PENDING', // Điểm đang chờ xác nhận/hết hạn đổi trả
 })
 
+/** Loại giao dịch biến động điểm trong lịch sử */
 export const LEDGER_TYPES = Object.freeze({
-  EARN: 'EARN',
-  REDEEM: 'REDEEM',
-  ADJUST: 'ADJUST',
-  CANCEL: 'CANCEL',
+  EARN: 'EARN', // Cộng điểm
+  REDEEM: 'REDEEM', // Trừ điểm khi đổi ưu đãi
+  ADJUST: 'ADJUST', // Điều chỉnh thủ công
+  CANCEL: 'CANCEL', // Hủy điểm chờ (ví dụ hủy đăng ký sự kiện)
 })
 
+/** Các tab trong trang Tích điểm */
 export const POINTS_TABS = Object.freeze({
-  HISTORY: 'history',
-  WAYS: 'ways',
+  HISTORY: 'history', // Tab Lịch sử điểm
+  WAYS: 'ways', // Tab Cách tích điểm
 })
 
+/** Khóa lọc biến động điểm */
 export const LEDGER_FILTER_KEYS = Object.freeze({
-  ALL: 'all',
-  EARN: 'earn',
-  SPEND: 'spend',
-  PENDING: 'pending',
+  ALL: 'all', // Tất cả giao dịch
+  EARN: 'earn', // Chỉ giao dịch cộng điểm
+  SPEND: 'spend', // Chỉ giao dịch trừ điểm
+  PENDING: 'pending', // Chỉ điểm đang chờ
 })
 
+/** Danh sách chip lọc lịch sử điểm */
 export const LEDGER_FILTERS = Object.freeze([
   { value: LEDGER_FILTER_KEYS.ALL, labelKey: 'common.all' },
   { value: LEDGER_FILTER_KEYS.EARN, labelKey: 'points.filterEarn' },
@@ -31,50 +40,97 @@ export const LEDGER_FILTERS = Object.freeze([
   { value: LEDGER_FILTER_KEYS.PENDING, labelKey: 'points.filterPending' },
 ])
 
+/** Các tab trong trang Ví ưu đãi & Quà tặng */
 export const VOUCHER_TABS = Object.freeze({
-  REDEEM: 'redeem',
-  MINE: 'mine',
+  REDEEM: 'redeem', // Tab Đổi bằng điểm
+  MINE: 'mine', // Tab Ví voucher của tôi
 })
 
+/** Trạng thái hiệu lực của voucher */
 export const VOUCHER_STATUS = Object.freeze({
-  AVAILABLE: 'AVAILABLE',
-  USED: 'USED',
-  EXPIRED: 'EXPIRED',
+  AVAILABLE: 'AVAILABLE', // Còn hiệu lực, có thể dùng tại quầy
+  USED: 'USED', // Đã sử dụng
+  EXPIRED: 'EXPIRED', // Đã hết hạn
 })
 
+/** Nguồn cấp phát voucher */
 export const VOUCHER_SOURCE = Object.freeze({
-  GIFT: 'gift',
-  REDEEM: 'redeem',
+  GIFT: 'gift', // Cửa hàng tặng (không trừ điểm)
+  REDEEM: 'redeem', // Đổi bằng điểm tích lũy
 })
 
+/** Danh sách hạng hội viên, mốc chi tiêu 3 tháng (VNĐ) và hệ số nhân điểm */
 export const LOYALTY_TIERS = Object.freeze([
-  { code: 'member', nameKey: 'tiers.member', min: 0, multiplier: '×1,0', multiplierValue: 1, ruleKey: 'tiers.memberRule' },
-  { code: 'silver', nameKey: 'tiers.silver', min: 5_000_000, multiplier: '×1,1', multiplierValue: 1.1, ruleKey: 'tiers.silverRule' },
-  { code: 'gold', nameKey: 'tiers.gold', min: 10_000_000, multiplier: '×1,2', multiplierValue: 1.2, ruleKey: 'tiers.goldRule' },
+  { code: 'member', nameKey: 'tiers.member', min: 0, multiplier: '×1,0', multiplierValue: 1, ruleKey: 'tiers.memberRule' }, // Hạng Thành viên mặc định (0đ · ×1,0)
+  { code: 'silver', nameKey: 'tiers.silver', min: 5_000_000, multiplier: '×1,1', multiplierValue: 1.1, ruleKey: 'tiers.silverRule' }, // Hạng Bạc từ 5 triệu VNĐ (×1,1)
+  { code: 'gold', nameKey: 'tiers.gold', min: 10_000_000, multiplier: '×1,2', multiplierValue: 1.2, ruleKey: 'tiers.goldRule' }, // Hạng Vàng từ 10 triệu VNĐ (×1,2)
 ])
 
+/** Quy tắc điểm thưởng, giới hạn và điều kiện hợp lệ trên toàn ứng dụng */
 export const LOYALTY_RULES = Object.freeze({
-  spendPerPoint: 10_000,
-  invoicePresets: Object.freeze([100_000, 250_000, 500_000, 1_000_000, 2_000_000]),
-  newProductReviewPoints: 20,
-  newProductMinUsedDays: 14,
-  reviewMinChars: 20,
-  reviewMaxChars: 1000,
-  cropDescMinChars: 15,
-  maxUploadPhotos: 4,
-  surveyBasicPoints: 30,
-  surveyFullPoints: 50,
-  surveyMinNeedsForFull: 2,
-  cropReportPoints: 5,
-  cropReportMonthlyCap: 2,
-  tierUpgradeGoldBonus: 100,
-  referralInviterPoints: 20,
-  referralInviteePoints: 10,
-  referralMonthlyCap: 5,
-  eventRegisterPoints: 20,
-  eventCompletePoints: 30,
+  // --- Quy đổi điểm hóa đơn ---
+  spendPerPoint: 10_000, // Số tiền mua hàng (VNĐ) để tích 1 điểm cơ bản (10.000đ = 1đ)
+  invoicePresets: Object.freeze([100_000, 250_000, 500_000, 1_000_000, 2_000_000]), // Các mức hóa đơn gợi ý nhanh (VNĐ)
+
+  // --- Điểm danh & Đọc tin kiến thức ---
+  dailyCheckinPoints: 15, // Số điểm thưởng khi điểm danh hằng ngày
+  newsReadRewardPoints: 10, // Số điểm thưởng mặc định khi đọc đủ thời lượng 1 bài viết
+  newsReadDurationSeconds: 30, // Thời lượng đọc tối thiểu 1 bài viết (giây) để nhận điểm
+  newsReadDurationMs: 30_000, // Thời lượng đọc tối thiểu 1 bài viết (mili-giây)
+
+  // --- Đánh giá sản phẩm ---
+  standardReviewPoints: 10, // Số điểm thưởng khi đánh giá sản phẩm thông thường
+  newProductReviewPoints: 20, // Số điểm thưởng khi đánh giá sản phẩm mới có ảnh thực tế
+  standardReviewMinUsedDays: 1, // Số ngày sử dụng tối thiểu cho sản phẩm thường
+  newProductMinUsedDays: 14, // Số ngày sử dụng tối thiểu cho sản phẩm mới
+  reviewDefaultUsedDays: 14, // Số ngày sử dụng điền sẵn trong form đánh giá
+  reviewMaxUsedDays: 365, // Số ngày sử dụng tối đa hợp lệ khi nhập form
+  reviewMinChars: 20, // Số ký tự tối thiểu của nội dung nhận xét
+  reviewMaxChars: 1000, // Số ký tự tối đa của nội dung nhận xét
+
+  // --- Báo cáo tình trạng cây & Tải ảnh ---
+  cropDescMinChars: 15, // Số ký tự tối thiểu khi mô tả tình trạng cây
+  maxUploadPhotos: 4, // Số ảnh tối đa cho mỗi lần tải lên (đánh giá / báo cáo cây)
+  cropReportPoints: 5, // Số điểm thưởng mỗi báo cáo tình trạng cây hợp lệ
+  cropReportMonthlyCap: 2, // Giới hạn số báo cáo tình trạng cây được thưởng mỗi tháng
+
+  // --- Khảo sát nhu cầu mùa vụ ---
+  surveyBasicPoints: 30, // Số điểm thưởng khảo sát cơ bản
+  surveyFullPoints: 50, // Số điểm thưởng khảo sát đầy đủ
+  surveyMinNeedsForFull: 2, // Số nhu cầu vật tư tối thiểu để tính khảo sát đầy đủ
+
+  // --- Hạng hội viên, Giới thiệu & Sự kiện ---
+  tierUpgradeGoldBonus: 100, // Điểm thưởng 1 lần khi thăng hạng Vàng
+  referralInviterPoints: 20, // Điểm thưởng cho người giới thiệu / quét mã QR thành công
+  referralInviteePoints: 10, // Điểm thưởng cho người mới được giới thiệu
+  referralMonthlyCap: 5, // Giới hạn số lượt thưởng giới thiệu mỗi tháng
+  eventRegisterPoints: 20, // Điểm đăng ký tham gia sự kiện (chờ check-in)
+  eventCompletePoints: 30, // Điểm thưởng hoàn tất tham dự trọn buổi sự kiện
+
+  // --- Các ưu đãi điểm bổ sung (hiển thị gợi ý & chính sách) ---
+  promoProductBonusPoints: 5, // Điểm cộng thêm cho sản phẩm khuyến mãi (vd: +5đ/bao)
+  preOrderBonusPoints: 10, // Điểm cộng thêm khi đặt trước giống vụ mới
+  careMilestonePoints: 10, // Điểm thưởng mỗi mốc chương trình chăm sóc cây
+  careCompleteBonusPoints: 30, // Điểm thưởng khi hoàn tất toàn bộ mốc chăm sóc
+  communityFollowPoints: 10, // Điểm thưởng lần đầu quan tâm Zalo OA
+  communityPostPoints: 10, // Điểm thưởng khi đóng góp bài viết cộng đồng
+  packagingReturnPoints: 1, // Điểm thưởng cho mỗi vỏ bao bì thu gom
+  packagingReturnMonthlyCap: 50, // Giới hạn số vỏ bao bì được tích điểm mỗi tháng
 })
 
+/** Điểm thưởng và mục tiêu số lượng cho từng loại nhiệm vụ */
+export const MISSION_RULES = Object.freeze({
+  readNews: Object.freeze({ rewardPoints: 25, targetCount: 2 }), // Nhiệm vụ đọc kiến thức nhà vườn (+25đ · 2 bài)
+  completeProfile: Object.freeze({ rewardPoints: 30, targetCount: 1 }), // Nhiệm vụ hoàn thiện hồ sơ cá nhân (+30đ · 1 lần)
+  updateAvatar: Object.freeze({ rewardPoints: 20, targetCount: 1 }), // Nhiệm vụ cập nhật ảnh đại diện (+20đ · 1 ảnh)
+  referFriend: Object.freeze({ rewardPoints: 40, targetCount: 1 }), // Nhiệm vụ giới thiệu nhà vườn mới (+40đ · 1 người)
+  scanQr: Object.freeze({ rewardPoints: 25, targetCount: 1 }), // Nhiệm vụ quét mã QR kết nối thành viên (+25đ · 1 lần)
+  joinEvent: Object.freeze({ rewardPoints: 30, targetCount: 1 }), // Nhiệm vụ đăng ký tham gia hội thảo (+30đ · 1 sự kiện)
+  interactContent: Object.freeze({ rewardPoints: 20, targetCount: 2 }), // Nhiệm vụ tương tác cộng đồng (+20đ · 2 lượt)
+  dailyCheckin: Object.freeze({ rewardPoints: LOYALTY_RULES.dailyCheckinPoints, targetCount: 1 }), // Nhiệm vụ điểm danh hằng ngày
+})
+
+/** Danh mục các cách tích điểm hiển thị ở trang Tích điểm (nhóm Mua hàng / Tương tác / Dữ liệu) */
 export const EARN_WAYS = Object.freeze([
   {
     groupKey: 'earnWays.groups.purchase',

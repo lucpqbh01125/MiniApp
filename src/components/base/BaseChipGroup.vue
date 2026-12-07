@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { APP_LIMITS } from '@/constants'
 
 const model = defineModel({ type: [String, Number], required: true })
 
@@ -20,7 +21,10 @@ function itemBadge(item) {
   if (!item || typeof item !== 'object') return ''
   const raw = item.badge
   if (raw === null || raw === undefined || raw === false || raw === 0 || raw === '') return ''
-  if (typeof raw === 'number') return raw > 99 ? '99+' : String(raw)
+  if (typeof raw === 'number') {
+    const maxBadge = APP_LIMITS.maxUnreadBadgeDisplay
+    return raw > maxBadge ? `${maxBadge}+` : String(raw)
+  }
   return String(raw)
 }
 

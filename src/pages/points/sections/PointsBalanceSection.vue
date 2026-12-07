@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseButton, BaseIcon } from '@/components/base'
 import { useCountUp, useFormat, useI18n } from '@/composables'
-import { LEDGER_TYPES, ROUTE_PATHS } from '@/constants'
+import { LEDGER_TYPES, ROUTE_PATHS, UI_TIMING } from '@/constants'
 import {
   availablePoints,
   currentTier,
@@ -22,14 +22,14 @@ const usedTotal = computed(() =>
     .reduce((sum, entry) => sum + entry.points, 0),
 )
 
-const animAvailable = useCountUp(() => availablePoints.value, 720)
-const animPending = useCountUp(() => pendingPoints.value, 650)
-const animEarned = useCountUp(() => earnedPoints.value, 760)
-const animUsed = useCountUp(() => usedTotal.value, 680)
+const animAvailable = useCountUp(() => availablePoints.value, UI_TIMING.countUpBalanceDurationMs)
+const animPending = useCountUp(() => pendingPoints.value, UI_TIMING.countUpDefaultDurationMs)
+const animEarned = useCountUp(() => earnedPoints.value, UI_TIMING.countUpEarnedDurationMs)
+const animUsed = useCountUp(() => usedTotal.value, UI_TIMING.countUpUsedDurationMs)
 
 const latestEarn = computed(() => {
-  const earns = memberState.ledger.filter((e) => e.points > 0)
-  return earns.length ? earns[earns.length - 1].points : 0
+  const earnEntries = memberState.ledger.filter((ledgerEntry) => ledgerEntry.points > 0)
+  return earnEntries.length ? earnEntries[earnEntries.length - 1].points : 0
 })
 
 // Live animated Apple-Ring tier dial

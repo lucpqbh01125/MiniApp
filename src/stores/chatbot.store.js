@@ -1,5 +1,5 @@
 import { reactive, watch } from 'vue'
-import { CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS, STORAGE_KEYS, STORE_INFO } from '@/constants'
+import { APP_LIMITS, CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS, STORAGE_KEYS, STORE_INFO, UI_TIMING } from '@/constants'
 import { createId, getShortName, safeStorageGet, safeStorageSet } from '@/utils'
 import { activeUserId, memberState } from './member.store'
 
@@ -28,11 +28,11 @@ export function createWelcomeMessages() {
 }
 
 function loadChatForUser(userId) {
-  const saved = safeStorageGet(`${STORAGE_KEYS.chatbotPrefix}${userId}`)
-  if (Array.isArray(saved) && saved.length) {
-    return saved.map((m) => ({
+  const savedMessages = safeStorageGet(`${STORAGE_KEYS.chatbotPrefix}${userId}`)
+  if (Array.isArray(savedMessages) && savedMessages.length) {
+    return savedMessages.map((message) => ({
       reactions: {},
-      ...m,
+      ...message,
     }))
   }
   return createWelcomeMessages()
@@ -63,7 +63,10 @@ let pendingUserId = activeUserId.value
 function persistChatNow(targetUserId = pendingUserId || activeUserId.value) {
   clearTimeout(saveTimer)
   saveTimer = null
-  safeStorageSet(`${STORAGE_KEYS.chatbotPrefix}${targetUserId}`, chatbotState.messages.slice(-50))
+  safeStorageSet(
+    `${STORAGE_KEYS.chatbotPrefix}${targetUserId}`,
+    chatbotState.messages.slice(-APP_LIMITS.maxPersistedChatMessages),
+  )
 }
 
 watch(
@@ -71,7 +74,7 @@ watch(
   () => {
     clearTimeout(saveTimer)
     pendingUserId = activeUserId.value
-    saveTimer = setTimeout(() => persistChatNow(pendingUserId), 150)
+    saveTimer = setTimeout(() => persistChatNow(pendingUserId), UI_TIMING.chatPersistDebounceMs)
   },
   { deep: true },
 )

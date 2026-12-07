@@ -8,6 +8,7 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_SORT_KEYS,
   ROUTE_PATHS,
+  UI_TIMING,
 } from '@/constants'
 import { productService } from '@/services'
 import { resolvePublicImage } from '@/utils'
@@ -49,8 +50,8 @@ const products = computed(() =>
   }),
 )
 
-// 3D Auto-Rotating Showcase covering ALL 16 products (6.5s cadence, zero-gap crossfade, pauses when tab hidden)
-const SHOWCASE_INTERVAL_MS = 6500
+// 3D Auto-Rotating Showcase covering ALL 16 products (zero-gap crossfade, pauses when tab hidden)
+const SHOWCASE_INTERVAL_MS = UI_TIMING.showcaseCarouselIntervalMs
 const SHOWCASE_ORDER = [
   'huu-co-a',
   'npk-16',
@@ -150,26 +151,26 @@ let bannerDragStart = null
 let bannerSwiped = false
 let swipeResetTimer = null
 
-function onBannerPointerDown(e) {
-  if (e.button && e.button !== 0) return
-  if (e.target instanceof Element && e.target.closest('.st-pager')) return
-  bannerDragStart = { x: e.clientX, y: e.clientY }
+function onBannerPointerDown(pointerEvent) {
+  if (pointerEvent.button && pointerEvent.button !== 0) return
+  if (pointerEvent.target instanceof Element && pointerEvent.target.closest('.st-pager')) return
+  bannerDragStart = { x: pointerEvent.clientX, y: pointerEvent.clientY }
   bannerSwiped = false
 }
 
-function onBannerPointerUp(e) {
+function onBannerPointerUp(pointerEvent) {
   if (!bannerDragStart) return
-  const dx = e.clientX - bannerDragStart.x
-  const dy = Math.abs(e.clientY - bannerDragStart.y)
+  const deltaX = pointerEvent.clientX - bannerDragStart.x
+  const deltaY = Math.abs(pointerEvent.clientY - bannerDragStart.y)
   bannerDragStart = null
-  if (Math.abs(dx) >= 38 && Math.abs(dx) > dy * 1.1) {
+  if (Math.abs(deltaX) >= UI_TIMING.bannerSwipeMinDistancePx && Math.abs(deltaX) > deltaY * 1.1) {
     bannerSwiped = true
-    stepSlide(dx < 0 ? 1 : -1)
+    stepSlide(deltaX < 0 ? 1 : -1)
     clearTimeout(swipeResetTimer)
     swipeResetTimer = setTimeout(() => {
       swipeResetTimer = null
       bannerSwiped = false
-    }, 240)
+    }, UI_TIMING.bannerSwipeResetMs)
   }
 }
 

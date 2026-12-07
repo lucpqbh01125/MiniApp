@@ -28,12 +28,14 @@ export function useNotificationControls() {
   const category = ref(NOTIFICATION_CATEGORIES.ALL)
 
   const filters = computed(() =>
-    NOTIFICATION_FILTERS.map((f) => {
-      const unread = notificationService.list(f.value).filter((n) => n.unread).length
+    NOTIFICATION_FILTERS.map((filterOption) => {
+      const unreadCount = notificationService
+        .list(filterOption.value)
+        .filter((notificationItem) => notificationItem.unread).length
       return {
-        value: f.value,
-        label: t(f.labelKey),
-        badge: unread,
+        value: filterOption.value,
+        label: t(filterOption.labelKey),
+        badge: unreadCount,
       }
     }),
   )
@@ -46,31 +48,31 @@ export function useNotificationControls() {
   }
 
   function onToggleSound() {
-    const on = toggleSound()
-    notify(on ? t('notifications.soundOnToast') : t('notifications.soundOffToast'))
+    const isSoundOn = toggleSound()
+    notify(isSoundOn ? t('notifications.soundOnToast') : t('notifications.soundOffToast'))
   }
 
   async function onToggleBrowserNotif() {
-    const res = await toggleBrowserNotifications()
-    if (res.ok && res.enabled) {
+    const toggleResult = await toggleBrowserNotifications()
+    if (toggleResult.ok && toggleResult.enabled) {
       notify(t('notifications.browserNotifOnToast'))
       showBrowserNotification({
         title: t('notifications.title'),
         body: t('notifications.browserNotifOnToast'),
         tag: 'browser-notif-enabled',
       })
-    } else if (res.ok && !res.enabled) {
+    } else if (toggleResult.ok && !toggleResult.enabled) {
       notify(t('notifications.browserNotifOffToast'))
-    } else if (res.reason === 'denied') {
+    } else if (toggleResult.reason === 'denied') {
       notify(t('notifications.browserNotifDeniedToast'), 'error')
-    } else if (res.reason === 'unsupported') {
+    } else if (toggleResult.reason === 'unsupported') {
       notify(t('notifications.browserNotifUnsupportedToast'), 'error')
     }
   }
 
   function onToggleSim() {
-    const on = toggleNotificationSimulator()
-    notify(on ? t('notifications.simOnToast') : t('notifications.simOffToast'))
+    const isSimulatorOn = toggleNotificationSimulator()
+    notify(isSimulatorOn ? t('notifications.simOnToast') : t('notifications.simOffToast'))
   }
 
   function onResetSim() {
@@ -78,8 +80,8 @@ export function useNotificationControls() {
     notify(t('notifications.simResetToast'))
   }
 
-  function onDismiss(id) {
-    notificationService.remove(id)
+  function onDismiss(notificationId) {
+    notificationService.remove(notificationId)
   }
 
   return {

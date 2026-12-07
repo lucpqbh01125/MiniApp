@@ -1,5 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue'
-import { POINT_BUCKETS, STORAGE_KEYS, VOUCHER_STATUS } from '@/constants'
+import { APP_LIMITS, POINT_BUCKETS, STORAGE_KEYS, UI_TIMING, VOUCHER_STATUS } from '@/constants'
 import { REVIEWS_SEED } from '@/mocks/community.mock'
 import { REWARDS_MOCK } from '@/mocks/loyalty.mock'
 import { DEMO_USERS, findDemoUserById } from '@/mocks/users.mock'
@@ -16,13 +16,13 @@ import {
 } from '@/utils'
 
 function resolveAssignedUserId() {
-  const saved = safeStorageGet(STORAGE_KEYS.assignedUserId)
-  if (typeof saved === 'string' && DEMO_USERS.some((u) => u.id === saved)) {
-    return saved
+  const savedUserId = safeStorageGet(STORAGE_KEYS.assignedUserId)
+  if (typeof savedUserId === 'string' && DEMO_USERS.some((demoUser) => demoUser.id === savedUserId)) {
+    return savedUserId
   }
-  const picked = DEMO_USERS[Math.floor(Math.random() * DEMO_USERS.length)].id
-  safeStorageSet(STORAGE_KEYS.assignedUserId, picked)
-  return picked
+  const pickedUserId = DEMO_USERS[Math.floor(Math.random() * DEMO_USERS.length)].id
+  safeStorageSet(STORAGE_KEYS.assignedUserId, pickedUserId)
+  return pickedUserId
 }
 
 export const activeUserId = ref(resolveAssignedUserId())
@@ -34,7 +34,7 @@ export function createInitialMemberState(userId = activeUserId.value) {
     user: structuredClone(seed.user),
     ledger: structuredClone(seed.ledger),
     myVouchers: structuredClone(seed.myVouchers),
-    stock: Object.fromEntries(REWARDS_MOCK.map((r) => [r.id, r.stock])),
+    stock: Object.fromEntries(REWARDS_MOCK.map((reward) => [reward.id, reward.stock])),
     reviews: structuredClone(REVIEWS_SEED),
     helpfulVoted: [],
     registrations: {},
@@ -115,7 +115,7 @@ watch(
   () => {
     clearTimeout(saveTimer)
     pendingUserId = activeUserId.value
-    saveTimer = setTimeout(() => persistMemberStateNow(pendingUserId), 180)
+    saveTimer = setTimeout(() => persistMemberStateNow(pendingUserId), UI_TIMING.storePersistDebounceMs)
   },
   { deep: true },
 )
@@ -125,7 +125,7 @@ if (typeof window !== 'undefined') {
 }
 
 export function switchDemoUser(userId) {
-  if (!DEMO_USERS.some((u) => u.id === userId) || userId === activeUserId.value) return
+  if (!DEMO_USERS.some((demoUser) => demoUser.id === userId) || userId === activeUserId.value) return
   persistMemberStateNow(activeUserId.value)
   activeUserId.value = userId
   pendingUserId = userId
@@ -159,11 +159,11 @@ export const nextTier = computed(() =>
 )
 
 export const completedMissionsCount = computed(
-  () => (memberState.missions || []).filter((m) => m.completed).length,
+  () => (memberState.missions || []).filter((mission) => mission.completed).length,
 )
 
 export const activeVouchersCount = computed(
-  () => (memberState.myVouchers || []).filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length,
+  () => (memberState.myVouchers || []).filter((voucher) => voucher.status === VOUCHER_STATUS.AVAILABLE).length,
 )
 
 export function appendLedgerEntry(entry) {
@@ -183,8 +183,8 @@ export function logActivity(text) {
     date: todayIso(),
     text,
   })
-  if (memberState.recentActivities.length > 20) {
-    memberState.recentActivities.length = 20
+  if (memberState.recentActivities.length > APP_LIMITS.maxRecentActivities) {
+    memberState.recentActivities.length = APP_LIMITS.maxRecentActivities
   }
 }
 

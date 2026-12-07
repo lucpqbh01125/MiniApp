@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseButton, BaseCard, BaseChipGroup, BaseIcon } from '@/components/base'
 import { useFormat, useI18n, useToast } from '@/composables'
+import { LOYALTY_RULES } from '@/constants'
 import { MISSION_TYPES } from '@/mocks'
 import { missionService } from '@/services'
 import { completedMissionsCount, memberState } from '@/stores'
@@ -20,16 +21,17 @@ const filterItems = computed(() => [
   { value: 'done', label: t('missions.filterDone') },
 ])
 
+const checkinRewardPoints = LOYALTY_RULES.dailyCheckinPoints
 const allMissions = computed(() => missionService.getAll())
 const totalCount = computed(() => allMissions.value.length)
 const doneCount = computed(() => completedMissionsCount.value)
 const earnedPoints = computed(() =>
-  allMissions.value.filter((m) => m.completed).reduce((sum, m) => sum + (m.rewardPoints || 0), 0),
+  allMissions.value.filter((mission) => mission.completed).reduce((sum, mission) => sum + (mission.rewardPoints || 0), 0),
 )
 const totalPossiblePoints = computed(() =>
-  allMissions.value.reduce((sum, m) => sum + (m.rewardPoints || 0), 0),
+  allMissions.value.reduce((sum, mission) => sum + (mission.rewardPoints || 0), 0),
 )
-const pct = computed(() => (totalCount.value ? Math.round((doneCount.value / totalCount.value) * 100) : 0))
+const completionPercent = computed(() => (totalCount.value ? Math.round((doneCount.value / totalCount.value) * 100) : 0))
 
 const checkedDatesSet = computed(() => {
   const list = Array.isArray(memberState.checkinDates) ? [...memberState.checkinDates] : []
@@ -55,9 +57,9 @@ const weekDays = computed(() => {
   const diffToMon = jsDay === 0 ? -6 : 1 - jsDay
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon)
 
-  return labelsVi.map((viLbl, idx) => {
-    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx)
-    const iso = toLocalIso(d)
+  return labelsVi.map((viLabel, dayOffset) => {
+    const dayDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + dayOffset)
+    const iso = toLocalIso(dayDate)
     const checked = checkedDatesSet.value.has(iso)
     const state =
       iso < todayStr
@@ -71,8 +73,8 @@ const weekDays = computed(() => {
           : 'future'
     return {
       iso,
-      label: isVi.value ? viLbl : labelsEn[idx],
-      dayNum: d.getDate(),
+      label: isVi.value ? viLabel : labelsEn[dayOffset],
+      dayNum: dayDate.getDate(),
       checked,
       state,
       clickable: state === 'today-ready',
@@ -100,9 +102,9 @@ function formatDeadline(val) {
 }
 
 function onDailyCheckin() {
-  const res = missionService.dailyCheckin()
-  if (res.ok) {
-    notify(t('missions.checkinSuccess', { pts: res.points }))
+  const checkinResult = missionService.dailyCheckin()
+  if (checkinResult.ok) {
+    notify(t('missions.checkinSuccess', { pts: checkinResult.points }))
   } else {
     notify(t('missions.checkinAlready'))
   }
@@ -112,11 +114,11 @@ function onWeekDayTap(day) {
   if (day.state === 'today-ready') {
     onDailyCheckin()
   } else if (day.state === 'today-done') {
-    notify(isVi.value ? 'Hôm nay bạn đã điểm danh (+15 điểm).' : 'Already checked in today.')
+    notify(isVi.value ? `Hôm nay bạn đã điểm danh (+${checkinRewardPoints} điểm).` : 'Already checked in today.')
   } else if (day.state === 'past-missed') {
     notify(isVi.value ? `${day.label} (${day.dayNum}) đã qua — không thể điểm danh bù.` : 'Past day cannot be checked in.')
   } else if (day.state === 'future') {
-    notify(isVi.value ? `Đến ${day.label} (${day.dayNum}) mới mở điểm danh +15đ!` : 'Available when this day arrives.')
+    notify(isVi.value ? `Đến ${day.label} (${day.dayNum}) mới mở điểm danh +${checkinRewardPoints}đ!` : 'Available when this day arrives.')
   }
 }
 
@@ -147,7 +149,7 @@ function onMissionAction(mission) {
       </div>
 
       <div class="m-bar">
-        <span class="m-fill" :style="{ inlineSize: `${pct}%` }"></span>
+        <span class="m-fill" :style="{ inlineSize: `${completionPercent}%` }"></span>
       </div>
 
       <!-- Real Weekly Check-in T2 -> CN -->
@@ -157,8 +159,8 @@ function onMissionAction(mission) {
           <span class="week-status">
             {{
               checkedInToday
-                ? (isVi ? 'Hôm nay đã nhận +15đ' : 'Claimed +15 today')
-                : (isVi ? 'Chạm vào hôm nay để +15đ' : 'Tap today for +15 pts')
+                ? (isVi ? `Hôm nay đã nhận +${checkinRewardPoints}đ` : `Claimed +${checkinRewardPoints} today`)
+                : (isVi ? `Chạm vào hôm nay để +${checkinRewardPoints}đ` : `Tap today for +${checkinRewardPoints} pts`)
             }}
           </span>
         </div>
@@ -176,9 +178,9 @@ function onMissionAction(mission) {
             <span class="d-dow">{{ day.label }}</span>
             <span class="d-circle">
               <BaseIcon v-if="day.checked" name="check" :size="13" />
-              <span v-else-if="day.state === 'today-ready'" class="d-plus">+15</span>
+              <span v-else-if="day.state === 'today-ready'" class="d-plus">+{{ checkinRewardPoints }}</span>
               <span v-else-if="day.state === 'past-missed'" class="d-dash">—</span>
-              <span v-else class="d-num">+15</span>
+              <span v-else class="d-num">+{{ checkinRewardPoints }}</span>
             </span>
             <span class="d-sub">
               {{

@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { BaseBadge, BaseButton, BaseNotice, BaseSelect } from '@/components/base'
 import { useAsyncAction, useFieldA11y, useI18n, useToast } from '@/composables'
-import { CROPS, FARM_NEEDS, FARM_STAGES, LOYALTY_RULES, PROVINCES } from '@/constants'
+import { APP_LIMITS, CROPS, FARM_NEEDS, FARM_STAGES, LOYALTY_RULES, PROVINCES } from '@/constants'
 import { memberService } from '@/services'
 import { memberState } from '@/stores'
 import { calcSurveyPoints, isFullSurvey } from '@/utils'
@@ -73,8 +73,8 @@ const { loading: saving, execute: submit } = useAsyncAction(async () => {
         class="input"
         type="number"
         inputmode="decimal"
-        min="0.1"
-        max="500"
+        :min="APP_LIMITS.farmAreaMinHa"
+        :max="APP_LIMITS.farmAreaMaxHa"
         step="0.1"
         required
         data-error="fm-area-err"

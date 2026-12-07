@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useMobileShell } from '@/composables'
+import { APP_LIMITS } from '@/constants'
 import { resolvePublicImage } from '@/utils'
 
 const props = defineProps({
@@ -36,18 +37,24 @@ const imgTransform = computed(() => ({
   transform: `translate3d(${(pan.value.x / 14).toFixed(4)}rem, ${(pan.value.y / 14).toFixed(4)}rem, 0) scale(${scale.value})`,
 }))
 
-function clampPan(nx, ny, s = scale.value) {
-  const maxOffset = Math.max(0, (s - 1) * 190)
+function clampPan(nextX, nextY, zoomScale = scale.value) {
+  const maxOffset = Math.max(0, (zoomScale - APP_LIMITS.imageZoomMinScale) * 190)
   return {
-    x: Math.max(-maxOffset, Math.min(maxOffset, nx)),
-    y: Math.max(-maxOffset, Math.min(maxOffset, ny)),
+    x: Math.max(-maxOffset, Math.min(maxOffset, nextX)),
+    y: Math.max(-maxOffset, Math.min(maxOffset, nextY)),
   }
 }
 
-function setZoom(next) {
-  const clamped = Math.max(1, Math.min(4, Number(next.toFixed(2))))
+function setZoom(nextScale) {
+  const clamped = Math.max(
+    APP_LIMITS.imageZoomMinScale,
+    Math.min(APP_LIMITS.imageZoomMaxScale, Number(nextScale.toFixed(2))),
+  )
   scale.value = clamped
-  pan.value = clamped <= 1 ? { x: 0, y: 0 } : clampPan(pan.value.x, pan.value.y, clamped)
+  pan.value =
+    clamped <= APP_LIMITS.imageZoomMinScale
+      ? { x: 0, y: 0 }
+      : clampPan(pan.value.x, pan.value.y, clamped)
 }
 
 function resetView() {
@@ -84,8 +91,8 @@ watch(
   },
 )
 
-function onWheel(e) {
-  const delta = e.deltaY < 0 ? 0.35 : -0.35
+function onWheel(wheelEvent) {
+  const delta = wheelEvent.deltaY < 0 ? APP_LIMITS.imageZoomWheelStep : -APP_LIMITS.imageZoomWheelStep
   setZoom(scale.value + delta)
 }
 
@@ -105,7 +112,7 @@ function onTouchStart(e) {
     const now = Date.now()
     if (now - lastTapAt < 280) {
       if (scale.value > 1.2) resetView()
-      else setZoom(2.5)
+      else setZoom(APP_LIMITS.imageZoomDoubleTapScale)
       lastTapAt = 0
       return
     }
@@ -196,7 +203,7 @@ function onMouseLeave() {
 
 function onDblClick() {
   if (scale.value > 1.2) resetView()
-  else setZoom(2.5)
+  else setZoom(APP_LIMITS.imageZoomDoubleTapScale)
 }
 
 function onKeydown(e) {
@@ -274,20 +281,32 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
 
         <footer class="zoom-controls">
-          <button type="button" class="zc-btn" :disabled="scale <= 1" aria-label="Thu nhỏ" @click="setZoom(scale - 0.5)">
+          <button
+            type="button"
+            class="zc-btn"
+            :disabled="scale <= APP_LIMITS.imageZoomMinScale"
+            aria-label="Thu nhỏ"
+            @click="setZoom(scale - APP_LIMITS.imageZoomButtonStep)"
+          >
             <BaseIcon name="zoomOut" :size="16" />
           </button>
           <button
-            v-for="lvl in [1, 2, 3, 4]"
-            :key="lvl"
+            v-for="zoomLevel in APP_LIMITS.imageZoomLevels"
+            :key="zoomLevel"
             type="button"
             class="zc-pill"
-            :class="{ active: Math.round(scale) === lvl }"
-            @click="setZoom(lvl)"
+            :class="{ active: Math.round(scale) === zoomLevel }"
+            @click="setZoom(zoomLevel)"
           >
-            {{ lvl }}×
+            {{ zoomLevel }}×
           </button>
-          <button type="button" class="zc-btn" :disabled="scale >= 4" aria-label="Phóng to" @click="setZoom(scale + 0.5)">
+          <button
+            type="button"
+            class="zc-btn"
+            :disabled="scale >= APP_LIMITS.imageZoomMaxScale"
+            aria-label="Phóng to"
+            @click="setZoom(scale + APP_LIMITS.imageZoomButtonStep)"
+          >
             <BaseIcon name="zoomIn" :size="16" />
           </button>
         </footer>

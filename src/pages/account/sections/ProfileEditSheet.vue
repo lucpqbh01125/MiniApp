@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useEscapeKey, useI18n, useMobileShell, useToast } from '@/composables'
+import { APP_LIMITS } from '@/constants'
 import { memberService } from '@/services'
 import { currentTier, memberState } from '@/stores'
 import { compressAvatarFile, getShortName } from '@/utils'
@@ -37,18 +38,22 @@ watch(
   { immediate: true },
 )
 
-async function onAvatarPick(e) {
-  const file = e.target.files?.[0]
-  if (!file) return
+async function onAvatarPick(changeEvent) {
+  const selectedFile = changeEvent.target.files?.[0]
+  if (!selectedFile) return
   uploading.value = true
   try {
-    form.avatar = await compressAvatarFile(file, 160, 0.78)
+    form.avatar = await compressAvatarFile(
+      selectedFile,
+      APP_LIMITS.avatarMaxDimensionPx,
+      APP_LIMITS.avatarCompressionQuality,
+    )
     notify(isVi.value ? 'Đã tải ảnh đại diện mới.' : 'Avatar updated.')
   } catch {
     notify(isVi.value ? 'Không đọc được ảnh, hãy chọn ảnh JPG/PNG.' : 'Could not load image.', 'error')
   } finally {
     uploading.value = false
-    e.target.value = ''
+    changeEvent.target.value = ''
   }
 }
 
@@ -131,7 +136,7 @@ function save() {
                     v-model="form.name"
                     class="ios-input"
                     required
-                    maxlength="60"
+                    :maxlength="APP_LIMITS.profileNameMaxChars"
                     :placeholder="isVi ? 'Nhập họ và tên…' : 'Enter full name…'"
                   />
                 </div>
@@ -146,8 +151,8 @@ function save() {
                     v-model="form.age"
                     class="ios-input"
                     type="number"
-                    min="16"
-                    max="99"
+                    :min="APP_LIMITS.profileAgeMin"
+                    :max="APP_LIMITS.profileAgeMax"
                     inputmode="numeric"
                     :placeholder="isVi ? 'VD: 38' : 'e.g. 38'"
                   />
@@ -159,14 +164,14 @@ function save() {
               <div class="ios-bio-head">
                 <span class="lg-ico lg-sm lg-sky"><BaseIcon name="edit" :size="15" /></span>
                 <label for="pf-bio" class="ios-bio-lbl">{{ isVi ? 'Giới thiệu khu vườn' : 'Garden bio' }}</label>
-                <span class="bio-cnt">{{ bioLength }}/200</span>
+                <span class="bio-cnt">{{ bioLength }}/{{ APP_LIMITS.profileBioMaxChars }}</span>
               </div>
               <textarea
                 id="pf-bio"
                 v-model="form.bio"
                 class="ios-textarea"
                 rows="3"
-                maxlength="200"
+                :maxlength="APP_LIMITS.profileBioMaxChars"
                 :placeholder="isVi ? 'Chia sẻ cây trồng chính, diện tích và kinh nghiệm…' : 'Share your crops and experience…'"
               ></textarea>
             </div>

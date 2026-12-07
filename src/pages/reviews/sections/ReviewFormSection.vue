@@ -31,19 +31,23 @@ const form = reactive({
   productId: initialProductId,
   rating: 5,
   crop: memberState.farm.crop || CROPS[0],
-  usedDays: 14,
+  usedDays: LOYALTY_RULES.reviewDefaultUsedDays,
   text: '',
   agree: true,
 })
 
 const product = computed(() => productService.getById(form.productId))
 const isNewProduct = computed(() => productService.isNewProduct(product.value))
-const reviewRewardPts = computed(() => (isNewProduct.value ? LOYALTY_RULES.newProductReviewPoints : 10))
+const reviewRewardPts = computed(() =>
+  isNewProduct.value ? LOYALTY_RULES.newProductReviewPoints : LOYALTY_RULES.standardReviewPoints,
+)
 const alreadyRewardedProduct = computed(() =>
   Array.isArray(memberState.rewardedReviewProductIds) &&
   memberState.rewardedReviewProductIds.includes(form.productId),
 )
-const minDays = computed(() => (isNewProduct.value ? LOYALTY_RULES.newProductMinUsedDays : 1))
+const minDays = computed(() =>
+  isNewProduct.value ? LOYALTY_RULES.newProductMinUsedDays : LOYALTY_RULES.standardReviewMinUsedDays,
+)
 const ratingError = ref(false)
 const textCount = computed(() => form.text.trim().length)
 
@@ -165,7 +169,7 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
         type="number"
         inputmode="numeric"
         :min="minDays"
-        max="365"
+        :max="LOYALTY_RULES.reviewMaxUsedDays"
         aria-describedby="rv-days-hint"
       />
     </div>

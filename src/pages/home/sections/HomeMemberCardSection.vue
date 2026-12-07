@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseIcon } from '@/components/base'
 import { useFormat, useI18n, useToast } from '@/composables'
-import { ROUTE_PATHS } from '@/constants'
+import { LOYALTY_RULES, ROUTE_PATHS } from '@/constants'
 import { missionService } from '@/services'
 import {
   activeVouchersCount,
@@ -126,7 +126,7 @@ function onQuickCheckin() {
           {{
             checkedInToday
               ? (isVi ? 'Đã điểm danh hôm nay' : 'Checked in today')
-              : (isVi ? 'Điểm danh +15đ' : 'Check-in +15')
+              : (isVi ? `Điểm danh +${LOYALTY_RULES.dailyCheckinPoints}đ` : `Check-in +${LOYALTY_RULES.dailyCheckinPoints}`)
           }}
         </span>
       </button>
