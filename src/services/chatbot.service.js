@@ -1,8 +1,9 @@
 import { watch } from 'vue'
-import { CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS, STORE_INFO, VOUCHER_STATUS } from '@/constants'
-import { PRODUCTS_MOCK } from '@/mocks'
+import { CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS, STORE_INFO } from '@/constants'
+import { PRODUCTS_MOCK } from '@/mocks/catalog.mock'
 import {
   activeUserId,
+  activeVouchersCount,
   appendChatMessage,
   availablePoints,
   chatbotState,
@@ -12,19 +13,11 @@ import {
   pendingPoints,
   resetChatConversation,
 } from '@/stores'
-import { getShortName, playChime } from '@/utils'
+import { getShortName, normalizeSearchText, playChime } from '@/utils'
 import { eventService } from './event.service'
 import { wait } from './http.client'
 
-function normalizeText(raw) {
-  return String(raw || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+const normalizeText = normalizeSearchText
 
 /* ---------- Anti-Repetition Shuffled Deck Engine ---------- */
 const poolDecks = new Map()
@@ -301,7 +294,7 @@ function buildKnowledgeTopics() {
   const pend = pendingPoints.value
   const tierVi = currentTier.value.code === 'gold' ? 'Vàng' : currentTier.value.code === 'silver' ? 'Bạc' : 'Thành viên'
   const mult = currentTier.value.multiplier || '×1,0'
-  const activeVouchers = memberState.myVouchers.filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length
+  const activeVouchers = activeVouchersCount.value
   const totalMissions = memberState.missions.length
   const doneMissions = completedMissionsCount.value
   const pendingMissions = memberState.missions.filter((m) => !m.completed)

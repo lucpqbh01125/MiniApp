@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { NOTIFICATION_SIM_SCHEDULE_MS } from '@/constants'
-import { NOTIFICATION_POOL } from '@/mocks'
+import { NOTIFICATION_POOL } from '@/mocks/notification.mock'
 import { notificationState, pushNotification } from '@/stores'
 
 /**

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseButton, BaseIcon } from '@/components/base'
 import { useCountUp, useFormat, useI18n } from '@/composables'
 import { LEDGER_TYPES, ROUTE_PATHS } from '@/constants'
@@ -40,10 +40,20 @@ const animPct = ref(0)
 
 const ringOffset = computed(() => RING_CIRC * (1 - animPct.value / 100))
 
+let rafId = 0
+
 onMounted(() => {
-  requestAnimationFrame(() => {
+  rafId = requestAnimationFrame(() => {
+    rafId = 0
     animPct.value = tierPct.value
   })
+})
+
+onBeforeUnmount(() => {
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = 0
+  }
 })
 
 watch(tierPct, (val) => {

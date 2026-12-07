@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { BaseButton, BaseCard, BaseIcon, BasePageHeader, BaseStarRating } from '@/components/base'
 import { useI18n } from '@/composables'
 import { LOYALTY_RULES, ROUTE_PATHS } from '@/constants'
@@ -11,10 +11,20 @@ defineProps({
 
 const { isVi, t } = useI18n()
 const mounted = ref(false)
+let rafId = 0
+
 onMounted(() => {
-  requestAnimationFrame(() => {
+  rafId = requestAnimationFrame(() => {
+    rafId = 0
     mounted.value = true
   })
+})
+
+onBeforeUnmount(() => {
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = 0
+  }
 })
 </script>
 

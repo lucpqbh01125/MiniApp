@@ -42,6 +42,7 @@ function activityMeta(text) {
         aria-hidden="true"
         width="960"
         height="540"
+        decoding="async"
       />
       <span class="p-banner-scrim" aria-hidden="true"></span>
       <button type="button" class="p-edit-pill" @click="emit('open-edit')">
@@ -53,7 +54,7 @@ function activityMeta(text) {
     <div class="p-content">
       <div class="profile-top">
         <button type="button" class="big-av-btn" :aria-label="isVi ? 'Đổi ảnh đại diện' : 'Change avatar'" @click="emit('open-edit')">
-          <img v-if="memberState.user.avatar" :src="memberState.user.avatar" :alt="memberState.user.name" class="big-av-img" />
+          <img v-if="memberState.user.avatar" :src="memberState.user.avatar" :alt="memberState.user.name" class="big-av-img" decoding="async" />
           <span v-else class="big-av" :style="{ background: memberState.user.avatarTone }">{{ userInitial }}</span>
           <span class="cam-badge" aria-hidden="true"><BaseIcon name="camera" :size="11" /></span>
         </button>

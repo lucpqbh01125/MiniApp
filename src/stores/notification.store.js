@@ -1,6 +1,6 @@
 import { computed, reactive, watch } from 'vue'
 import { POLLING_PHASES, STORAGE_KEYS } from '@/constants'
-import { createInitialNotificationsForUser } from '@/mocks'
+import { createInitialNotificationsForUser } from '@/mocks/notification.mock'
 import { createId, playChime, safeStorageGet, safeStorageSet, showBrowserNotification } from '@/utils'
 import { activeUserId } from './member.store'
 

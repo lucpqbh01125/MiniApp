@@ -4,7 +4,7 @@ import { BaseBadge, BaseButton, BaseIcon, BaseNotice, BaseStarRating } from '@/c
 import { ProductArt } from '@/components/domain'
 import { useI18n } from '@/composables'
 import { PRODUCT_CATEGORY_KEYS } from '@/constants'
-import { chatbotService, memberService } from '@/services'
+import { loadChatbotService, memberService } from '@/services'
 import { resolvePublicImage } from '@/utils'
 import ProductImageZoom from './ProductImageZoom.vue'
 
@@ -66,8 +66,9 @@ function stepPhoto(delta) {
   activeIdx.value = (activeIdx.value + delta + total) % total
 }
 
-function onAskAi() {
-  chatbotService.askAboutProduct(props.product)
+async function onAskAi() {
+  const svc = await loadChatbotService()
+  svc.askAboutProduct(props.product)
 }
 </script>
 
@@ -148,6 +149,7 @@ function onAskAi() {
             :src="resolvePublicImage(item.src)"
             :alt="item.label"
             class="thumb-img"
+            loading="lazy"
             decoding="async"
           />
           <span class="thumb-lbl">{{ item.label }}</span>

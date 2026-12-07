@@ -1,10 +1,10 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseIcon } from '@/components/base'
-import { useI18n, useToast } from '@/composables'
+import { useEscapeKey, useFloatingDrag, useI18n, useToast } from '@/composables'
 import { CHAT_QUICK_PROMPTS, CHAT_ROLES, IMAGE_ASSETS, STORE_INFO } from '@/constants'
-import { chatbotService } from '@/services'
+import { loadChatbotService } from '@/services/chatbot.loader'
 import {
   addMessageReaction,
   CHAT_REACTION_EMOJIS,
@@ -23,92 +23,6 @@ const pickerMsgId = ref(null)
 const poppingKey = ref('')
 let popTimer = null
 
-// Draggable Chatbot FAB across the full viewport / .mobile-shell
-const fabEl = ref(null)
-const fabPos = ref({ x: null, y: null })
-const fabDragging = ref(false)
-let dragStart = null
-let dragMoved = false
-
-const fabStyle = computed(() => {
-  if (fabPos.value.x === null || fabPos.value.y === null) return {}
-  return {
-    insetInlineStart: `${(fabPos.value.x / 14).toFixed(4)}rem`,
-    insetBlockStart: `${(fabPos.value.y / 14).toFixed(4)}rem`,
-    insetInlineEnd: 'auto',
-    insetBlockEnd: 'auto',
-  }
-})
-
-function getBounds() {
-  const isDesktopShell = window.innerWidth >= 520
-  const shell = isDesktopShell ? document.querySelector('.mobile-shell') : null
-  if (shell) {
-    const r = shell.getBoundingClientRect()
-    return {
-      left: r.left + 14,
-      top: r.top + 96,
-      width: r.width - 28,
-      height: r.height - 178,
-      originX: r.left,
-      originY: r.top,
-    }
-  }
-  return {
-    left: 10,
-    top: 66,
-    width: window.innerWidth - 20,
-    height: window.innerHeight - 150,
-    originX: 0,
-    originY: 0,
-  }
-}
-
-function onFabDown(e) {
-  if (e.button && e.button !== 0) return
-  const el = fabEl.value
-  if (!el) return
-  const rect = el.getBoundingClientRect()
-  const bounds = getBounds()
-  fabDragging.value = true
-  dragMoved = false
-  dragStart = {
-    px: e.clientX,
-    py: e.clientY,
-    startX: rect.left - bounds.originX,
-    startY: rect.top - bounds.originY,
-    w: rect.width,
-    h: rect.height,
-  }
-  el.setPointerCapture?.(e.pointerId)
-}
-
-function onFabMove(e) {
-  if (!fabDragging.value || !dragStart) return
-  const dx = e.clientX - dragStart.px
-  const dy = e.clientY - dragStart.py
-  if (Math.abs(dx) > 6 || Math.abs(dy) > 6) dragMoved = true
-  if (!dragMoved) return
-
-  const bounds = getBounds()
-  const minX = bounds.left - bounds.originX
-  const maxX = minX + bounds.width - dragStart.w
-  const minY = bounds.top - bounds.originY
-  const maxY = minY + bounds.height - dragStart.h
-
-  fabPos.value = {
-    x: Math.max(minX, Math.min(maxX, dragStart.startX + dx)),
-    y: Math.max(minY, Math.min(maxY, dragStart.startY + dy)),
-  }
-}
-
-function onFabUp(e) {
-  if (!fabDragging.value) return
-  fabDragging.value = false
-  fabEl.value?.releasePointerCapture?.(e.pointerId)
-  if (!dragMoved) openChat()
-}
-
 function openChat() {
   chatbotState.open = true
   chatbotState.unreadCount = 0
@@ -118,6 +32,21 @@ function closeChat() {
   chatbotState.open = false
   pickerMsgId.value = null
 }
+
+// Draggable Chatbot FAB across the full viewport / .mobile-shell
+const {
+  elRef: fabEl,
+  dragging: fabDragging,
+  style: fabStyle,
+  onPointerDown: onFabDown,
+  onPointerMove: onFabMove,
+  onPointerUp: onFabUp,
+} = useFloatingDrag({
+  threshold: 6,
+  onTap: openChat,
+})
+
+useEscapeKey(() => chatbotState.open, closeChat)
 
 function formatClock(iso) {
   if (!iso) return ''
@@ -162,6 +91,7 @@ watch(
   (isOpen) => {
     if (isOpen) {
       chatbotState.unreadCount = 0
+      loadChatbotService().catch(() => {})
       scrollBottom()
     }
   },
@@ -181,19 +111,16 @@ watch(
   },
 )
 
-function onKeydown(e) {
-  if (chatbotState.open && e.key === 'Escape') closeChat()
-}
-
 onMounted(() => {
-  window.addEventListener('keydown', onKeydown)
-  if (chatbotState.open) scrollBottom()
+  if (chatbotState.open) {
+    loadChatbotService().catch(() => {})
+    scrollBottom()
+  }
 })
 
 onBeforeUnmount(() => {
   clearTimeout(popTimer)
   popTimer = null
-  window.removeEventListener('keydown', onKeydown)
 })
 
 async function submitText(text) {
@@ -201,7 +128,8 @@ async function submitText(text) {
   if (!val || chatbotState.typing) return
   draft.value = ''
   pickerMsgId.value = null
-  await chatbotService.send(val)
+  const svc = await loadChatbotService()
+  await svc.send(val)
 }
 
 function onActionClick(to) {
@@ -209,8 +137,9 @@ function onActionClick(to) {
   if (to) router.push(to)
 }
 
-function onReset() {
-  chatbotService.reset()
+async function onReset() {
+  const svc = await loadChatbotService()
+  svc.reset()
   pickerMsgId.value = null
   notify(t('chatbot.resetToast'))
 }
@@ -268,6 +197,8 @@ function onReset() {
                 class="chat-brand-logo"
                 width="28"
                 height="28"
+                loading="lazy"
+                decoding="async"
               />
             </span>
             <div class="grow">

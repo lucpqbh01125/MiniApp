@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useI18n } from '@/composables'
-import { chatbotService } from '@/services'
+import { loadChatbotService } from '@/services/chatbot.loader'
 
 const props = defineProps({
   product: { type: Object, default: null },
@@ -33,8 +33,10 @@ function specIcon(key) {
   return 'clipboard'
 }
 
-function askAiMore() {
-  if (props.product) chatbotService.askAboutProduct(props.product)
+async function askAiMore() {
+  if (!props.product) return
+  const svc = await loadChatbotService()
+  svc.askAboutProduct(props.product)
 }
 </script>
 

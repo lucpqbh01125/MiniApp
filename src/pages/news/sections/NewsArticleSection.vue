@@ -1,7 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { BaseButton, BaseIcon, BaseNotice } from '@/components/base'
-import { useFormat, useI18n, useShare, useToast } from '@/composables'
+import { useFloatingDrag, useFormat, useI18n, useMobileShell, useShare, useToast } from '@/composables'
 import { NEWS_CATEGORY_KEYS, ROUTE_PATHS, STORE_INFO } from '@/constants'
 import { newsService } from '@/services'
 import { activeUserId } from '@/stores'
@@ -15,19 +15,12 @@ const { t } = useI18n()
 const { fmtDate } = useFormat()
 const { shareContent } = useShare()
 const { notify } = useToast()
+const { mountedShell } = useMobileShell()
 
 const READ_MS = 30000
 const elapsedMs = ref(0)
 const justAwarded = ref(false)
-const mountedShell = ref(false)
 let timer = null
-
-// Draggable floating coin position (px from left/top of .mobile-shell or viewport)
-const coinEl = ref(null)
-const pos = ref({ x: null, y: null })
-const dragging = ref(false)
-let dragStart = null
-let moved = false
 
 const categoryLabel = computed(() =>
   NEWS_CATEGORY_KEYS[props.article.category]
@@ -46,90 +39,23 @@ const RING_R = 25
 const RING_C = 2 * Math.PI * RING_R
 const dashOffset = computed(() => RING_C * (1 - progressRatio.value))
 
-const coinStyle = computed(() => {
-  if (pos.value.x === null || pos.value.y === null) return {}
-  return {
-    insetInlineStart: `${(pos.value.x / 14).toFixed(4)}rem`,
-    insetBlockStart: `${(pos.value.y / 14).toFixed(4)}rem`,
-    insetInlineEnd: 'auto',
-    insetBlockEnd: 'auto',
-  }
-})
-
-function getBounds() {
-  const isDesktopShell = window.innerWidth >= 520
-  const shell = isDesktopShell ? document.querySelector('.mobile-shell') : null
-  if (shell) {
-    const r = shell.getBoundingClientRect()
-    return {
-      left: r.left + 14,
-      top: r.top + 96,
-      width: r.width - 28,
-      height: r.height - 178,
-      originX: r.left,
-      originY: r.top,
-    }
-  }
-  return {
-    left: 10,
-    top: 66,
-    width: window.innerWidth - 20,
-    height: window.innerHeight - 150,
-    originX: 0,
-    originY: 0,
-  }
-}
-
-function onPointerDown(e) {
-  if (e.button && e.button !== 0) return
-  const el = coinEl.value
-  if (!el) return
-  const rect = el.getBoundingClientRect()
-  const bounds = getBounds()
-  dragging.value = true
-  moved = false
-  dragStart = {
-    px: e.clientX,
-    py: e.clientY,
-    startX: rect.left - bounds.originX,
-    startY: rect.top - bounds.originY,
-    w: rect.width,
-    h: rect.height,
-  }
-  el.setPointerCapture?.(e.pointerId)
-}
-
-function onPointerMove(e) {
-  if (!dragging.value || !dragStart) return
-  const dx = e.clientX - dragStart.px
-  const dy = e.clientY - dragStart.py
-  if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true
-  if (!moved) return
-
-  const bounds = getBounds()
-  const minX = bounds.left - bounds.originX
-  const maxX = minX + bounds.width - dragStart.w
-  const minY = bounds.top - bounds.originY
-  const maxY = minY + bounds.height - dragStart.h
-
-  pos.value = {
-    x: Math.max(minX, Math.min(maxX, dragStart.startX + dx)),
-    y: Math.max(minY, Math.min(maxY, dragStart.startY + dy)),
-  }
-}
-
-function onPointerUp(e) {
-  if (!dragging.value) return
-  dragging.value = false
-  coinEl.value?.releasePointerCapture?.(e.pointerId)
-  if (!moved) {
+const {
+  elRef: coinEl,
+  dragging,
+  style: coinStyle,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+} = useFloatingDrag({
+  threshold: 5,
+  onTap() {
     if (isRewarded.value) {
       notify(`Đã nhận +${props.article.rewardPoints || 10} điểm đọc bài viết này (chỉ cộng 1 lần).`)
     } else {
       notify(`Đọc thêm ${remainingSec.value} giây nữa để nhận +${props.article.rewardPoints || 10} điểm!`)
     }
-  }
-}
+  },
+})
 
 function stopTimer() {
   if (timer) {
@@ -173,10 +99,6 @@ watch(
   () => startReadingSession(props.article),
   { immediate: true },
 )
-
-onMounted(() => {
-  mountedShell.value = Boolean(document.querySelector('.mobile-shell'))
-})
 
 onBeforeUnmount(stopTimer)
 

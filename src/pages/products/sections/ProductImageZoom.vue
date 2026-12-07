@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseIcon } from '@/components/base'
+import { useMobileShell } from '@/composables'
 import { resolvePublicImage } from '@/utils'
 
 const props = defineProps({
@@ -15,7 +16,7 @@ const emit = defineEmits(['close', 'update:activeIndex'])
 const scale = ref(1)
 const pan = ref({ x: 0, y: 0 })
 const dragging = ref(false)
-const mountedShell = ref(false)
+const { mountedShell } = useMobileShell()
 const currentIdx = ref(props.activeIndex || 0)
 let dragOrigin = null
 let swipeStartX = null
@@ -206,7 +207,6 @@ function onKeydown(e) {
 }
 
 onMounted(() => {
-  mountedShell.value = Boolean(document.querySelector('.mobile-shell'))
   window.addEventListener('keydown', onKeydown)
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
@@ -269,7 +269,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             :aria-label="item.label"
             @click="selectIdx(idx)"
           >
-            <img :src="resolvePublicImage(item.src)" :alt="item.label" />
+            <img :src="resolvePublicImage(item.src)" :alt="item.label" loading="lazy" decoding="async" />
           </button>
         </div>
 

@@ -1,7 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { BaseButton, BaseIcon } from '@/components/base'
-import { useI18n, useToast } from '@/composables'
+import { useEscapeKey, useI18n, useMobileShell, useToast } from '@/composables'
 import { memberService } from '@/services'
 import { activeUserId, allDemoUsers } from '@/stores'
 
@@ -15,7 +15,7 @@ const manualCode = ref('')
 const videoEl = ref(null)
 const camActive = ref(false)
 const camError = ref('')
-const mountedShell = ref(false)
+const { mountedShell } = useMobileShell()
 let stream = null
 let scanTimer = null
 let cameraSessionId = 0
@@ -23,9 +23,7 @@ let isStartingCamera = false
 let isDetectingFrame = false
 let hasScannedFrame = false
 
-onMounted(() => {
-  mountedShell.value = Boolean(document.querySelector('.mobile-shell'))
-})
+useEscapeKey(() => props.open, () => emit('close'))
 
 const otherUsers = computed(() => allDemoUsers.filter((u) => u.id !== activeUserId.value))
 

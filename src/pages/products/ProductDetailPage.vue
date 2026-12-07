@@ -19,7 +19,7 @@ const product = computed(() => productService.getById(route.params.id))
 const reviews = computed(() => reviewService.listByProduct(route.params.id))
 const stats = computed(() => calcReviewStats(memberState.reviews, route.params.id))
 const similar = computed(() => productService.getRelated(product.value, 4))
-const isNewProduct = computed(() => Array.isArray(product.value?.badges) && product.value.badges.includes('Sản phẩm mới'))
+const isNewProduct = computed(() => productService.isNewProduct(product.value))
 </script>
 
 <template>

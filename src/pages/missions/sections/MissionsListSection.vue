@@ -6,10 +6,10 @@ import { useFormat, useI18n, useToast } from '@/composables'
 import { MISSION_TYPES } from '@/mocks'
 import { missionService } from '@/services'
 import { completedMissionsCount, memberState } from '@/stores'
-import { todayIso } from '@/utils'
+import { todayIso, toLocalIso } from '@/utils'
 
 const router = useRouter()
-const { isVi, locale, t } = useI18n()
+const { isVi, locale, pickLocale, t } = useI18n()
 const { fmtDate } = useFormat()
 const { notify } = useToast()
 
@@ -39,13 +39,6 @@ const checkedDatesSet = computed(() => {
   return new Set(list)
 })
 
-function formatLocalIso(d) {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-
 /**
  * Real-time Monday (T2) -> Sunday (CN) calendar strip for the current week:
  * - Past days (< today): locked; shows check if checked in or dimmed "Đã qua" if missed
@@ -64,7 +57,7 @@ const weekDays = computed(() => {
 
   return labelsVi.map((viLbl, idx) => {
     const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx)
-    const iso = formatLocalIso(d)
+    const iso = toLocalIso(d)
     const checked = checkedDatesSet.value.has(iso)
     const state =
       iso < todayStr
@@ -99,12 +92,6 @@ const visibleMissions = computed(() => {
         : list
   return filtered.sort((a, b) => Number(a.completed) - Number(b.completed))
 })
-
-function pickText(field) {
-  if (!field) return ''
-  if (typeof field === 'string') return field
-  return field[locale.value] || field.vi || ''
-}
 
 function formatDeadline(val) {
   if (!val) return ''
@@ -227,15 +214,15 @@ function onMissionAction(mission) {
 
           <div class="m-body">
             <div class="m-head-line">
-              <strong class="m-name">{{ pickText(m.title) }}</strong>
+              <strong class="m-name">{{ pickLocale(m.title) }}</strong>
               <span class="m-reward" :class="{ done: m.completed }">
                 <BaseIcon :name="m.completed ? 'check' : 'coin'" :size="11" />
                 +{{ m.rewardPoints }}đ
               </span>
             </div>
-            <p class="m-desc">{{ pickText(m.desc || m.description) }}</p>
+            <p class="m-desc">{{ pickLocale(m.desc || m.description) }}</p>
             <div class="m-cond">
-              <span>{{ pickText(m.condition) }}</span>
+              <span>{{ pickLocale(m.condition) }}</span>
               <span v-if="m.deadline" class="m-deadline">· {{ t('missions.deadline') }}: {{ formatDeadline(m.deadline) }}</span>
             </div>
           </div>

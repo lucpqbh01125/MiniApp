@@ -1,24 +1,14 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { BaseIcon, BaseTabs } from '@/components/base'
-import { useI18n } from '@/composables'
-import { DRAWER_GROUPS, LOCALES } from '@/constants'
+import { useEscapeKey, useI18n } from '@/composables'
+import { DRAWER_GROUPS } from '@/constants'
 
 const props = defineProps({
   open: Boolean,
 })
 const emit = defineEmits(['close'])
 
-const { locale, t, setLocale } = useI18n()
-
-const langModel = computed({
-  get: () => locale.value,
-  set: (v) => setLocale(v),
-})
-const langItems = [
-  { value: LOCALES.VI, label: 'Tiếng Việt' },
-  { value: LOCALES.EN, label: 'English' },
-]
+const { localeModel, localeOptions, t } = useI18n()
 
 const ICON_TONES = {
   store: 'lg-slate',
@@ -34,12 +24,7 @@ const ICON_TONES = {
   user: 'lg-sky',
 }
 
-function onKeydown(e) {
-  if (props.open && e.key === 'Escape') emit('close')
-}
-
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+useEscapeKey(() => props.open, () => emit('close'))
 </script>
 
 <template>
@@ -65,7 +50,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <div class="d-scroll">
           <div class="lang-box">
             <span class="eyebrow">{{ t('common.language') }}</span>
-            <BaseTabs v-model="langModel" :items="langItems" :label="t('common.language')" />
+            <BaseTabs v-model="localeModel" :items="localeOptions" :label="t('common.language')" />
           </div>
 
           <div v-for="group in DRAWER_GROUPS" :key="group.titleKey" class="drawer-group">

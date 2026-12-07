@@ -13,7 +13,7 @@ const careDoneCount = computed(() => CARE_MILESTONES.filter((m) => m.done).lengt
   <BaseCard as="section" padded class="section care">
     <div class="row-between">
       <div>
-        <h2 class="h2">{{ t('farm.careTitle', { crop: memberState.farm.crop.toLowerCase() }) }}</h2>
+        <h2 class="h2">{{ t('farm.careTitle', { crop: String(memberState.farm.crop || '').toLowerCase() }) }}</h2>
         <p class="small muted">{{ t('farm.careSub') }}</p>
       </div>
       <BaseBadge>{{ careDoneCount }}/{{ CARE_MILESTONES.length }}</BaseBadge>

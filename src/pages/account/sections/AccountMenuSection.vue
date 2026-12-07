@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { BaseCard, BaseIcon } from '@/components/base'
 import { useFormat, useI18n } from '@/composables'
-import { ROUTE_PATHS, VOUCHER_STATUS } from '@/constants'
-import { availablePoints, completedMissionsCount, memberState, pendingPoints } from '@/stores'
+import { ROUTE_PATHS } from '@/constants'
+import { activeVouchersCount, availablePoints, completedMissionsCount, memberState, pendingPoints } from '@/stores'
 
 const { t } = useI18n()
 const { fmtNumber } = useFormat()
@@ -14,7 +14,7 @@ const menuGroups = computed(() => [
     items: [
       { to: ROUTE_PATHS.MISSIONS, icon: 'sparkle', tone: 'lg-violet', label: t('drawer.missions'), sub: t('account.missionsSub', { done: completedMissionsCount.value, total: memberState.missions.length }) },
       { to: ROUTE_PATHS.POINTS, icon: 'coin', tone: 'lg-emerald', label: t('drawer.points'), sub: t('account.pointsSub', { avail: fmtNumber(availablePoints.value), pend: fmtNumber(pendingPoints.value) }) },
-      { to: ROUTE_PATHS.VOUCHERS, icon: 'gift', tone: 'lg-amber', label: t('drawer.vouchers'), sub: t('account.vouchersSub', { count: memberState.myVouchers.filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length }) },
+      { to: ROUTE_PATHS.VOUCHERS, icon: 'gift', tone: 'lg-amber', label: t('drawer.vouchers'), sub: t('account.vouchersSub', { count: activeVouchersCount.value }) },
       { to: ROUTE_PATHS.REFERRAL, icon: 'users', tone: 'lg-indigo', label: t('drawer.referral'), sub: t('account.referralSub', { code: memberState.referral.code }) },
     ],
   },

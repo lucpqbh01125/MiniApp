@@ -1,7 +1,7 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { BaseIcon } from '@/components/base'
-import { useI18n, useToast } from '@/composables'
+import { useEscapeKey, useI18n, useMobileShell, useToast } from '@/composables'
 import { memberService } from '@/services'
 import { currentTier, memberState } from '@/stores'
 import { compressAvatarFile, getShortName } from '@/utils'
@@ -19,12 +19,10 @@ const form = reactive({
   avatar: '',
 })
 const uploading = ref(false)
-const mountedShell = ref(false)
+const { mountedShell } = useMobileShell()
 const bioLength = computed(() => (form.bio || '').length)
 
-onMounted(() => {
-  mountedShell.value = Boolean(document.querySelector('.mobile-shell'))
-})
+useEscapeKey(() => props.open, () => emit('close'))
 
 watch(
   () => props.open,

@@ -1,21 +1,9 @@
 <script setup>
-import { computed } from 'vue'
 import { BaseButton, BaseCard, BaseIcon, BaseTabs } from '@/components/base'
 import { useI18n, useToast } from '@/composables'
-import { LOCALES } from '@/constants'
 
-const { locale, t, setLocale } = useI18n()
+const { localeModel, localeOptions, t } = useI18n()
 const { notify } = useToast()
-
-const langModel = computed({
-  get: () => locale.value,
-  set: (v) => setLocale(v),
-})
-
-const langItems = [
-  { value: LOCALES.VI, label: 'Tiếng Việt' },
-  { value: LOCALES.EN, label: 'English' },
-]
 </script>
 
 <template>
@@ -23,7 +11,7 @@ const langItems = [
     <BaseCard padded class="stagger-in" style="--i: 4">
       <div class="pref-item">
         <p class="g-title">{{ t('common.language') }}</p>
-        <BaseTabs v-model="langModel" :items="langItems" :label="t('common.language')" />
+        <BaseTabs v-model="localeModel" :items="localeOptions" :label="t('common.language')" />
       </div>
     </BaseCard>
 

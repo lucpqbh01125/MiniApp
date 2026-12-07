@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseIcon } from '@/components/base'
 import { useFormat, useI18n, useToast } from '@/composables'
-import { ROUTE_PATHS, VOUCHER_STATUS } from '@/constants'
+import { ROUTE_PATHS } from '@/constants'
 import { missionService } from '@/services'
 import {
+  activeVouchersCount,
   availablePoints,
   completedMissionsCount,
   currentTier,
@@ -23,9 +24,6 @@ const { notify } = useToast()
 const progress = computed(() => calcTierProgressPercent(memberState.user.qualifyingSpend))
 const ringCircumference = 2 * Math.PI * 22
 const ringOffset = computed(() => ringCircumference * (1 - progress.value / 100))
-const activeVouchersCount = computed(
-  () => memberState.myVouchers.filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length,
-)
 const multLabel = computed(() => currentTier.value.multiplier || '×1,0')
 const checkedInToday = computed(() => {
   const today = todayIso()

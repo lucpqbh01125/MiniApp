@@ -7,7 +7,8 @@ import {
   ROUTE_PATHS,
   STORAGE_KEYS,
 } from '@/constants'
-import { ARTICLES_MOCK, LIVE_ARTICLES_POOL, MISSION_TYPES, PRODUCTS_MOCK } from '@/mocks'
+import { ARTICLES_MOCK, LIVE_ARTICLES_POOL, PRODUCTS_MOCK } from '@/mocks/catalog.mock'
+import { MISSION_TYPES } from '@/mocks/missions.mock'
 import { logActivity, memberState, pushNotification } from '@/stores'
 import { normalizeSearchText, safeStorageGet, safeStorageSet, todayIso } from '@/utils'
 import { missionService } from './mission.service'
@@ -70,6 +71,10 @@ export const productService = {
     return PRODUCTS_MOCK.filter(
       (item) => item.id !== product.id && item.category === product.category,
     ).slice(0, limit)
+  },
+
+  isNewProduct(product) {
+    return Array.isArray(product?.badges) && product.badges.includes('Sản phẩm mới')
   },
 
   filter({ category = ALL_FILTER, crop = '', query = '', sort = 'popular' } = {}) {

@@ -1,7 +1,12 @@
 import { computed, ref, watch } from 'vue'
 import { APP_CONFIG, LOCALES, STORAGE_KEYS } from '@/constants'
-import { MESSAGES } from '@/locales'
+import { isLocaleLoaded, loadLocaleMessages, MESSAGES } from '@/locales'
 import { safeStorageGet, safeStorageSet } from '@/utils'
+
+export const LOCALE_OPTIONS = Object.freeze([
+  { value: LOCALES.VI, label: 'Tiếng Việt' },
+  { value: LOCALES.EN, label: 'English' },
+])
 
 function detectInitialLocale() {
   if (typeof window !== 'undefined') {
@@ -29,7 +34,18 @@ watch(currentLocale, (lang) => {
   syncHtmlLang(lang)
 })
 
+export function needsInitialLocaleLoad() {
+  return !isLocaleLoaded(currentLocale.value)
+}
+
+export async function ensureInitialLocale() {
+  if (!isLocaleLoaded(currentLocale.value)) {
+    await loadLocaleMessages(currentLocale.value)
+  }
+}
+
 function resolveKey(dict, path) {
+  if (!dict || typeof path !== 'string') return undefined
   return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), dict)
 }
 
@@ -49,15 +65,24 @@ export function useI18n() {
   const isVi = computed(() => currentLocale.value === LOCALES.VI)
   const isEn = computed(() => currentLocale.value === LOCALES.EN)
 
-  function setLocale(lang) {
-    if (Object.values(LOCALES).includes(lang)) {
-      currentLocale.value = lang
+  async function setLocale(lang) {
+    if (!Object.values(LOCALES).includes(lang)) return
+    if (!isLocaleLoaded(lang)) {
+      await loadLocaleMessages(lang)
     }
+    currentLocale.value = lang
   }
 
   function toggleLocale() {
-    currentLocale.value = currentLocale.value === LOCALES.VI ? LOCALES.EN : LOCALES.VI
+    return setLocale(currentLocale.value === LOCALES.VI ? LOCALES.EN : LOCALES.VI)
   }
+
+  const localeModel = computed({
+    get: () => currentLocale.value,
+    set: (v) => {
+      setLocale(v)
+    },
+  })
 
   function t(key, params) {
     return translate(key, params, currentLocale.value)
@@ -70,6 +95,8 @@ export function useI18n() {
 
   return {
     locale,
+    localeModel,
+    localeOptions: LOCALE_OPTIONS,
     isVi,
     isEn,
     t,

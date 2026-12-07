@@ -1,14 +1,10 @@
 <script setup>
-import { computed } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useI18n } from '@/composables'
-import { ROUTE_PATHS, VOUCHER_STATUS } from '@/constants'
-import { memberState } from '@/stores'
+import { ROUTE_PATHS } from '@/constants'
+import { activeVouchersCount } from '@/stores'
 
 const { t } = useI18n()
-const activeVouchers = computed(
-  () => memberState.myVouchers.filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length,
-)
 </script>
 
 <template>
@@ -22,7 +18,7 @@ const activeVouchers = computed(
 
     <RouterLink :to="ROUTE_PATHS.VOUCHERS" class="bento-side">
       <span class="lg-ico lg-sm lg-emerald"><BaseIcon name="ticket" :size="19" /></span>
-      <b>{{ activeVouchers }}</b>
+      <b>{{ activeVouchersCount }}</b>
       <span class="b-sub">{{ t('quick.vouchers') }}</span>
     </RouterLink>
   </section>

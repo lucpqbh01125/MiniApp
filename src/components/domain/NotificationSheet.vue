@@ -1,24 +1,12 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseButton, BaseChipGroup, BaseEmptyState, BaseIcon } from '@/components/base'
-import { useI18n, useToast } from '@/composables'
-import { NOTIFICATION_CATEGORIES, NOTIFICATION_FILTERS, POLLING_PHASES, ROUTE_PATHS } from '@/constants'
-import { notificationService } from '@/services'
-import {
-  notificationState,
-  resetNotificationSimulator,
-  toggleNotificationSimulator,
-  unreadNotificationCount,
-} from '@/stores'
-import {
-  isBrowserNotifActive,
-  showBrowserNotification,
-  soundEnabled,
-  toggleBrowserNotifications,
-  toggleSound,
-} from '@/utils'
+import { useEscapeKey, useI18n, useNotificationControls } from '@/composables'
+import { POLLING_PHASES, ROUTE_PATHS } from '@/constants'
+import { notificationService } from '@/services/notification.service'
 import NotificationItem from './NotificationItem.vue'
+import NotificationPrefsBar from './NotificationPrefsBar.vue'
 
 const props = defineProps({
   open: Boolean,
@@ -27,20 +15,22 @@ const emit = defineEmits(['close', 'retry'])
 
 const router = useRouter()
 const { t } = useI18n()
-const { notify } = useToast()
+const {
+  category,
+  filters,
+  items,
+  notificationState,
+  unreadNotificationCount,
+  soundEnabled,
+  isBrowserNotifActive,
+  onMarkAll,
+  onToggleSound,
+  onToggleBrowserNotif,
+  onToggleSim,
+  onResetSim,
+  onDismiss,
+} = useNotificationControls()
 
-const category = ref(NOTIFICATION_CATEGORIES.ALL)
-const filters = computed(() =>
-  NOTIFICATION_FILTERS.map((f) => {
-    const unread = notificationService.list(f.value).filter((n) => n.unread).length
-    return {
-      value: f.value,
-      label: t(f.labelKey),
-      badge: unread,
-    }
-  }),
-)
-const items = computed(() => notificationService.list(category.value))
 const isDegraded = computed(
   () =>
     !notificationState.sync.isOnline ||
@@ -52,55 +42,12 @@ const isDegraded = computed(
     ].includes(notificationState.sync.phase),
 )
 
-function onKeydown(e) {
-  if (props.open && e.key === 'Escape') emit('close')
-}
-
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+useEscapeKey(() => props.open, () => emit('close'))
 
 function onSelect(item) {
   notificationService.markRead(item.id)
   emit('close')
   if (item.to) router.push(item.to)
-}
-
-function onMarkAll() {
-  notificationService.markAllRead()
-  notify(t('notifications.markAllToast'))
-}
-
-function onToggleSound() {
-  const on = toggleSound()
-  notify(on ? t('notifications.soundOnToast') : t('notifications.soundOffToast'))
-}
-
-async function onToggleBrowserNotif() {
-  const res = await toggleBrowserNotifications()
-  if (res.ok && res.enabled) {
-    notify(t('notifications.browserNotifOnToast'))
-    showBrowserNotification({
-      title: t('notifications.title'),
-      body: t('notifications.browserNotifOnToast'),
-      tag: 'browser-notif-enabled',
-    })
-  } else if (res.ok && !res.enabled) {
-    notify(t('notifications.browserNotifOffToast'))
-  } else if (res.reason === 'denied') {
-    notify(t('notifications.browserNotifDeniedToast'), 'error')
-  } else if (res.reason === 'unsupported') {
-    notify(t('notifications.browserNotifUnsupportedToast'), 'error')
-  }
-}
-
-function onToggleSim() {
-  const on = toggleNotificationSimulator()
-  notify(on ? t('notifications.simOnToast') : t('notifications.simOffToast'))
-}
-
-function onResetSim() {
-  resetNotificationSimulator()
-  notify(t('notifications.simResetToast'))
 }
 
 function openFullPage() {
@@ -165,24 +112,15 @@ function openFullPage() {
             </button>
           </div>
 
-          <div class="n-prefs">
-            <button type="button" class="pref-pill" :class="{ active: soundEnabled }" @click="onToggleSound">
-              <BaseIcon :name="soundEnabled ? 'volume' : 'volumeOff'" :size="13" />
-              {{ soundEnabled ? t('notifications.soundOn') : t('notifications.soundOff') }}
-            </button>
-            <button type="button" class="pref-pill" :class="{ active: isBrowserNotifActive }" @click="onToggleBrowserNotif">
-              <BaseIcon name="bell" :size="13" />
-              {{ isBrowserNotifActive ? t('notifications.browserNotifOn') : t('notifications.browserNotifOff') }}
-            </button>
-            <button type="button" class="pref-pill" :class="{ active: notificationState.sim.enabled }" @click="onToggleSim">
-              <BaseIcon name="sparkle" :size="13" />
-              {{ notificationState.sim.enabled ? t('notifications.simOn') : t('notifications.simOff') }}
-            </button>
-            <button type="button" class="pref-pill" @click="onResetSim">
-              <BaseIcon name="refresh" :size="12" />
-              {{ t('notifications.simReset') }}
-            </button>
-          </div>
+          <NotificationPrefsBar
+            :sound-enabled="soundEnabled"
+            :browser-notif-active="isBrowserNotifActive"
+            :sim-enabled="notificationState.sim.enabled"
+            @toggle-sound="onToggleSound"
+            @toggle-browser-notif="onToggleBrowserNotif"
+            @toggle-sim="onToggleSim"
+            @reset-sim="onResetSim"
+          />
 
           <BaseChipGroup v-model="category" :items="filters" :label="t('notifications.title')" class="n-chips" />
         </div>
@@ -194,7 +132,7 @@ function openFullPage() {
               :key="item.id"
               :item="item"
               @select="onSelect"
-              @dismiss="(id) => notificationService.remove(id)"
+              @dismiss="onDismiss"
             />
           </TransitionGroup>
 
@@ -298,30 +236,6 @@ function openFullPage() {
   font-weight: 700;
 }
 .mark-btn:hover { background: var(--green-50); }
-
-.n-prefs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4286rem;
-}
-.pref-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2857rem;
-  padding: 0.2857rem 0.7143rem;
-  border-radius: 71.3571rem;
-  border: 0.0714rem solid var(--line);
-  background: var(--card);
-  color: var(--ink-3);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.pref-pill.active {
-  background: var(--c-emerald-5);
-  border-color: var(--c-emerald-a35-9);
-  color: var(--c-forest-1);
-}
 
 .n-chips { margin: 0 -1.1429rem; }
 

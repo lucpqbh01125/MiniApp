@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseCard, BaseIcon } from '@/components/base'
 import { useFormat, useI18n } from '@/composables'
 import { LOYALTY_RULES, LOYALTY_TIERS } from '@/constants'
@@ -33,10 +33,20 @@ const remainingToNextTier = computed(() => {
   return Math.max(0, nextTier.value.min - (Number(memberState.user.qualifyingSpend) || 0))
 })
 
+let rafId = 0
+
 onMounted(() => {
-  requestAnimationFrame(() => {
+  rafId = requestAnimationFrame(() => {
+    rafId = 0
     animatedWidth.value = targetProgress.value
   })
+})
+
+onBeforeUnmount(() => {
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = 0
+  }
 })
 
 watch(targetProgress, (val) => {

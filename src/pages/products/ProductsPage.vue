@@ -86,13 +86,27 @@ function getShowcaseImage(product) {
   return product ? resolvePublicImage(product.image) : ''
 }
 
-function preloadAllShowcaseImages() {
+const preloadedShowcaseSrcs = new Set()
+
+function preloadNeighborSlides(idx = activeIdx.value) {
   if (typeof window === 'undefined') return
-  showcaseList.value.forEach((item) => {
+  const list = showcaseList.value
+  const total = list.length
+  if (total <= 1) return
+  const targets = [list[(idx + 1) % total], list[(idx - 1 + total) % total]]
+  for (const item of targets) {
+    const src = getShowcaseImage(item)
+    if (!src || preloadedShowcaseSrcs.has(src)) continue
+    preloadedShowcaseSrcs.add(src)
     const img = new window.Image()
-    img.src = getShowcaseImage(item)
-  })
+    img.decoding = 'async'
+    img.src = src
+  }
 }
+
+watch(activeIdx, (idx) => {
+  preloadNeighborSlides(idx)
+})
 
 let rotateTimer = null
 
@@ -164,7 +178,7 @@ function onBannerPointerCancel() {
 }
 
 onMounted(() => {
-  preloadAllShowcaseImages()
+  preloadNeighborSlides(activeIdx.value)
   startCarousel()
 })
 onBeforeUnmount(() => {

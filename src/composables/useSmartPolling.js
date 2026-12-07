@@ -44,12 +44,39 @@ export function useSmartPolling(taskFn, options = {}) {
     return Math.max(0, Math.ceil((nextRunAt.value - nowTick.value) / 1000))
   })
 
+  function stopCountdown() {
+    if (countdownTimer) {
+      clearInterval(countdownTimer)
+      countdownTimer = null
+    }
+  }
+
+  function syncCountdown() {
+    const needsCountdown =
+      !stopped &&
+      isVisible.value &&
+      nextRunAt.value !== null &&
+      (!isOnline.value || consecutiveErrors.value > 0)
+
+    if (needsCountdown) {
+      nowTick.value = Date.now()
+      if (!countdownTimer) {
+        countdownTimer = setInterval(() => {
+          nowTick.value = Date.now()
+        }, 1000)
+      }
+    } else {
+      stopCountdown()
+    }
+  }
+
   function clearTimers() {
     if (pollTimer) {
       clearTimeout(pollTimer)
       pollTimer = null
     }
     nextRunAt.value = null
+    stopCountdown()
   }
 
   function computeNextSchedule() {
@@ -121,6 +148,7 @@ export function useSmartPolling(taskFn, options = {}) {
 
     nextDelayMs.value = delay
     nextRunAt.value = Date.now() + delay
+    syncCountdown()
     pollTimer = setTimeout(() => {
       runOnce()
     }, delay)
@@ -234,10 +262,6 @@ export function useSmartPolling(taskFn, options = {}) {
     window.addEventListener('pointerdown', markActive, { passive: true })
     window.addEventListener('keydown', markActive, { passive: true })
 
-    countdownTimer = setInterval(() => {
-      nowTick.value = Date.now()
-    }, 1000)
-
     scheduleNext(policy.onlineActiveMs)
   }
 
@@ -247,10 +271,7 @@ export function useSmartPolling(taskFn, options = {}) {
     clearTimers()
     controller?.abort()
     controller = null
-    if (countdownTimer) {
-      clearInterval(countdownTimer)
-      countdownTimer = null
-    }
+    stopCountdown()
     window.removeEventListener('online', handleOnline)
     window.removeEventListener('offline', handleOffline)
     document.removeEventListener('visibilitychange', handleVisibility)

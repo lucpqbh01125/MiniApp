@@ -37,7 +37,7 @@ const form = reactive({
 })
 
 const product = computed(() => productService.getById(form.productId))
-const isNewProduct = computed(() => Array.isArray(product.value?.badges) && product.value.badges.includes('Sản phẩm mới'))
+const isNewProduct = computed(() => productService.isNewProduct(product.value))
 const reviewRewardPts = computed(() => (isNewProduct.value ? LOYALTY_RULES.newProductReviewPoints : 10))
 const alreadyRewardedProduct = computed(() =>
   Array.isArray(memberState.rewardedReviewProductIds) &&

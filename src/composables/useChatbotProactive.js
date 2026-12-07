@@ -1,7 +1,8 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
-import { CHAT_ROLES, ROUTE_PATHS, STORAGE_KEYS, VOUCHER_STATUS } from '@/constants'
+import { CHAT_ROLES, ROUTE_PATHS, STORAGE_KEYS } from '@/constants'
 import {
   activeUserId,
+  activeVouchersCount,
   appendChatMessage,
   availablePoints,
   chatbotState,
@@ -47,7 +48,7 @@ function buildProactivePool() {
   const done = completedMissionsCount.value
   const total = memberState.missions.length
   const avail = availablePoints.value
-  const activeVouchers = memberState.myVouchers.filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length
+  const activeVouchers = activeVouchersCount.value
   const refCode = memberState.referral.code
 
   return [

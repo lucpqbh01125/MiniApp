@@ -1,11 +1,8 @@
 import { computed, reactive, ref, watch } from 'vue'
-import { POINT_BUCKETS, STORAGE_KEYS } from '@/constants'
-import {
-  DEMO_USERS,
-  findDemoUserById,
-  REVIEWS_SEED,
-  REWARDS_MOCK,
-} from '@/mocks'
+import { POINT_BUCKETS, STORAGE_KEYS, VOUCHER_STATUS } from '@/constants'
+import { REVIEWS_SEED } from '@/mocks/community.mock'
+import { REWARDS_MOCK } from '@/mocks/loyalty.mock'
+import { DEMO_USERS, findDemoUserById } from '@/mocks/users.mock'
 import {
   createId,
   resolveCurrentTier,
@@ -163,6 +160,10 @@ export const nextTier = computed(() =>
 
 export const completedMissionsCount = computed(
   () => (memberState.missions || []).filter((m) => m.completed).length,
+)
+
+export const activeVouchersCount = computed(
+  () => (memberState.myVouchers || []).filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length,
 )
 
 export function appendLedgerEntry(entry) {

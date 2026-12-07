@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useEscapeKey } from '@/composables/useEscapeKey'
 import BaseIcon from './BaseIcon.vue'
 
 const model = defineModel({ type: [String, Number], default: '' })
@@ -34,18 +35,16 @@ function onDocClick(e) {
   }
 }
 
-function onKeydown(e) {
-  if (open.value && e.key === 'Escape') open.value = false
-}
+useEscapeKey(() => open.value, () => {
+  open.value = false
+})
 
 onMounted(() => {
   document.addEventListener('pointerdown', onDocClick)
-  window.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocClick)
-  window.removeEventListener('keydown', onKeydown)
 })
 </script>
 

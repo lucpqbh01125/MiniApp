@@ -1,9 +1,10 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BaseIcon, BaseSkeleton, BaseToast } from '@/components/base'
-import { ChatbotWidget, NotificationSheet } from '@/components/domain'
-import { AppBottomNav, AppDrawer, AppHeader } from '@/components/layout'
+import ChatbotWidget from '@/components/domain/ChatbotWidget.vue'
+import AppBottomNav from '@/components/layout/AppBottomNav.vue'
+import AppHeader from '@/components/layout/AppHeader.vue'
 import {
   useChatbotProactive,
   useDesktopTouchParity,
@@ -17,8 +18,12 @@ import {
   useToast,
 } from '@/composables'
 import { APP_CONFIG, ROUTE_PATHS } from '@/constants'
-import { notificationService, wait } from '@/services'
+import { wait } from '@/services/http.client'
+import { notificationService } from '@/services/notification.service'
 import { chatbotState, notificationState, unreadNotificationCount } from '@/stores'
+
+const NotificationSheet = defineAsyncComponent(() => import('@/components/domain/NotificationSheet.vue'))
+const AppDrawer = defineAsyncComponent(() => import('@/components/layout/AppDrawer.vue'))
 
 const route = useRoute()
 const router = useRouter()
@@ -27,10 +32,20 @@ const { toast, notify } = useToast()
 const { locale, t } = useI18n()
 
 const drawerOpen = ref(false)
+const drawerMounted = ref(false)
 const notifOpen = ref(false)
+const notifMounted = ref(false)
 const screenEl = ref(null)
 const scrolled = ref(false)
 const transitionName = ref('page-fade')
+
+watch(drawerOpen, (val) => {
+  if (val) drawerMounted.value = true
+})
+
+watch(notifOpen, (val) => {
+  if (val) notifMounted.value = true
+})
 
 const removeBeforeEach = router.beforeEach((to, from) => {
   if (to.meta.back && !from.meta.back) transitionName.value = 'ios-push'
@@ -216,8 +231,8 @@ watch(
       </div>
 
       <ChatbotWidget />
-      <NotificationSheet :open="notifOpen" @close="notifOpen = false" @retry="notifPolling.retryNow()" />
-      <AppDrawer :open="drawerOpen" @close="drawerOpen = false" />
+      <NotificationSheet v-if="notifMounted" :open="notifOpen" @close="notifOpen = false" @retry="notifPolling.retryNow()" />
+      <AppDrawer v-if="drawerMounted" :open="drawerOpen" @close="drawerOpen = false" />
     </div>
 
     <div

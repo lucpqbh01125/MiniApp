@@ -45,7 +45,7 @@ export const memberService = {
     const code = String(rawCode || '').trim().toUpperCase()
     if (!code) return fail('Vui lòng nhập hoặc quét mã giới thiệu.', 'EMPTY_CODE')
 
-    if (code === memberState.referral.code.toUpperCase()) {
+    if (code === String(memberState.referral?.code || '').toUpperCase()) {
       return fail('Không thể tự quét mã giới thiệu của chính mình.', 'SELF_REFERRAL')
     }
 

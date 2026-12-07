@@ -1,10 +1,11 @@
 <script setup>
+import { computed } from 'vue'
 import { BaseBadge, BaseButton, BaseIcon } from '@/components/base'
 import { useFormat, useI18n } from '@/composables'
 import { loyaltyService } from '@/services'
 import { availablePoints } from '@/stores'
 
-defineProps({
+const props = defineProps({
   rewards: { type: Array, required: true },
 })
 const emit = defineEmits(['select'])
@@ -12,52 +13,56 @@ const emit = defineEmits(['select'])
 const { t } = useI18n()
 const { fmtNumber } = useFormat()
 
-function rewardState(reward) {
-  if (loyaltyService.getRewardStock(reward.id) <= 0) return 'out'
-  if (availablePoints.value < reward.points) return 'short'
-  return 'ok'
+const TINT_TONE = {
+  sand: 'lg-amber',
+  teal: 'lg-teal',
+  gold: 'lg-gold',
 }
 
-function progressPct(reward) {
-  return Math.min(100, Math.round((availablePoints.value / Math.max(1, reward.points)) * 100))
-}
-
-function rewardTone(reward) {
-  if (rewardState(reward) === 'out') return 'lg-slate'
-  if (reward.tint === 'sand') return 'lg-amber'
-  if (reward.tint === 'teal') return 'lg-teal'
-  if (reward.tint === 'gold') return 'lg-gold'
-  return 'lg-emerald'
-}
+const rewardCards = computed(() => {
+  const avail = availablePoints.value
+  return props.rewards.map((reward) => {
+    const stock = loyaltyService.getRewardStock(reward.id)
+    const state = stock <= 0 ? 'out' : avail < reward.points ? 'short' : 'ok'
+    return {
+      reward,
+      stock,
+      state,
+      progressPct: Math.min(100, Math.round((avail / Math.max(1, reward.points)) * 100)),
+      tone: state === 'out' ? 'lg-slate' : (TINT_TONE[reward.tint] || 'lg-emerald'),
+      shortfall: Math.max(0, reward.points - avail),
+    }
+  })
+})
 </script>
 
 <template>
   <section class="stack panel">
     <article
-      v-for="(reward, idx) in rewards"
-      :key="reward.id"
+      v-for="(item, idx) in rewardCards"
+      :key="item.reward.id"
       class="ticket card stagger-in"
-      :class="[`t-${reward.tint}`, { 't-out': rewardState(reward) === 'out' }]"
+      :class="[`t-${item.reward.tint}`, { 't-out': item.state === 'out' }]"
       :style="{ '--i': idx }"
     >
       <!-- Top Stub -->
       <div class="t-head">
-        <span class="lg-ico lg-lg" :class="rewardTone(reward)">
-          <BaseIcon :name="reward.type === 'Voucher' ? 'ticket' : reward.type === 'Quà tặng' ? 'gift' : 'sprout'" :size="22" />
+        <span class="lg-ico lg-lg" :class="item.tone">
+          <BaseIcon :name="item.reward.type === 'Voucher' ? 'ticket' : item.reward.type === 'Quà tặng' ? 'gift' : 'sprout'" :size="22" />
         </span>
 
         <div class="grow">
           <div class="row-between">
-            <BaseBadge :tone="reward.type === 'Quà tặng' ? 'gold' : reward.type === 'Dịch vụ' ? 'blue' : 'green'">
-              {{ reward.type }}
+            <BaseBadge :tone="item.reward.type === 'Quà tặng' ? 'gold' : item.reward.type === 'Dịch vụ' ? 'blue' : 'green'">
+              {{ item.reward.type }}
             </BaseBadge>
             <span class="t-cost">
-              <b>{{ fmtNumber(reward.points) }}</b>
+              <b>{{ fmtNumber(item.reward.points) }}</b>
               <small>{{ t('common.pointsUnit') }}</small>
             </span>
           </div>
-          <h2>{{ reward.title }}</h2>
-          <p class="muted small">{{ reward.desc }}</p>
+          <h2>{{ item.reward.title }}</h2>
+          <p class="muted small">{{ item.reward.desc }}</p>
         </div>
       </div>
 
@@ -72,24 +77,24 @@ function rewardTone(reward) {
       <div class="t-foot">
         <div class="t-meta">
           <span class="muted small">
-            {{ t('vouchers.validStock', { days: reward.validDays, stock: loyaltyService.getRewardStock(reward.id) }) }}
+            {{ t('vouchers.validStock', { days: item.reward.validDays, stock: item.stock }) }}
           </span>
-          <div v-if="rewardState(reward) === 'short'" class="mini-bar" aria-hidden="true">
-            <span :style="{ width: `${progressPct(reward)}%` }"></span>
+          <div v-if="item.state === 'short'" class="mini-bar" aria-hidden="true">
+            <span :style="{ width: `${item.progressPct}%` }"></span>
           </div>
         </div>
 
         <BaseButton
           size="sm"
-          :variant="rewardState(reward) === 'ok' ? 'primary' : 'secondary'"
-          :disabled="rewardState(reward) !== 'ok'"
-          @click="emit('select', reward)"
+          :variant="item.state === 'ok' ? 'primary' : 'secondary'"
+          :disabled="item.state !== 'ok'"
+          @click="emit('select', item.reward)"
         >
           {{
-            rewardState(reward) === 'out'
+            item.state === 'out'
               ? t('vouchers.outOfStock')
-              : rewardState(reward) === 'short'
-                ? t('vouchers.shortPoints', { points: fmtNumber(reward.points - availablePoints) })
+              : item.state === 'short'
+                ? t('vouchers.shortPoints', { points: fmtNumber(item.shortfall) })
                 : t('vouchers.redeemNow')
           }}
         </BaseButton>

@@ -16,6 +16,10 @@ const STATUS_META = {
   [VOUCHER_STATUS.USED]: { key: 'vouchers.statusUsed', tone: 'gray' },
   [VOUCHER_STATUS.EXPIRED]: { key: 'vouchers.statusExpired', tone: 'red' },
 }
+
+function getStatusMeta(status) {
+  return STATUS_META[status] || STATUS_META[VOUCHER_STATUS.AVAILABLE]
+}
 </script>
 
 <template>
@@ -36,8 +40,8 @@ const STATUS_META = {
                 : t('vouchers.sourceRedeem', { points: fmtNumber(voucher.points) })
             }}
           </BaseBadge>
-          <BaseBadge :tone="STATUS_META[voucher.status].tone">
-            {{ t(STATUS_META[voucher.status].key) }}
+          <BaseBadge :tone="getStatusMeta(voucher.status).tone">
+            {{ t(getStatusMeta(voucher.status).key) }}
           </BaseBadge>
         </div>
 
@@ -67,7 +71,7 @@ const STATUS_META = {
           {{ t('vouchers.useAtCounter') }}
         </BaseButton>
         <span v-else class="used-mark">
-          <BaseIcon name="check" :size="14" /> {{ t(STATUS_META[voucher.status].key) }}
+          <BaseIcon name="check" :size="14" /> {{ t(getStatusMeta(voucher.status).key) }}
         </span>
       </div>
     </article>

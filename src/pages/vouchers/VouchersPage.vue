@@ -8,9 +8,9 @@ import {
   BaseTabs,
 } from '@/components/base'
 import { useAsyncAction, useCountUp, useFormat, useI18n, useToast } from '@/composables'
-import { ROUTE_PATHS, VOUCHER_STATUS, VOUCHER_TABS } from '@/constants'
+import { ROUTE_PATHS, VOUCHER_TABS } from '@/constants'
 import { loyaltyService } from '@/services'
-import { availablePoints, memberState } from '@/stores'
+import { activeVouchersCount, availablePoints, memberState } from '@/stores'
 import { createIdempotencyKey } from '@/utils'
 import VouchersRedeemSection from './sections/VouchersRedeemSection.vue'
 import VouchersWalletSection from './sections/VouchersWalletSection.vue'
@@ -26,13 +26,10 @@ let idempotencyKey = ''
 
 const rewards = loyaltyService.getRewards()
 const animPoints = useCountUp(() => availablePoints.value, 650)
-const activeCount = computed(
-  () => memberState.myVouchers.filter((v) => v.status === VOUCHER_STATUS.AVAILABLE).length,
-)
 
 const tabs = computed(() => [
   { value: VOUCHER_TABS.REDEEM, label: t('vouchers.tabRedeem') },
-  { value: VOUCHER_TABS.MINE, label: t('vouchers.tabWallet', { count: activeCount.value }) },
+  { value: VOUCHER_TABS.MINE, label: t('vouchers.tabWallet', { count: activeVouchersCount.value }) },
 ])
 
 function openConfirm(reward) {
@@ -91,7 +88,7 @@ const { loading: redeeming, execute: confirmRedeem } = useAsyncAction(async () =
         </div>
         <div class="vs-box">
           <small>{{ t('vouchers.statusAvailable') }}</small>
-          <b>{{ activeCount }} <span>voucher</span></b>
+          <b>{{ activeVouchersCount }} <span>voucher</span></b>
         </div>
       </div>
     </section>

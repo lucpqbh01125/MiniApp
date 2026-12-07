@@ -136,7 +136,7 @@ export const loyaltyService = {
             type: LEDGER_TYPES.REDEEM,
             bucket: POINT_BUCKETS.AVAILABLE,
             points: -reward.points,
-            title: `Đổi ${reward.title.toLowerCase()}`,
+            title: `Đổi ${String(reward?.title || '').toLowerCase()}`,
             detail: `Mã ${code}`,
           })
 
