@@ -1,3 +1,5 @@
+import { reloadWithCacheBust } from './buildVersionGuard'
+
 const RELOAD_STORAGE_KEY = 'vnm_stale_chunk_reloaded'
 
 function isChunkLoadError(err) {
@@ -21,7 +23,7 @@ function reloadOnceForStaleChunk() {
   } catch {
     // Ignore storage errors in restricted WebViews
   }
-  window.location.reload()
+  reloadWithCacheBust()
 }
 
 export function installStaleChunkReload(router) {

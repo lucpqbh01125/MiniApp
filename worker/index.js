@@ -10,6 +10,13 @@ function ensureAssetContentType(pathname, response) {
   if (!response.ok) return response
 
   const currentType = (response.headers.get('content-type') || '').toLowerCase()
+  if (pathname.startsWith('/assets/') && currentType.includes('text/html')) {
+    return new Response('Asset Not Found', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  }
+
   if (currentType && !currentType.includes('application/octet-stream')) {
     return response
   }

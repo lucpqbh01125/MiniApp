@@ -117,6 +117,7 @@ export const UI_TIMING = Object.freeze({
 
 /** Các khóa lưu dữ liệu cục bộ trên LocalStorage */
 export const STORAGE_KEYS = Object.freeze({
+  buildId: 'vnm-build-id', // Mã bản build hiện tại để tự reset dữ liệu khi deploy bản mới
   assignedUserId: 'vnm-assigned-user-v2', // ID tài khoản demo đang sử dụng
   memberStatePrefix: 'vnm-user-state-v3-', // Tiền tố lưu dữ liệu thành viên theo userId
   locale: 'vnm-locale-v1', // Ngôn ngữ đã chọn (vi/en)

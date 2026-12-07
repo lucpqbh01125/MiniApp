@@ -16,6 +16,7 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.es2024,
+        __APP_BUILD_ID__: 'readonly',
       },
     },
     rules: {
@@ -61,6 +62,7 @@ export default [
         ...globals.node,
         ...globals.browser,
         ...globals.es2024,
+        __APP_BUILD_ID__: 'readonly',
       },
     },
     rules: {
