@@ -11,7 +11,13 @@ import {
   toggleNotificationSimulator,
   unreadNotificationCount,
 } from '@/stores'
-import { soundEnabled, toggleSound } from '@/utils'
+import {
+  isBrowserNotifActive,
+  showBrowserNotification,
+  soundEnabled,
+  toggleBrowserNotifications,
+  toggleSound,
+} from '@/utils'
 import NotificationItem from './NotificationItem.vue'
 
 const props = defineProps({
@@ -67,6 +73,24 @@ function onMarkAll() {
 function onToggleSound() {
   const on = toggleSound()
   notify(on ? t('notifications.soundOnToast') : t('notifications.soundOffToast'))
+}
+
+async function onToggleBrowserNotif() {
+  const res = await toggleBrowserNotifications()
+  if (res.ok && res.enabled) {
+    notify(t('notifications.browserNotifOnToast'))
+    showBrowserNotification({
+      title: t('notifications.title'),
+      body: t('notifications.browserNotifOnToast'),
+      tag: 'browser-notif-enabled',
+    })
+  } else if (res.ok && !res.enabled) {
+    notify(t('notifications.browserNotifOffToast'))
+  } else if (res.reason === 'denied') {
+    notify(t('notifications.browserNotifDeniedToast'), 'error')
+  } else if (res.reason === 'unsupported') {
+    notify(t('notifications.browserNotifUnsupportedToast'), 'error')
+  }
 }
 
 function onToggleSim() {
@@ -145,6 +169,10 @@ function openFullPage() {
             <button type="button" class="pref-pill" :class="{ active: soundEnabled }" @click="onToggleSound">
               <BaseIcon :name="soundEnabled ? 'volume' : 'volumeOff'" :size="13" />
               {{ soundEnabled ? t('notifications.soundOn') : t('notifications.soundOff') }}
+            </button>
+            <button type="button" class="pref-pill" :class="{ active: isBrowserNotifActive }" @click="onToggleBrowserNotif">
+              <BaseIcon name="bell" :size="13" />
+              {{ isBrowserNotifActive ? t('notifications.browserNotifOn') : t('notifications.browserNotifOff') }}
             </button>
             <button type="button" class="pref-pill" :class="{ active: notificationState.sim.enabled }" @click="onToggleSim">
               <BaseIcon name="sparkle" :size="13" />

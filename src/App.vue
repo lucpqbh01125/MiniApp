@@ -18,7 +18,7 @@ import {
 } from '@/composables'
 import { APP_CONFIG, ROUTE_PATHS } from '@/constants'
 import { notificationService, wait } from '@/services'
-import { chatbotState, notificationState } from '@/stores'
+import { chatbotState, notificationState, unreadNotificationCount } from '@/stores'
 
 const route = useRoute()
 const router = useRouter()
@@ -132,10 +132,12 @@ watch(
 )
 
 watch(
-  [() => route.meta.titleKey, locale],
-  ([titleKey]) => {
+  [() => route.meta.titleKey, locale, unreadNotificationCount, () => chatbotState.unreadCount],
+  ([titleKey, , notifUnread, chatUnread]) => {
     const pageTitle = titleKey ? t(titleKey) : APP_CONFIG.brandName
-    document.title = `${pageTitle} · ${APP_CONFIG.brandName}`
+    const totalUnread = Math.max(0, (Number(notifUnread) || 0) + (Number(chatUnread) || 0))
+    const prefix = totalUnread > 0 ? `(${totalUnread > 99 ? '99+' : totalUnread}) ` : ''
+    document.title = `${prefix}${pageTitle} · ${APP_CONFIG.brandName}`
   },
   { immediate: true },
 )

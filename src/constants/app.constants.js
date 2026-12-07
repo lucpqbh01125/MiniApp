@@ -31,6 +31,7 @@ export const STORAGE_KEYS = Object.freeze({
   notificationsPrefix: 'vnm-notifs-v2-',
   simSettings: 'vnm-notif-sim-v2',
   soundEnabled: 'vnm-sound-v2',
+  browserNotifEnabled: 'vnm-browser-notif-v1',
   chatbotPrefix: 'vnm-chatbot-v2-',
   liveNewsState: 'vnm-live-news-v1',
 })

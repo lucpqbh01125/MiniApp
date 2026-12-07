@@ -1,7 +1,7 @@
 import { computed, reactive, watch } from 'vue'
 import { POLLING_PHASES, STORAGE_KEYS } from '@/constants'
 import { createInitialNotificationsForUser } from '@/mocks'
-import { createId, playChime, safeStorageGet, safeStorageSet } from '@/utils'
+import { createId, playChime, safeStorageGet, safeStorageSet, showBrowserNotification } from '@/utils'
 import { activeUserId } from './member.store'
 
 function loadNotifsForUser(userId) {
@@ -125,6 +125,12 @@ export function pushNotification(payload, { silent = false } = {}) {
   const isViewingNotifs = notificationState.sheetOpen || notificationState.onPage
   if (!silent && !isViewingNotifs) {
     playChime('notification')
+    showBrowserNotification({
+      title: entry.title,
+      body: entry.body,
+      tag: entry.dedupeKey || entry.id,
+      to: entry.to,
+    })
   }
   return entry
 }

@@ -8,7 +8,7 @@ import {
   completedMissionsCount,
   memberState,
 } from '@/stores'
-import { getShortName, playChime, safeStorageGet, safeStorageSet } from '@/utils'
+import { getShortName, playChime, safeStorageGet, safeStorageSet, showBrowserNotification } from '@/utils'
 
 /**
  * Proactive Chatbot Check-in Engine with exponential backoff (1m -> 2m -> 4m -> 8m -> 16m...):
@@ -278,6 +278,11 @@ export function useChatbotProactive() {
       })
       chatbotState.unreadCount += 1
       playChime('chat')
+      showBrowserNotification({
+        title: { vi: 'Trợ lý Nông Dược HAI', en: 'Nông Dược HAI Assistant' },
+        body: payload.text,
+        tag: `chat-${payload.proactiveId}`,
+      })
       step += 1
       scheduleNext()
     }, delay)
