@@ -946,7 +946,7 @@ async function streamProxyReply(userText, product = null, onChunk = null) {
 
 async function streamGeminiReply(userText, product = null, onChunk = null) {
   const apiKey = resolveRuntimeApiKey()
-  if (!apiKey) return null
+  if (!apiKey || !ENV_CONFIG.geminiApiBase || !ENV_CONFIG.geminiModels.length) return null
 
   const systemPrompt = buildCompactSystemPrompt(userText, product)
   const contents = buildConversationContents(userText)

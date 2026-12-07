@@ -1,6 +1,3 @@
-const DEFAULT_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models'
-const DEFAULT_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']
-
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '*'
   return {
@@ -26,9 +23,22 @@ export default {
         return Response.json({ error: 'Method not allowed' }, { status: 405, headers: cors })
       }
 
-      const apiKey = String(env.GEMINI_API_KEY || '').trim()
+      const apiKey = typeof env.GEMINI_API_KEY === 'string' ? env.GEMINI_API_KEY.trim() : ''
       if (!apiKey) {
         return Response.json({ error: 'GEMINI_API_KEY secret is not configured' }, { status: 500, headers: cors })
+      }
+
+      const apiBase = typeof env.GEMINI_API_BASE === 'string' ? env.GEMINI_API_BASE.trim().replace(/\/+$/, '') : ''
+      const models = (typeof env.GEMINI_MODELS === 'string' ? env.GEMINI_MODELS : '')
+        .split(',')
+        .map((modelName) => modelName.trim())
+        .filter(Boolean)
+
+      if (!apiBase || !models.length) {
+        return Response.json(
+          { error: 'GEMINI_API_BASE or GEMINI_MODELS is not configured on Worker env' },
+          { status: 500, headers: cors },
+        )
       }
 
       let body
@@ -37,13 +47,6 @@ export default {
       } catch {
         return Response.json({ error: 'Invalid JSON body' }, { status: 400, headers: cors })
       }
-
-      const apiBase = String(env.GEMINI_API_BASE || DEFAULT_API_BASE).replace(/\/+$/, '')
-      const envModels = String(env.GEMINI_MODELS || '')
-        .split(',')
-        .map((m) => m.trim())
-        .filter(Boolean)
-      const models = envModels.length ? envModels : DEFAULT_MODELS
 
       const baseGenConfig = {
         temperature: typeof body?.generationConfig?.temperature === 'number' ? body.generationConfig.temperature : 0.8,

@@ -52,7 +52,7 @@ export const chatbotState = reactive({
   // Strictly in-memory session-only key override (never hardcoded in src/, never saved to LocalStorage)
   sessionApiKey: '',
   hasEnvApiKey: ENV_CONFIG.hasGeminiKey,
-  activeModel: ENV_CONFIG.hasGeminiKey ? ENV_CONFIG.geminiModels[0] : '',
+  activeModel: ENV_CONFIG.hasGeminiKey ? (ENV_CONFIG.geminiModels[0] ?? '') : '',
   lastApiError: '',
   messages: loadChatForUser(activeUserId.value),
 })

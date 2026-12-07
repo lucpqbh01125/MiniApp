@@ -11,6 +11,10 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  "vars": {
+    "GEMINI_API_BASE": "https://generativelanguage.googleapis.com/v1beta/models",
+    "GEMINI_MODELS": "gemini-3.1-flash-lite,gemini-flash-lite-latest,gemini-flash-latest"
+  },
   "observability": {
     "enabled": true,
     "traces": {
