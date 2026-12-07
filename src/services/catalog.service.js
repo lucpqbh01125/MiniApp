@@ -11,7 +11,7 @@ import {
 } from '@/constants'
 import { ARTICLES_MOCK, LIVE_ARTICLES_POOL, PRODUCTS_MOCK } from '@/mocks/catalog.mock'
 import { MISSION_TYPES } from '@/mocks/missions.mock'
-import { logActivity, memberState, pushNotification } from '@/stores'
+import { appendLedgerEntry, logActivity, memberState, pushNotification } from '@/stores'
 import { normalizeSearchText, safeStorageGet, safeStorageSet, todayIso } from '@/utils'
 import { missionService } from './mission.service'
 
@@ -215,7 +215,14 @@ export const newsService = {
     }
     memberState.likedNewsIds.push(article.id)
     logActivity(`Thích bài viết "${article.title}"`)
-    missionService.track(MISSION_TYPES.INTERACT_CONTENT, 1)
+    // Chỉ tính tiến độ nhiệm vụ tương tác 1 lần cho mỗi bài viết (chống thích/bỏ thích lặp lại)
+    if (!Array.isArray(memberState.likedNewsRewardedIds)) {
+      memberState.likedNewsRewardedIds = []
+    }
+    if (!memberState.likedNewsRewardedIds.includes(article.id)) {
+      memberState.likedNewsRewardedIds.push(article.id)
+      missionService.track(MISSION_TYPES.INTERACT_CONTENT, 1)
+    }
     return true
   },
 
@@ -230,9 +237,7 @@ export const newsService = {
     const rewardPoints = article.rewardPoints || LOYALTY_RULES.newsReadRewardPoints
     const readDurationSeconds = LOYALTY_RULES.newsReadDurationSeconds
     memberState.rewardedNewsIds.push(article.id)
-    memberState.ledger.push({
-      id: `news-${article.id}-${Date.now()}`,
-      date: todayIso(),
+    appendLedgerEntry({
       type: LEDGER_TYPES.EARN,
       bucket: POINT_BUCKETS.AVAILABLE,
       points: rewardPoints,
@@ -245,7 +250,7 @@ export const newsService = {
       icon: 'book',
       tone: 'lg-emerald',
       to: `${ROUTE_PATHS.NEWS}/${article.id}`,
-      dedupeKey: `news-reward-${article.id}`,
+      dedupeKey: `news-reward-${memberState.user.id}-${article.id}`,
       title: {
         vi: `Chúc mừng! Bạn nhận +${rewardPoints} điểm đọc tin`,
         en: `Congrats! +${rewardPoints} reading points earned`,

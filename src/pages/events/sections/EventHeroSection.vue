@@ -1,6 +1,5 @@
 <script setup>
 import { BaseBadge } from '@/components/base'
-import { IMAGE_ASSETS } from '@/constants'
 import { resolvePublicImage } from '@/utils'
 
 defineProps({

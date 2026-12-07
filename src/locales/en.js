@@ -8,6 +8,7 @@ export default {
     later: 'Later',
     confirm: 'Confirm',
     save: 'Save',
+    saved: 'Changes saved successfully.',
     add: 'Add',
     copy: 'Copy',
     share: 'Share',

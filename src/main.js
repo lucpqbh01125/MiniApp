@@ -12,7 +12,7 @@ function mountApp() {
 }
 
 if (needsInitialLocaleLoad()) {
-  ensureInitialLocale().finally(mountApp)
+  ensureInitialLocale().catch(() => {}).finally(mountApp)
 } else {
   mountApp()
 }

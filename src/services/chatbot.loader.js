@@ -6,7 +6,7 @@ let cachedPromise = null
  */
 export function loadChatbotService() {
   if (!cachedPromise) {
-    cachedPromise = import('./chatbot.service')
+    cachedPromise = import('./chatbot/index')
       .then((mod) => mod.chatbotService)
       .catch((err) => {
         cachedPromise = null

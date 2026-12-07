@@ -3,18 +3,15 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseIcon } from '@/components/base'
 import { useEscapeKey, useFloatingDrag, useI18n, useToast } from '@/composables'
-import { CHAT_QUICK_PROMPTS, CHAT_ROLES, IMAGE_ASSETS, STORE_INFO, UI_TIMING } from '@/constants'
+import { IMAGE_ASSETS, STORE_INFO, UI_TIMING } from '@/constants'
 import { loadChatbotService } from '@/services/chatbot.loader'
-import {
-  addMessageReaction,
-  CHAT_REACTION_EMOJIS,
-  chatbotState,
-  clearMessageReaction,
-} from '@/stores'
+import { addMessageReaction, chatbotState, clearMessageReaction } from '@/stores'
 import { resolvePublicImage } from '@/utils'
+import ChatComposer from './chatbot/ChatComposer.vue'
+import ChatMessageBubble from './chatbot/ChatMessageBubble.vue'
 
 const router = useRouter()
-const { isVi, pickLocale, t } = useI18n()
+const { isVi, t } = useI18n()
 const { notify } = useToast()
 
 const listEl = ref(null)
@@ -33,7 +30,6 @@ function closeChat() {
   pickerMsgId.value = null
 }
 
-// Draggable Chatbot FAB across the full viewport / .mobile-shell
 const {
   elRef: fabEl,
   dragging: fabDragging,
@@ -48,35 +44,22 @@ const {
 
 useEscapeKey(() => chatbotState.open, closeChat)
 
-function formatClock(isoTimestamp) {
-  if (!isoTimestamp) return ''
-  const parsedDate = new Date(isoTimestamp)
-  if (Number.isNaN(parsedDate.getTime())) return ''
-  const hours = String(parsedDate.getHours()).padStart(2, '0')
-  const minutes = String(parsedDate.getMinutes()).padStart(2, '0')
-  return `${hours}:${minutes}`
-}
-
-function reactionEntries(msg) {
-  if (!msg?.reactions || typeof msg.reactions !== 'object') return []
-  return Object.entries(msg.reactions)
-    .filter(([, meta]) => meta && meta.count > 0)
-    .map(([emoji, meta]) => ({ emoji, count: meta.count, mine: Boolean(meta.mine) }))
-}
-
-// Zalo-style continuous reaction: tapping keeps the floating bar open so users can react repeatedly!
-function onPickReaction(msgId, emoji) {
-  addMessageReaction(msgId, emoji)
-  poppingKey.value = `${msgId}-${emoji}`
+function onPickReaction(messageId, emoji) {
+  addMessageReaction(messageId, emoji)
+  poppingKey.value = `${messageId}-${emoji}`
   clearTimeout(popTimer)
   popTimer = setTimeout(() => {
     popTimer = null
-    if (poppingKey.value === `${msgId}-${emoji}`) poppingKey.value = ''
+    if (poppingKey.value === `${messageId}-${emoji}`) poppingKey.value = ''
   }, UI_TIMING.reactionPopDurationMs)
 }
 
-function onRemoveReaction(msgId, emoji) {
-  clearMessageReaction(msgId, emoji)
+function onRemoveReaction(messageId, emoji) {
+  clearMessageReaction(messageId, emoji)
+}
+
+function onTogglePicker(messageId) {
+  pickerMsgId.value = pickerMsgId.value === messageId ? null : messageId
 }
 
 async function scrollBottom() {
@@ -99,12 +82,12 @@ watch(
 
 watch(
   () => {
-    const last = chatbotState.messages[chatbotState.messages.length - 1]
-    const lastLen =
-      typeof last?.text === 'string'
-        ? last.text.length
-        : (last?.text?.vi?.length || last?.text?.en?.length || 0)
-    return [chatbotState.messages.length, chatbotState.typing, lastLen]
+    const lastMessage = chatbotState.messages[chatbotState.messages.length - 1]
+    const lastLength =
+      typeof lastMessage?.text === 'string'
+        ? lastMessage.text.length
+        : (lastMessage?.text?.vi?.length || lastMessage?.text?.en?.length || 0)
+    return [chatbotState.messages.length, chatbotState.typing, lastLength]
   },
   () => {
     if (chatbotState.open) scrollBottom()
@@ -146,7 +129,6 @@ async function onReset() {
 </script>
 
 <template>
-  <!-- Draggable Floating Liquid Glass Assistant Trigger -->
   <button
     v-show="!chatbotState.open"
     ref="fabEl"
@@ -175,7 +157,6 @@ async function onReset() {
     </span>
   </button>
 
-  <!-- In-Shell iOS Liquid Glass Chat Sheet -->
   <Transition name="ios-sheet">
     <div
       v-if="chatbotState.open"
@@ -238,138 +219,39 @@ async function onReset() {
         </div>
 
         <div ref="listEl" class="chat-stream" role="log" aria-live="polite" @scroll="pickerMsgId = null">
-          <div
-            v-for="msg in chatbotState.messages"
-            :key="msg.id"
-            class="msg-row"
-            :class="msg.role === CHAT_ROLES.USER ? 'is-user' : 'is-bot'"
-          >
-            <div class="msg-col">
-              <div class="bubble" :class="{ 'has-dock': msg.role === CHAT_ROLES.BOT }">
-                <p class="msg-text">{{ pickLocale(msg.text) }}</p>
-
-                <div v-if="msg.actions?.length" class="act-chips">
-                  <button
-                    v-for="act in msg.actions"
-                    :key="act.labelKey + act.to"
-                    type="button"
-                    class="act-chip"
-                    @click.stop="onActionClick(act.to)"
-                  >
-                    <BaseIcon :name="act.icon" :size="13" />
-                    <span>{{ t(act.labelKey) }}</span>
-                    <BaseIcon name="chevron" :size="12" />
-                  </button>
-                </div>
-
-                <!-- Timestamp & Zalo-style double tick ✓✓ -->
-                <div class="msg-meta">
-                  <span class="msg-time">{{ formatClock(msg.createdAt) }}</span>
-                  <span v-if="msg.role === CHAT_ROLES.USER" class="msg-tick" :class="{ received: msg.status !== 'sent' }">
-                    <BaseIcon :name="msg.status === 'sent' ? 'check' : 'checkDouble'" :size="12" />
-                    <span>{{ msg.status === 'sent' ? 'Đã gửi' : 'Đã nhận' }}</span>
-                  </span>
-                </div>
-
-                <!-- Zalo-style Compact Overlapping Reaction Dock (zero extra height!) -->
-                <div v-if="msg.role === CHAT_ROLES.BOT" class="zalo-react-dock" @click.stop>
-                  <!-- Active Reaction Pills tucked neatly onto the bubble bottom edge -->
-                  <div v-if="reactionEntries(msg).length" class="z-pills">
-                    <button
-                      v-for="item in reactionEntries(msg)"
-                      :key="item.emoji"
-                      type="button"
-                      class="z-pill"
-                      :class="{ pop: poppingKey === `${msg.id}-${item.emoji}` }"
-                      title="Chạm để bỏ biểu cảm này"
-                      @click="onRemoveReaction(msg.id, item.emoji)"
-                    >
-                      <span class="z-em">{{ item.emoji }}</span>
-                      <span class="z-cnt">{{ item.count }}</span>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="z-heart-btn"
-                    :class="{ open: pickerMsgId === msg.id }"
-                    aria-label="Thả cảm xúc"
-                    @click="pickerMsgId = pickerMsgId === msg.id ? null : msg.id"
-                  >
-                    <BaseIcon name="heart" :size="11" />
-                  </button>
-
-                  <!-- Floating Zalo Emoji Tray (stays open for continuous multi-taps!) -->
-                  <Transition name="zalo-pop">
-                    <div v-if="pickerMsgId === msg.id" class="z-tray" @click.stop>
-                      <button
-                        v-for="em in CHAT_REACTION_EMOJIS"
-                        :key="em"
-                        type="button"
-                        class="z-tray-btn"
-                        :class="{ pop: poppingKey === `${msg.id}-${em}` }"
-                        @click="onPickReaction(msg.id, em)"
-                      >
-                        {{ em }}
-                      </button>
-                    </div>
-                  </Transition>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="chatbotState.typing" class="msg-row is-bot">
-            <div class="bubble typing-bubble" :aria-label="t('chatbot.typing')">
-              <span class="t-dot"></span>
-              <span class="t-dot"></span>
-              <span class="t-dot"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Prompt Chips -->
-        <div class="qp-bar" role="group" :aria-label="t('chatbot.title')">
-          <button
-            v-for="qp in CHAT_QUICK_PROMPTS"
-            :key="qp.id"
-            type="button"
-            class="qp-chip"
-            :disabled="chatbotState.typing"
-            @click.stop="submitText(t(qp.labelKey))"
-          >
-            <BaseIcon name="sparkle" :size="11" />
-            {{ t(qp.labelKey) }}
-          </button>
-        </div>
-
-        <!-- iMessage / Zalo Glass Input Composer -->
-        <form class="chat-composer" @submit.prevent="submitText()" @click.stop>
-          <input
-            v-model="draft"
-            type="text"
-            class="chat-input"
-            :placeholder="t('chatbot.placeholder')"
-            :disabled="chatbotState.typing"
-            autocomplete="off"
-            @focus="pickerMsgId = null"
+          <ChatMessageBubble
+            v-for="message in chatbotState.messages"
+            :key="message.id"
+            :message="message"
+            :picker-open="pickerMsgId === message.id"
+            :popping-key="poppingKey"
+            @action="onActionClick"
+            @toggle-picker="onTogglePicker"
+            @pick-reaction="onPickReaction"
+            @remove-reaction="onRemoveReaction"
           />
-          <button
-            type="submit"
-            class="send-btn"
-            :disabled="!draft.trim() || chatbotState.typing"
-            :aria-label="t('chatbot.sendAria')"
-          >
-            <BaseIcon name="send" :size="16" />
-          </button>
-        </form>
+
+          <div v-if="chatbotState.typing" class="typing-row">
+            <div class="typing-bubble" :aria-label="t('chatbot.typing')">
+              <span class="t-dot"></span>
+              <span class="t-dot"></span>
+              <span class="t-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <ChatComposer
+          v-model="draft"
+          :disabled="chatbotState.typing"
+          @submit="submitText"
+          @focus-input="pickerMsgId = null"
+        />
       </section>
     </div>
   </Transition>
 </template>
 
 <style scoped>
-/* ---------- Draggable Floating Liquid Glass FAB ---------- */
 .chat-fab {
   position: fixed;
   inset-inline-end: 1rem;
@@ -473,13 +355,11 @@ async function onReset() {
   }
 }
 
-/* ---------- Chat Sheet Panel ---------- */
 .chat-panel {
   block-size: 78%;
   min-block-size: 78%;
   max-block-size: 78%;
 }
-
 .chat-head {
   display: flex;
   align-items: center;
@@ -551,207 +431,19 @@ async function onReset() {
 }
 .chat-stream::-webkit-scrollbar { display: none; }
 
-.msg-row {
+.typing-row {
   display: flex;
-  max-inline-size: 90%;
+  align-self: flex-start;
 }
-.msg-row.is-user { align-self: flex-end; }
-.msg-row.is-bot { align-self: flex-start; }
-
-.msg-col {
-  display: flex;
-  flex-direction: column;
-  min-inline-size: 0;
-}
-.is-user .msg-col { align-items: flex-end; }
-.is-bot .msg-col { align-items: flex-start; }
-
-.bubble {
-  position: relative;
-  padding: 0.7143rem 0.9286rem 0.5714rem;
-  font-size: var(--fs-body);
-  line-height: 1.48;
-  display: grid;
-  gap: 0.5714rem;
-}
-.bubble.has-dock {
-  padding-block-end: 1rem;
-}
-.msg-text {
-  margin: 0;
-  white-space: pre-line;
-  word-break: break-word;
-}
-
-.is-user .bubble {
-  border-radius: 1.4286rem 1.4286rem 0.4286rem 1.4286rem;
-  background: linear-gradient(145deg, var(--c-emerald-2), var(--c-teal-1));
-  color: var(--c-white);
-  box-shadow: 0 0.2857rem 0.8571rem var(--c-emerald-a24-5);
-}
-.is-bot .bubble {
-  border-radius: 1.4286rem 1.4286rem 1.4286rem 0.4286rem;
-  background: var(--card);
-  color: var(--ink);
-  border: 0.0714rem solid var(--line);
-  box-shadow: var(--shadow-sm);
-}
-
-/* Timestamp & Zalo ticks */
-.msg-meta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.4286rem;
-  font-size: 0.7771rem;
-  font-variant-numeric: tabular-nums;
-  opacity: .78;
-  margin-block-start: -0.1429rem;
-}
-.is-bot .msg-meta {
-  justify-content: flex-start;
-  color: var(--ink-3);
-}
-.msg-tick {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.1429rem;
-  font-weight: 680;
-}
-.msg-tick.received { color: var(--c-emerald-4); }
-
-/* ---------- Authentic Zalo Compact Overlapping Reaction Dock ---------- */
-.zalo-react-dock {
-  position: absolute;
-  inset-inline-end: 0.7143rem;
-  inset-block-end: -0.7857rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2857rem;
-  z-index: 5;
-}
-.z-pills {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2143rem;
-}
-.z-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2143rem;
-  min-block-size: 1.5714rem;
-  min-inline-size: auto;
-  padding: 0.0714rem 0.5rem;
-  border-radius: 71.3571rem;
-  border: 0.0714rem solid var(--line-strong);
-  background: var(--c-white);
-  color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 760;
-  box-shadow: 0 0.1429rem 0.4286rem var(--c-sky-a10-1);
-  cursor: pointer;
-  transition: transform .15s var(--spring-bounce);
-}
-.z-pill.pop { transform: scale(1.18); }
-.z-em { font-size: 0.8914rem; line-height: 1; }
-.z-cnt { font-variant-numeric: tabular-nums; }
-
-.z-heart-btn {
-  inline-size: 1.5714rem;
-  block-size: 1.5714rem;
-  min-inline-size: 1.5714rem;
-  min-block-size: 1.5714rem;
-  border-radius: 50%;
-  border: 0.0714rem solid var(--line-strong);
-  background: var(--c-white);
-  color: var(--ink-3);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: 0 0.1429rem 0.4286rem var(--c-sky-a10-1);
-  transition: transform .15s var(--spring-bounce), color .15s, border-color .15s;
-}
-.z-heart-btn.open,
-.z-heart-btn:hover {
-  color: var(--c-rose-2);
-  border-color: var(--c-rose-a35-2);
-}
-.z-heart-btn:active { transform: scale(.86); }
-
-/* Floating Compact Emoji Tray anchored right above the heart button */
-.z-tray {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-end: 2rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.1429rem;
-  padding: 0.2857rem 0.4286rem;
-  border-radius: 71.3571rem;
-  background: var(--c-white-a96);
-  backdrop-filter: blur(1rem);
-  -webkit-backdrop-filter: blur(1rem);
-  border: 0.0714rem solid var(--line-strong);
-  box-shadow: 0 0.7143rem 1.7143rem var(--c-sky-a18-2);
-  z-index: 12;
-}
-.z-tray-btn {
-  inline-size: 2.2857rem;
-  block-size: 2.2857rem;
-  min-inline-size: 2.2857rem;
-  min-block-size: 2.2857rem;
-  border-radius: 50%;
-  border: 0;
-  background: transparent;
-  font-size: 1.2rem;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform .14s var(--spring-bounce), background .14s;
-}
-.z-tray-btn:hover { transform: scale(1.24) translateY(-0.1429rem); background: var(--input-fill); }
-.z-tray-btn:active,
-.z-tray-btn.pop { transform: scale(1.32) translateY(-0.2143rem); }
-
-.zalo-pop-enter-active,
-.zalo-pop-leave-active {
-  transition: opacity .16s ease, transform .18s var(--spring-bounce);
-}
-.zalo-pop-enter-from,
-.zalo-pop-leave-to {
-  opacity: 0;
-  transform: translateY(0.4286rem) scale(.92);
-}
-
-.act-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4286rem;
-}
-.act-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3571rem;
-  min-block-size: 2.1429rem;
-  min-inline-size: auto;
-  padding: 0.2857rem 0.7143rem;
-  border-radius: 71.3571rem;
-  border: 0.0714rem solid var(--c-emerald-a24-5);
-  background: var(--green-50);
-  color: var(--green-700);
-  font-size: var(--fs-xs);
-  font-weight: 720;
-  transition: transform .15s var(--spring-bounce), background .15s;
-}
-.act-chip:active { transform: scale(.94); }
-
-/* Typing indicator */
 .typing-bubble {
   display: inline-flex;
   align-items: center;
   gap: 0.3571rem;
   padding: 0.8571rem 1.0714rem;
+  border-radius: 1.4286rem 1.4286rem 1.4286rem 0.4286rem;
+  background: var(--card);
+  border: 0.0714rem solid var(--line);
+  box-shadow: var(--shadow-sm);
 }
 .t-dot {
   inline-size: 0.5rem;
@@ -766,81 +458,4 @@ async function onReset() {
   0%, 60%, 100% { transform: translateY(0); opacity: .4; }
   30% { transform: translateY(-0.2857rem); opacity: 1; }
 }
-
-/* Quick Prompts */
-.qp-bar {
-  display: flex;
-  gap: 0.4286rem;
-  overflow-x: auto;
-  padding: 0.5714rem 1rem 0.2857rem;
-  background: var(--card-elevated);
-  border-block-start: 0.0714rem solid var(--line);
-  flex: none;
-  scrollbar-width: none;
-  cursor: grab;
-  user-select: none;
-}
-.qp-bar::-webkit-scrollbar { display: none; }
-.qp-chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2857rem;
-  min-block-size: 2.1429rem;
-  min-inline-size: auto;
-  padding: 0.3571rem 0.7857rem;
-  border-radius: 71.3571rem;
-  border: 0.0714rem solid var(--line-strong);
-  background: var(--input-fill);
-  color: var(--ink-2);
-  font-size: var(--fs-xs);
-  font-weight: 680;
-  white-space: nowrap;
-  transition: transform .14s var(--spring-bounce), background .15s;
-}
-.qp-chip:active { transform: scale(.95); }
-.qp-chip:hover { background: var(--green-50); color: var(--green-700); border-color: var(--green-600); }
-
-/* Composer */
-.chat-composer {
-  display: flex;
-  align-items: center;
-  gap: 0.5714rem;
-  padding: 0.5714rem 0.8571rem 1rem;
-  background: var(--card-elevated);
-  flex: none;
-}
-.chat-input {
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 2.8571rem;
-  padding: 0.5714rem 1rem;
-  border-radius: 71.3571rem;
-  border: 0.0714rem solid var(--line-strong);
-  background: var(--input-fill);
-  color: var(--ink);
-  font-size: 1.1429rem;
-}
-.chat-input:focus {
-  outline: none;
-  border-color: var(--green-600);
-  background: var(--card);
-}
-.send-btn {
-  inline-size: 2.8571rem;
-  block-size: 2.8571rem;
-  min-inline-size: 2.8571rem;
-  min-block-size: 2.8571rem;
-  border-radius: 50%;
-  border: 0;
-  background: linear-gradient(145deg, var(--c-emerald-1), var(--c-emerald-2));
-  color: var(--c-white);
-  display: grid;
-  place-items: center;
-  flex: none;
-  box-shadow: 0 0.2857rem 0.8571rem var(--c-emerald-a26-6);
-  transition: transform .16s var(--spring-bounce), opacity .16s;
-}
-.send-btn:active { transform: scale(.9); }
-.send-btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
 </style>

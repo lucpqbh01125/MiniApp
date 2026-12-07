@@ -18,7 +18,7 @@ const eventItem = computed(() => eventService.getById(route.params.id))
 const registration = computed(() => eventService.getRegistration(route.params.id))
 const isPast = computed(() => Boolean(eventItem.value && !isUpcomingDate(eventItem.value.date)))
 const registeredCount = computed(() => (eventItem.value ? eventService.getCurrentRegisteredCount(eventItem.value) : 0))
-const seatsLeft = computed(() => (eventItem.value ? eventItem.value.capacity - registeredCount.value : 0))
+const seatsLeft = computed(() => (eventItem.value ? Math.max(0, eventItem.value.capacity - registeredCount.value) : 0))
 const isFull = computed(() => seatsLeft.value <= 0 && !registration.value)
 
 const statusBadge = computed(() => {

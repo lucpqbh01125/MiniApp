@@ -8,6 +8,7 @@ export default {
     later: 'Để sau',
     confirm: 'Xác nhận',
     save: 'Lưu',
+    saved: 'Đã lưu thông tin thành công.',
     add: 'Thêm',
     copy: 'Sao chép',
     share: 'Chia sẻ',

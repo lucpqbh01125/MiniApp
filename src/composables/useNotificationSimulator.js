@@ -15,11 +15,15 @@ export function useNotificationSimulator() {
   let bonusTimer = null
   let lastTemplateId = null
 
-  function clear() {
+  function clearMainTimer() {
     if (timer) {
       clearTimeout(timer)
       timer = null
     }
+  }
+
+  function clear() {
+    clearMainTimer()
     if (bonusTimer) {
       clearTimeout(bonusTimer)
       bonusTimer = null
@@ -57,7 +61,8 @@ export function useNotificationSimulator() {
   }
 
   function scheduleNext() {
-    clear()
+    // Chỉ hủy timer lịch chính — giữ nguyên bonusTimer đang chờ phát ở bước bonus
+    clearMainTimer()
     if (!notificationState.sim.enabled) return
     if (typeof document !== 'undefined' && document.hidden) return
 

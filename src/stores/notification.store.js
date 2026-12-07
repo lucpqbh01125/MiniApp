@@ -1,7 +1,8 @@
 import { computed, reactive, watch } from 'vue'
 import { APP_LIMITS, POLLING_PHASES, STORAGE_KEYS, UI_TIMING } from '@/constants'
+import { playChime, showBrowserNotification } from '@/infra'
 import { createInitialNotificationsForUser } from '@/mocks/notification.mock'
-import { createId, playChime, safeStorageGet, safeStorageSet, showBrowserNotification } from '@/utils'
+import { createId, safeStorageGet, safeStorageSet } from '@/utils'
 import { activeUserId } from './member.store'
 
 function loadNotifsForUser(userId) {

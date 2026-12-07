@@ -46,7 +46,9 @@ export function createInitialMemberState(userId = activeUserId.value) {
     readNewsIds: [...(seed.readNewsIds || [])],
     rewardedNewsIds: [...(seed.rewardedNewsIds || [])],
     likedNewsIds: [...(seed.likedNewsIds || [])],
+    likedNewsRewardedIds: [...(seed.likedNewsIds || [])],
     newsViewBoosts: {},
+    surveyRewardedPoints: 0,
     missions: structuredClone(seed.missions || []),
     recentActivities: structuredClone(seed.recentActivities || []),
     dailyCheckinDate: '',
@@ -86,6 +88,12 @@ function hydrateMemberState(userId = activeUserId.value) {
     readNewsIds: Array.isArray(saved.readNewsIds) ? saved.readNewsIds : base.readNewsIds,
     rewardedNewsIds: Array.isArray(saved.rewardedNewsIds) ? saved.rewardedNewsIds : base.rewardedNewsIds,
     likedNewsIds: Array.isArray(saved.likedNewsIds) ? saved.likedNewsIds : base.likedNewsIds,
+    likedNewsRewardedIds: Array.isArray(saved.likedNewsRewardedIds)
+      ? saved.likedNewsRewardedIds
+      : base.likedNewsRewardedIds,
+    surveyRewardedPoints: Number.isFinite(Number(saved.surveyRewardedPoints))
+      ? Math.max(0, Number(saved.surveyRewardedPoints))
+      : base.surveyRewardedPoints,
     newsViewBoosts:
       saved.newsViewBoosts && typeof saved.newsViewBoosts === 'object' && !Array.isArray(saved.newsViewBoosts)
         ? saved.newsViewBoosts
@@ -127,11 +135,12 @@ if (typeof window !== 'undefined') {
 export function switchDemoUser(userId) {
   if (!DEMO_USERS.some((demoUser) => demoUser.id === userId) || userId === activeUserId.value) return
   persistMemberStateNow(activeUserId.value)
-  activeUserId.value = userId
-  pendingUserId = userId
-  safeStorageSet(STORAGE_KEYS.assignedUserId, userId)
   const next = hydrateMemberState(userId)
+  // Hydrate memberState TRƯỚC khi đổi activeUserId để các sync watcher (như chatbot welcome) đọc đúng tên & cây trồng của user mới
   Object.assign(memberState, next)
+  pendingUserId = userId
+  activeUserId.value = userId
+  safeStorageSet(STORAGE_KEYS.assignedUserId, userId)
 }
 
 export const availablePoints = computed(() =>

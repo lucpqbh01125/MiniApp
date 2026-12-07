@@ -120,9 +120,19 @@ export const memberService = {
   async saveFarmSurvey(farmPayload, { includeSurveyReward = true } = {}) {
     return runWithMockAdapter(
       () => {
-        Object.assign(memberState.farm, farmPayload)
-        const points = includeSurveyReward ? calcSurveyPoints(farmPayload) : 0
-        if (includeSurveyReward && points > 0) {
+        const sanitizedPayload = {
+          ...farmPayload,
+          area: Number.isFinite(Number(farmPayload?.area)) ? Number(farmPayload.area) : memberState.farm.area,
+        }
+        Object.assign(memberState.farm, sanitizedPayload)
+
+        // Chỉ thưởng điểm chênh lệch giữa mức khảo sát hiện tại và mức đã thưởng trước đó (chống bấm lưu lặp để farm điểm)
+        const targetPoints = includeSurveyReward ? calcSurveyPoints(sanitizedPayload) : 0
+        const alreadyAwarded = Number(memberState.surveyRewardedPoints) || 0
+        const points = Math.max(0, targetPoints - alreadyAwarded)
+
+        if (points > 0) {
+          memberState.surveyRewardedPoints = alreadyAwarded + points
           appendLedgerEntry({
             type: LEDGER_TYPES.EARN,
             bucket: POINT_BUCKETS.PENDING,
@@ -130,9 +140,11 @@ export const memberService = {
             title: 'Khảo sát nhu cầu mùa vụ',
             detail: 'Chờ hết hạn đổi trả của hóa đơn gần nhất',
           })
-          logActivity(`Lưu khảo sát vườn ${farmPayload.crop} (+${points} điểm chờ)`)
+          logActivity(`Lưu khảo sát vườn ${sanitizedPayload.crop} (+${points} điểm chờ)`)
+        } else {
+          logActivity(`Cập nhật thông tin vườn ${sanitizedPayload.crop}`)
         }
-        return ok({ points })
+        return ok({ points, alreadyAwarded: points === 0 && alreadyAwarded > 0 })
       },
       () => request('/member/farm-survey', { method: 'PUT', body: farmPayload }),
       APP_CONFIG.mockDelayMs.fast,

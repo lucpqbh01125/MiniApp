@@ -65,7 +65,12 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
     notify(t('reviews.ratingError'), 'error')
     return
   }
-  if (!form.usedDays || Number(form.usedDays) < minDays.value) {
+  const usedDaysNum = Number(form.usedDays)
+  if (
+    !Number.isInteger(usedDaysNum) ||
+    usedDaysNum < minDays.value ||
+    usedDaysNum > LOYALTY_RULES.reviewMaxUsedDays
+  ) {
     notify(t('reviews.daysError', { min: minDays.value }), 'error')
     return
   }
@@ -164,7 +169,7 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
       <span id="rv-days-hint" class="hint">{{ t('reviews.daysHint', { days: LOYALTY_RULES.newProductMinUsedDays }) }}</span>
       <input
         id="rv-days"
-        v-model="form.usedDays"
+        v-model.number="form.usedDays"
         class="input"
         type="number"
         inputmode="numeric"

@@ -53,7 +53,7 @@ const removeBeforeEach = router.beforeEach((to, from) => {
   else transitionName.value = 'page-fade'
 })
 
-const notifSim = useNotificationSimulator()
+useNotificationSimulator()
 useChatbotProactive()
 useNewsAutoPublisher()
 useDesktopTouchParity()

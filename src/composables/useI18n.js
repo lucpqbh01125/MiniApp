@@ -66,11 +66,16 @@ export function useI18n() {
   const isEn = computed(() => currentLocale.value === LOCALES.EN)
 
   async function setLocale(lang) {
-    if (!Object.values(LOCALES).includes(lang)) return
+    if (!Object.values(LOCALES).includes(lang)) return false
     if (!isLocaleLoaded(lang)) {
-      await loadLocaleMessages(lang)
+      try {
+        await loadLocaleMessages(lang)
+      } catch {
+        return false
+      }
     }
     currentLocale.value = lang
+    return true
   }
 
   function toggleLocale() {
@@ -80,7 +85,7 @@ export function useI18n() {
   const localeModel = computed({
     get: () => currentLocale.value,
     set: (v) => {
-      setLocale(v)
+      setLocale(v).catch(() => {})
     },
   })
 

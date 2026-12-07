@@ -9,7 +9,7 @@ export function useNavigation() {
   const router = useRouter()
 
   function goBack(fallbackPath = ROUTE_PATHS.HOME) {
-    if (window.history.length > 1) router.back()
+    if (typeof window !== 'undefined' && window.history.state?.back) router.back()
     else router.push(fallbackPath)
   }
 

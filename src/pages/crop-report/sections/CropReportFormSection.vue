@@ -33,6 +33,10 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
     notify(t('cropReport.symptomRequiredToast'), 'error')
     return
   }
+  if (descCount.value < LOYALTY_RULES.cropDescMinChars) {
+    notify(t('cropReport.descError', { min: LOYALTY_RULES.cropDescMinChars }), 'error')
+    return
+  }
 
   try {
     const res = await memberService.submitCropReport({

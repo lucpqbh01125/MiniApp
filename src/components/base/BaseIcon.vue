@@ -63,6 +63,7 @@ const ICON_PATHS = {
 </script>
 
 <template>
+  <!-- eslint-disable vue/no-v-html -- Chỉ render SVG path tĩnh từ ICON_PATHS, không nhận dữ liệu người dùng -->
   <svg
     :width="size"
     :height="size"
@@ -76,4 +77,5 @@ const ICON_PATHS = {
     focusable="false"
     v-html="ICON_PATHS[name] || ICON_PATHS.info"
   />
+  <!-- eslint-enable vue/no-v-html -->
 </template>

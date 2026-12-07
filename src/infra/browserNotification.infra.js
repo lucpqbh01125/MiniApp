@@ -1,8 +1,11 @@
 import { computed, ref, watch } from 'vue'
 import { APP_CONFIG, IMAGE_ASSETS, LOCALES, STORAGE_KEYS } from '@/constants'
-import { resolvePublicImage } from './asset.util'
-import { safeStorageGet, safeStorageSet } from './storage.util'
+import { resolvePublicImage } from '@/utils/asset.util'
+import { safeStorageGet, safeStorageSet } from '@/utils/storage.util'
 
+/**
+ * Tầng hạ tầng Web Notifications API: quản lý quyền trình duyệt và gửi thông báo desktop/mobile.
+ */
 export const isBrowserNotificationSupported =
   typeof window !== 'undefined' && typeof window.Notification === 'function'
 
@@ -25,8 +28,8 @@ export const isBrowserNotifActive = computed(
     browserNotifEnabled.value,
 )
 
-watch(browserNotifEnabled, (val) => {
-  safeStorageSet(STORAGE_KEYS.browserNotifEnabled, Boolean(val))
+watch(browserNotifEnabled, (enabled) => {
+  safeStorageSet(STORAGE_KEYS.browserNotifEnabled, Boolean(enabled))
 })
 
 function resolveLocalizedText(value) {
@@ -80,7 +83,7 @@ export function showBrowserNotification({ title, body, tag, to, icon } = {}) {
   const resolvedBody = resolveLocalizedText(body)
 
   try {
-    const notif = new window.Notification(resolvedTitle, {
+    const notification = new window.Notification(resolvedTitle, {
       body: resolvedBody,
       icon: icon || resolvePublicImage(IMAGE_ASSETS.LOGO_HAI),
       badge: icon || resolvePublicImage(IMAGE_ASSETS.LOGO_HAI),
@@ -88,13 +91,13 @@ export function showBrowserNotification({ title, body, tag, to, icon } = {}) {
       silent: false,
     })
 
-    notif.onclick = () => {
+    notification.onclick = () => {
       window.focus()
       if (to && typeof to === 'string') {
         const cleanPath = to.startsWith('/') ? to : `/${to}`
         window.location.hash = `#${cleanPath}`
       }
-      notif.close()
+      notification.close()
     }
     return true
   } catch {

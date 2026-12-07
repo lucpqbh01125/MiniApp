@@ -9,7 +9,8 @@ import {
   completedMissionsCount,
   memberState,
 } from '@/stores'
-import { getShortName, playChime, safeStorageGet, safeStorageSet, showBrowserNotification } from '@/utils'
+import { playChime, showBrowserNotification } from '@/infra'
+import { getShortName, safeStorageGet, safeStorageSet } from '@/utils'
 
 /**
  * Proactive Chatbot Check-in Engine with exponential backoff (1m -> 2m -> 4m -> 8m -> 16m...):

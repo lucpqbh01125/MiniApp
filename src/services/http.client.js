@@ -23,18 +23,24 @@ export async function request(endpoint, { method = 'GET', body, headers = {}, si
       ? { 'Content-Type': 'application/json', ...headers }
       : { ...headers }
 
-  const response = await fetch(url, {
-    method,
-    headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal,
-  })
+  let response
+  try {
+    response = await fetch(url, {
+      method,
+      headers: requestHeaders,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    })
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err
+    return fail('Không thể kết nối tới máy chủ, vui lòng kiểm tra mạng.', 'NETWORK_ERROR')
+  }
 
   let payload = null
   try {
     payload = await response.json()
   } catch {
-    payload = null
+    // Phản hồi không phải JSON hợp lệ — giữ nguyên payload = null
   }
 
   if (!response.ok) {

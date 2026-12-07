@@ -13,7 +13,7 @@ import {
   soundEnabled,
   toggleBrowserNotifications,
   toggleSound,
-} from '@/utils'
+} from '@/infra'
 import { useI18n } from './useI18n'
 import { useToast } from './useToast'
 

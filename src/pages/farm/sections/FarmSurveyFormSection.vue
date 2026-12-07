@@ -36,7 +36,12 @@ const { loading: saving, execute: submit } = useAsyncAction(async () => {
       agreePhoto: form.agreePhoto,
     })
     if (res?.ok) {
-      notify(t('farm.savedToast', { points: res.data?.points || 0 }))
+      const awarded = res.data?.points || 0
+      notify(
+        awarded > 0
+          ? t('farm.savedToast', { points: awarded })
+          : t('common.saved'),
+      )
     } else {
       notify(res?.error?.message || t('common.errorLabel'), 'error')
     }
@@ -69,7 +74,7 @@ const { loading: saving, execute: submit } = useAsyncAction(async () => {
       <label for="fm-area">{{ t('farm.areaField') }}</label>
       <input
         id="fm-area"
-        v-model="form.area"
+        v-model.number="form.area"
         class="input"
         type="number"
         inputmode="decimal"
