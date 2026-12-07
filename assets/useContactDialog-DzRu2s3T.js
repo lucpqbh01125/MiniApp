@@ -1,1 +1,0 @@
-import{X as u,D as f}from"./index-C4l_EChE.js";function l(){const o=u(!1),{notify:e}=f();function n(){o.value=!0}function t(){o.value=!1}function a(s){o.value=!1,e(s)}return{open:o,show:n,hide:t,openZaloDemo:a}}export{l as u};
