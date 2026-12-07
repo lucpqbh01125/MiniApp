@@ -1,0 +1,1 @@
+import{aN as m,aO as n,aP as o,aQ as s,aR as u,b as f}from"./index-_z5PtS_Z.js";function g(){const{locale:e,t:a}=f();return{fmtNumber:t=>u(t,e.value),fmtCurrency:t=>s(t,e.value),fmtDate:(t,r)=>o(t,r,e.value),fmtGreeting:t=>a(n(t)),maskPhone:m}}export{g as u};

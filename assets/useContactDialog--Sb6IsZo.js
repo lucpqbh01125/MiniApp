@@ -1,0 +1,1 @@
+import{j as u}from"./index-_z5PtS_Z.js";import{a as f}from"./vendor-vue-CZBMyR4J.js";function l(){const o=f(!1),{notify:e}=u();function n(){o.value=!0}function t(){o.value=!1}function a(s){o.value=!1,e(s)}return{open:o,show:n,hide:t,openZaloDemo:a}}export{l as u};

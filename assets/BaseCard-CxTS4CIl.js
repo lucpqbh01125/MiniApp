@@ -1,0 +1,1 @@
+import{o as s,x as t,q as o,O as r,n as d,B as n}from"./vendor-vue-CZBMyR4J.js";const p={__name:"BaseCard",props:{as:{type:String,default:"div"},padded:Boolean},setup(a){return(e,l)=>(s(),t(n(a.as),{class:d(["card",{"card-pad":a.padded}])},{default:o(()=>[r(e.$slots,"default")]),_:3},8,["class"]))}};export{p as _};
