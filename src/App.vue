@@ -13,6 +13,7 @@ import {
   useNewsAutoPublisher,
   useNotificationSimulator,
   usePullToRefresh,
+  useRouteTransition,
   useSmartPolling,
   useSwipeBack,
   useToast,
@@ -37,7 +38,6 @@ const notifOpen = ref(false)
 const notifMounted = ref(false)
 const screenEl = ref(null)
 const scrolled = ref(false)
-const transitionName = ref('page-fade')
 
 watch(drawerOpen, (val) => {
   if (val) drawerMounted.value = true
@@ -47,11 +47,7 @@ watch(notifOpen, (val) => {
   if (val) notifMounted.value = true
 })
 
-const removeBeforeEach = router.beforeEach((to, from) => {
-  if (to.meta.back && !from.meta.back) transitionName.value = 'ios-push'
-  else if (!to.meta.back && from.meta.back) transitionName.value = 'ios-pop'
-  else transitionName.value = 'page-fade'
-})
+const { transitionName, onBeforeLeave, onAfterLeave } = useRouteTransition(router, screenEl)
 
 useNotificationSimulator()
 useChatbotProactive()
@@ -125,7 +121,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  removeBeforeEach()
   screenEl.value?.removeEventListener('scroll', onScroll)
   window.removeEventListener('scroll', onScroll)
 })
@@ -225,7 +220,11 @@ watch(
           </div>
 
           <RouterView v-else v-slot="{ Component }">
-            <Transition :name="transitionName" mode="out-in">
+            <Transition
+              :name="transitionName"
+              @before-leave="onBeforeLeave"
+              @after-leave="onAfterLeave"
+            >
               <component :is="Component" :key="route.path" />
             </Transition>
           </RouterView>

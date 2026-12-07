@@ -197,23 +197,91 @@ button { cursor: pointer; }
   }
 }
 
-.iphone-screen > main { flex: 1; min-inline-size: 0; max-inline-size: 100%; }
+.iphone-screen > main {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: clip;
+}
 
-/* ---------- iOS Push / Pop & Crossfade Transitions ---------- */
+/* ---------- Native Directional Tab Slide & iOS Depth Push / Pop (GPU Concurrent) ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  .tab-next-enter-active,
+  .tab-prev-enter-active,
   .ios-push-enter-active,
-  .ios-push-leave-active,
   .ios-pop-enter-active,
-  .ios-pop-leave-active,
-  .page-fade-enter-active,
-  .page-fade-leave-active {
-    transition: opacity .22s var(--spring), transform .24s var(--spring);
+  .page-fade-enter-active {
+    will-change: transform, opacity;
   }
-  .ios-push-enter-from { opacity: 0; transform: translateX(1.5714rem); }
-  .ios-push-leave-to { opacity: 0; transform: translateX(-0.7143rem); }
-  .ios-pop-enter-from { opacity: 0; transform: translateX(-1.2857rem); }
-  .ios-pop-leave-to { opacity: 0; transform: translateX(1.2857rem); }
-  .page-fade-enter-from { opacity: 0; transform: translateY(0.4286rem); }
+
+  .tab-next-leave-active,
+  .tab-prev-leave-active,
+  .ios-push-leave-active,
+  .ios-pop-leave-active,
+  .page-fade-leave-active {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    inline-size: 100%;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  /* 1. Chuyển giữa 5 tab đáy — trượt ngang siêu nhanh khớp hướng dock-lens */
+  .tab-next-enter-active,
+  .tab-prev-enter-active {
+    z-index: 2;
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1), opacity .2s ease-out;
+  }
+  .tab-next-leave-active,
+  .tab-prev-leave-active {
+    z-index: 1;
+    transition: transform .2s cubic-bezier(.32, 0, .67, 0), opacity .16s ease-in;
+  }
+  .tab-next-enter-from { opacity: 0; transform: translate3d(16%, 0, 0) scale(.992); }
+  .tab-next-leave-to { opacity: 0; transform: translate3d(-10%, 0, 0) scale(.992); }
+  .tab-prev-enter-from { opacity: 0; transform: translate3d(-16%, 0, 0) scale(.992); }
+  .tab-prev-leave-to { opacity: 0; transform: translate3d(10%, 0, 0) scale(.992); }
+
+  /* 2. Mở trang chi tiết / trang con — trượt phải vào + chiều sâu parallax kiểu iOS */
+  .ios-push-enter-active {
+    z-index: 3;
+    background: var(--bg);
+    box-shadow: -0.8571rem 0 1.8571rem -0.5714rem var(--c-black-a16);
+    transition: transform .27s cubic-bezier(.22, 1, .36, 1), opacity .2s ease-out;
+  }
+  .ios-push-leave-active {
+    z-index: 1;
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1), opacity .2s ease-out;
+  }
+  .ios-push-enter-from { opacity: .45; transform: translate3d(34%, 0, 0); }
+  .ios-push-leave-to { opacity: 0; transform: translate3d(-12%, 0, 0) scale(.975); }
+
+  /* 3. Quay lại trang trước — trang hiện tại trượt sang phải, trang dưới nổi lên */
+  .ios-pop-enter-active {
+    z-index: 1;
+    transition: transform .25s cubic-bezier(.22, 1, .36, 1), opacity .2s ease-out;
+  }
+  .ios-pop-leave-active {
+    z-index: 3;
+    background: var(--bg);
+    box-shadow: -0.8571rem 0 1.8571rem -0.5714rem var(--c-black-a16);
+    transition: transform .24s cubic-bezier(.32, 0, .67, 0), opacity .2s ease-in;
+  }
+  .ios-pop-enter-from { opacity: .35; transform: translate3d(-12%, 0, 0) scale(.975); }
+  .ios-pop-leave-to { opacity: 0; transform: translate3d(34%, 0, 0); }
+
+  /* 4. Fallback mượt cho các route đặc biệt */
+  .page-fade-enter-active {
+    z-index: 2;
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .18s ease-out;
+  }
+  .page-fade-leave-active {
+    z-index: 1;
+    transition: opacity .15s ease-in;
+  }
+  .page-fade-enter-from { opacity: 0; transform: translate3d(0, 0.7143rem, 0) scale(.99); }
   .page-fade-leave-to { opacity: 0; }
 }
 
