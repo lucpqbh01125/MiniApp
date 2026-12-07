@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useMobileShell } from '@/composables'
 import { APP_LIMITS } from '@/constants'
-import { resolvePublicImage } from '@/utils'
+import { pxToRem, resolvePublicImage } from '@/utils'
 
 const props = defineProps({
   open: Boolean,
@@ -18,7 +18,11 @@ const scale = ref(1)
 const pan = ref({ x: 0, y: 0 })
 const dragging = ref(false)
 const { mountedShell } = useMobileShell()
-const currentIdx = ref(props.activeIndex || 0)
+function normalizeIndex(val) {
+  return Number.isInteger(val) && val >= 0 ? val : 0
+}
+
+const currentIdx = ref(normalizeIndex(props.activeIndex))
 let dragOrigin = null
 let swipeStartX = null
 let swipeStartY = null
@@ -34,7 +38,7 @@ const items = computed(() => {
 const activeItem = computed(() => items.value[currentIdx.value] || items.value[0])
 
 const imgTransform = computed(() => ({
-  transform: `translate3d(${(pan.value.x / 14).toFixed(4)}rem, ${(pan.value.y / 14).toFixed(4)}rem, 0) scale(${scale.value})`,
+  transform: `translate3d(${pxToRem(pan.value.x)}, ${pxToRem(pan.value.y)}, 0) scale(${scale.value})`,
 }))
 
 function clampPan(nextX, nextY, zoomScale = scale.value) {
@@ -77,7 +81,7 @@ function stepIdx(delta) {
 watch(
   () => props.activeIndex,
   (val) => {
-    currentIdx.value = val || 0
+    currentIdx.value = normalizeIndex(val)
   },
 )
 
@@ -85,7 +89,7 @@ watch(
   () => props.open,
   (val) => {
     if (val) {
-      currentIdx.value = props.activeIndex || 0
+      currentIdx.value = normalizeIndex(props.activeIndex)
       resetView()
     }
   },
@@ -327,9 +331,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   flex-direction: column;
   color: var(--c-white);
-  padding-block: env(safe-area-inset-top, 0.7143rem) env(safe-area-inset-bottom, 0.8571rem);
+  padding-block: max(0.7143rem, var(--safe-top)) max(0.8571rem, var(--safe-bottom));
 }
-@media (min-width: 32.5rem) {
+@media (min-width: 32.5rem) and (min-height: 35rem) {
   .zoom-backdrop {
     position: absolute;
     border-radius: 3.1429rem;
@@ -405,13 +409,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.2857rem 1rem 0.1429rem;
+  gap: 0.4286rem;
+  padding: 0.2857rem var(--page-px) 0.1429rem;
   flex: none;
 }
 .zt-btn {
-  inline-size: 3.2857rem;
-  block-size: 3.2857rem;
+  inline-size: clamp(2.65rem, 12vw, 3.2857rem);
+  block-size: clamp(2.65rem, 12vw, 3.2857rem);
   padding: 0;
   border-radius: 0.7143rem;
   border: 0.1429rem solid var(--c-white-a16);

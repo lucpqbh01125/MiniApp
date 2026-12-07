@@ -47,6 +47,12 @@ Pages (pages/<feature>/*Page.vue)
 - **Header (`AppHeader.vue`):** Cụm nhận diện thương hiệu 2 tầng (trang chính) hoặc nút Back kính tròn nổi (trang con) kết hợp **Liquid Glass Control Island** (VI/EN + Chuông thông báo + Menu 2 vạch).
 - **Footer (`AppBottomNav.vue`):** Viên nang kính mờ nổi (`Floating Stadium Dock`) với **Sliding Liquid Glass Active Lens** trượt lò xo theo `--tab-idx`.
 
+### 2.4. Hệ thống Base Responsive (`src/styles/responsive.css`, `src/constants/responsive.constants.js`, `src/utils/responsive.util.js`, `src/composables/useResponsive.js`)
+- **Phủ trọn mọi CSS Viewport iPhone 6 Series → iPhone 18 Pro Max** (không khoảng trống fractional-DPR):
+  - `< 360px` (Ultra-compact 320px/Fold), `360×780` (12 mini), `375×667` (6/6s/7/8), `375×812` (X/XS/11 Pro/13 mini), `390×844` (12/13/14/16e/17e), `393×852` (14 Pro/15/16 — mốc chuẩn `1rem = 14px`), `402×874` (16 Pro/17/17 Pro/18 Pro), `414×736` (Plus), `414×896` (XR/11/XS Max/11 Pro Max), `420×912` (Air), `428×926` (12/13 Pro Max/14 Plus), `430×932` (14/15 Pro Max/15+/16+), `440×956` (16/17/18 Pro Max) đến Phablet (`<= 519px`), Mobile Landscape (`>= 520px` & `< 560px` cao) và Desktop/Tablet Stage (`>= 520×560`).
+- **Tokens responsive tập trung:** `--page-px`, `--page-pt`, `--page-pb`, `--section-gap`, `--grid-gap`, `--card-pad`, `--scroll-card-w`, `--hero-min-h`, `--safe-*`, `--sheet-h-*` và các utility primitives `.r-container`, `.r-grid-2`, `.r-grid-3`, `.r-grid-auto`, `.r-bleed`.
+- **Quy đổi động `pxToRem()`:** Mọi thao tác cử chỉ dùng tọa độ px (`useFloatingDrag`, `App.vue`, `ProductImageZoom.vue`) quy đổi theo `getRootFontSizePx()` thực tế thay vì chia cứng cho `14`.
+
 ---
 
 ## 3. Quản lý trạng thái & Lưu trữ (`src/stores/`)

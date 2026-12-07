@@ -32,6 +32,7 @@ const checkedInToday = computed(() => {
     (Array.isArray(memberState.checkinDates) && memberState.checkinDates.includes(today))
   )
 })
+const missionsTotal = computed(() => (Array.isArray(memberState.missions) ? memberState.missions.length : 0))
 const remainingSpendText = computed(() => {
   if (!nextTier.value) return isVi.value ? 'Đạt hạng cao nhất' : 'Top tier unlocked'
   const diff = Math.max(0, nextTier.value.min - (Number(memberState.user.qualifyingSpend) || 0))
@@ -107,7 +108,7 @@ function onQuickCheckin() {
     <div class="wp-strip">
       <button type="button" class="wp-mini-btn" @click.stop="goTo(ROUTE_PATHS.MISSIONS)">
         <BaseIcon name="sparkle" :size="13" />
-        <span>{{ isVi ? 'Nhiệm vụ' : 'Missions' }} {{ completedMissionsCount }}/{{ memberState.missions.length }}</span>
+        <span>{{ isVi ? 'Nhiệm vụ' : 'Missions' }} {{ completedMissionsCount }}/{{ missionsTotal }}</span>
       </button>
 
       <button type="button" class="wp-mini-btn" @click.stop="goTo(ROUTE_PATHS.VOUCHERS)">
@@ -207,7 +208,7 @@ function onQuickCheckin() {
 
 .m-points {
   margin: 0;
-  font-size: var(--fs-hero);
+  font-size: clamp(1.78rem, 6vw, var(--fs-hero));
   font-weight: 850;
   letter-spacing: -.035em;
   font-variant-numeric: tabular-nums;

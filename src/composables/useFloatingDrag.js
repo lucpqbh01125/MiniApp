@@ -1,7 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { UI_TIMING } from '@/constants'
-
-const DESKTOP_SHELL_BREAKPOINT_PX = UI_TIMING.desktopShellBreakpointPx
+import { isDesktopShellViewport, pxToRem } from '@/utils'
 
 /**
  * Draggable floating element clamped within `.mobile-shell` (desktop) or viewport (mobile).
@@ -14,20 +13,21 @@ export function useFloatingDrag({ threshold = UI_TIMING.floatingDragTapThreshold
 
   let dragOrigin = null
   let hasMoved = false
-  let lastWasDesktop = typeof window !== 'undefined' ? window.innerWidth >= DESKTOP_SHELL_BREAKPOINT_PX : false
+  let lastWasDesktop =
+    typeof window !== 'undefined' ? isDesktopShellViewport(window.innerWidth, window.innerHeight) : false
 
   const style = computed(() => {
     if (position.value.x === null || position.value.y === null) return {}
     return {
-      insetInlineStart: `${(position.value.x / 14).toFixed(4)}rem`,
-      insetBlockStart: `${(position.value.y / 14).toFixed(4)}rem`,
+      insetInlineStart: pxToRem(position.value.x),
+      insetBlockStart: pxToRem(position.value.y),
       insetInlineEnd: 'auto',
       insetBlockEnd: 'auto',
     }
   })
 
   function getBounds() {
-    const isDesktopShell = window.innerWidth >= DESKTOP_SHELL_BREAKPOINT_PX
+    const isDesktopShell = isDesktopShellViewport(window.innerWidth, window.innerHeight)
     const shellElement = isDesktopShell ? document.querySelector('.mobile-shell') : null
     if (shellElement) {
       const shellRect = shellElement.getBoundingClientRect()
@@ -104,7 +104,7 @@ export function useFloatingDrag({ threshold = UI_TIMING.floatingDragTapThreshold
   }
 
   function onResize() {
-    const isDesktop = window.innerWidth >= DESKTOP_SHELL_BREAKPOINT_PX
+    const isDesktop = isDesktopShellViewport(window.innerWidth, window.innerHeight)
     if (isDesktop !== lastWasDesktop) {
       lastWasDesktop = isDesktop
       position.value = { x: null, y: null }
@@ -112,12 +112,22 @@ export function useFloatingDrag({ threshold = UI_TIMING.floatingDragTapThreshold
     }
     if (position.value.x !== null && position.value.y !== null && elRef.value) {
       const rect = elRef.value.getBoundingClientRect()
-      position.value = clampPosition(position.value.x, position.value.y, rect.width || 56, rect.height || 56)
+      const elWidth = rect.width > 0 ? rect.width : 56
+      const elHeight = rect.height > 0 ? rect.height : 56
+      position.value = clampPosition(position.value.x, position.value.y, elWidth, elHeight)
     }
   }
 
-  onMounted(() => window.addEventListener('resize', onResize, { passive: true }))
-  onBeforeUnmount(() => window.removeEventListener('resize', onResize))
+  onMounted(() => {
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onResize, { passive: true })
+    window.visualViewport?.addEventListener('resize', onResize, { passive: true })
+  })
+  onBeforeUnmount(() => {
+    window.removeEventListener('resize', onResize)
+    window.removeEventListener('orientationchange', onResize)
+    window.visualViewport?.removeEventListener('resize', onResize)
+  })
 
   return {
     elRef,

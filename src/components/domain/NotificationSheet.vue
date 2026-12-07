@@ -151,9 +151,9 @@ function openFullPage() {
 
 <style scoped>
 .n-panel {
-  block-size: 76%;
-  min-block-size: 76%;
-  max-block-size: 76%;
+  block-size: var(--sheet-h-notif);
+  min-block-size: var(--sheet-h-notif);
+  max-block-size: var(--sheet-h-notif);
 }
 
 .n-head {
@@ -167,7 +167,7 @@ function openFullPage() {
 .n-head h2 { font-size: 1.2343rem; font-weight: 800; }
 
 .n-top-controls {
-  padding: 0 1.1429rem 0.5714rem;
+  padding: 0 var(--page-px) 0.5714rem;
   display: grid;
   gap: 0.5714rem;
   flex: none;
@@ -237,13 +237,13 @@ function openFullPage() {
 }
 .mark-btn:hover { background: var(--green-50); }
 
-.n-chips { margin: 0 -1.1429rem; }
+.n-chips { margin: 0 calc(-1 * var(--page-px)); }
 
 .n-scroll {
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
-  padding: 0.8571rem 1.1429rem;
+  padding: 0.8571rem var(--page-px);
   background: var(--bg);
   scrollbar-width: none;
 }

@@ -27,7 +27,12 @@ const categoryLabel = computed(() =>
     ? t(NEWS_CATEGORY_KEYS[props.article.category])
     : props.article.category,
 )
-const rewardPoints = computed(() => props.article.rewardPoints || LOYALTY_RULES.newsReadRewardPoints)
+const rewardPoints = computed(() => {
+  const raw = props.article?.rewardPoints
+  return raw === null || raw === undefined || raw === ''
+    ? LOYALTY_RULES.newsReadRewardPoints
+    : Number(raw)
+})
 const isRewarded = computed(() => newsService.isRewarded(props.article.id))
 const isLiked = computed(() => newsService.isLiked(props.article.id))
 const viewsCount = computed(() => newsService.getViews(props.article))
@@ -251,7 +256,7 @@ function onShare() {
 /* Floating draggable reading progress coin inside .mobile-shell — defaults at upper quarter (~26% from top) */
 .read-coin-orb {
   position: fixed;
-  inset-inline-end: 1rem;
+  inset-inline-end: max(var(--page-px), var(--safe-right));
   inset-block-start: 26%;
   z-index: 48;
   inline-size: 4.1429rem;
@@ -285,7 +290,7 @@ function onShare() {
 .read-coin-orb.fresh {
   animation: coin-pop .55s var(--spring-bounce);
 }
-@media (min-width: 32.5rem) {
+@media (min-width: 32.5rem) and (min-height: 35rem) {
   .read-coin-orb {
     position: absolute;
     inset-inline-end: 1.2857rem;

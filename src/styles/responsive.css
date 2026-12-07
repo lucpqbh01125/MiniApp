@@ -1,0 +1,274 @@
+/* ==========================================================================
+   BASE RESPONSIVE SYSTEM — Nông Dược HAI MiniApp
+   Mobile-First cascade phủ trọn mọi CSS Viewport không khoảng trống (fractional-DPR safe):
+   từ màn siêu nhỏ (< 360px), toàn bộ dải iPhone 6 Series → iPhone 18 Pro Max,
+   màn hình thấp (667px / 736px), xoay ngang, đến khung Desktop/Tablet (>= 520×560).
+
+   Lưu ý chuẩn CSS: `rem` trong `@media (...)` luôn tính trên 16px mặc định
+   trình duyệt (không phụ thuộc `:root { font-size }`):
+     - 360px  = 22.5rem     (iPhone 12 mini)
+     - 375px  = 23.4375rem  (iPhone 6/6s/7/8, X/XS/11 Pro/13 mini)
+     - 390px  = 24.375rem   (iPhone 12/13/14/16e/17e)
+     - 393px  = 24.5625rem  (iPhone 14 Pro/15/16 — mốc chuẩn thiết kế 1rem = 14px)
+     - 402px  = 25.125rem   (iPhone 16 Pro/17/17 Pro/18 Pro)
+     - 414px  = 25.875rem   (iPhone 6+/7+/8+, XR/11/XS Max/11 Pro Max)
+     - 420px  = 26.25rem    (iPhone Air)
+     - 428px  = 26.75rem    (iPhone 12/13 Pro Max, 14 Plus)
+     - 430px  = 26.875rem   (iPhone 14 Pro Max, 15+/15 Pro Max, 16+)
+     - 440px  = 27.5rem     (iPhone 16 Pro Max/17 Pro Max/18 Pro Max)
+     - 520px  = 32.5rem     (Desktop / Tablet stage)
+     - 500pxH = 31.25rem    (Mobile landscape short)
+     - 560pxH = 35rem       (Desktop stage min-height)
+     - 744pxH = 46.5rem     (Short portrait iPhone 6/7/8 667px & Plus 736px)
+     - 900pxH = 56.25rem    (Tall portrait Air / Max / Pro Max)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tầng chiều rộng Mobile-First (Zero-gap ascending cascade)
+   -------------------------------------------------------------------------- */
+
+/* Ultra-Compact mặc định (< 360px: iPhone SE 320px, màn ngoài Fold) */
+:root {
+  font-size: clamp(75%, 3.5625vw, 80.5%);
+  --page-px: 0.8571rem;
+  --page-pt: 0.7143rem;
+  --section-gap: 1.4286rem;
+  --grid-gap: 0.6429rem;
+  --card-pad: 0.9286rem;
+  --scroll-card-w: 10.4286rem;
+}
+
+/* Compact: >= 360px (iPhone 12 mini: 360 × 780) */
+@media (min-width: 22.5rem) {
+  :root {
+    font-size: 81.25%; /* 1rem = 13px */
+    --page-px: 1rem;
+    --page-pt: 0.7857rem;
+    --section-gap: 1.5rem;
+    --grid-gap: 0.7143rem;
+    --card-pad: 1rem;
+    --scroll-card-w: 11rem;
+  }
+}
+
+/* Small / Notch Compact: >= 375px (iPhone 6/6s/7/8 375×667; X/XS/11 Pro/13 mini 375×812) */
+@media (min-width: 23.4375rem) {
+  :root {
+    font-size: 84.375%; /* 1rem = 13.5px */
+    --page-px: 1.0714rem;
+    --page-pt: 0.8571rem;
+    --section-gap: 1.5714rem;
+    --grid-gap: 0.7857rem;
+    --card-pad: 1.0714rem;
+    --scroll-card-w: 11.4286rem;
+  }
+}
+
+/* Standard & Standard New: >= 390px (iPhone 12/13/14/16e/17e 390×844; 14 Pro/15/16 393×852) */
+@media (min-width: 24.375rem) {
+  :root {
+    font-size: 87.5%; /* 1rem = 14px — Mốc chuẩn thiết kế */
+    --page-px: 1.1429rem;
+    --section-gap: 1.7143rem;
+    --grid-gap: 0.8571rem;
+    --card-pad: 1.1429rem;
+    --scroll-card-w: 11.8571rem;
+  }
+}
+
+/* Pro 6.3": >= 402px (iPhone 16 Pro / 17 / 17 Pro / 18 Pro: 402 × 874) */
+@media (min-width: 25.125rem) {
+  :root {
+    font-size: 89.2857%; /* 1rem ≈ 14.29px */
+  }
+}
+
+/* Large & Air: >= 414px (iPhone Plus 414×736; XR/11/XS Max/11 Pro Max 414×896; Air 420×912) */
+@media (min-width: 25.875rem) {
+  :root {
+    font-size: 91.25%; /* 1rem = 14.6px */
+    --section-gap: 1.75rem;
+    --scroll-card-w: 12.1429rem;
+  }
+}
+
+/* Max & Max New: >= 428px (iPhone 12/13 Pro Max, 14 Plus 428×926; 14/15 Pro Max, 15/16 Plus 430×932) */
+@media (min-width: 26.75rem) {
+  :root {
+    font-size: 93.75%; /* 1rem = 15px */
+    --page-px: 1.2143rem;
+    --section-gap: 1.7857rem;
+    --grid-gap: 0.9286rem;
+    --scroll-card-w: 12.2857rem;
+  }
+}
+
+/* Pro Max 6.9" & Phablet: >= 440px (iPhone 16/17/18 Pro Max: 440 × 956 & phablet 440–519px) */
+@media (min-width: 27.5rem) {
+  :root {
+    font-size: 95.625%; /* 1rem = 15.3px */
+    --section-gap: 1.8571rem;
+    --card-pad: 1.2143rem;
+    --scroll-card-w: 12.4286rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Tầng chiều cao Mobile (Short 667px / 736px, Tall 912–956px, Landscape)
+   -------------------------------------------------------------------------- */
+
+/* Short Portrait iPhones: <= 744px height (iPhone 6/6s/7/8 375×667 & iPhone Plus 414×736) */
+@media (max-width: 32.499rem) and (max-height: 46.5rem) {
+  :root {
+    --header-h: 3.5714rem;
+    --bottom-h: 5.1429rem;
+    --page-pt: 0.6429rem;
+    --section-gap: 1.3571rem;
+    --hero-min-h: 13.7143rem;
+    --sheet-max-h: 90%;
+    --sheet-h-chat: 86%;
+    --sheet-h-notif: 84%;
+    --sheet-h-drawer: 88%;
+    --sheet-h-form: 91%;
+  }
+}
+
+/* Tall Portrait iPhones: >= 900px height (Air 912px, Max 926px, Max mới 932px, Pro Max mới 956px) */
+@media (max-width: 32.499rem) and (min-height: 56.25rem) {
+  :root {
+    --hero-min-h: 17.1429rem;
+    --sheet-max-h: 80%;
+    --sheet-h-chat: 74%;
+    --sheet-h-notif: 74%;
+    --sheet-h-drawer: 76%;
+    --sheet-h-form: 84%;
+  }
+}
+
+/* Mobile Landscape (VD: iPhone xoay ngang 667×375, 812×375, 844×390, 932×430, 956×440) */
+@media (min-width: 32.5rem) and (max-height: 34.999rem) {
+  :root {
+    font-size: 84.375%; /* 1rem = 13.5px */
+    --header-h: 3.3571rem;
+    --bottom-h: 4.8571rem;
+    --page-px: max(1.1429rem, var(--safe-left), var(--safe-right));
+    --page-pt: 0.5714rem;
+    --section-gap: 1.2857rem;
+    --hero-min-h: 12.1429rem;
+    --sheet-max-h: 94%;
+    --sheet-h-chat: 92%;
+    --sheet-h-notif: 92%;
+    --sheet-h-drawer: 92%;
+    --sheet-h-form: 94%;
+  }
+
+  .mobile-shell {
+    inline-size: min(100%, var(--app-landscape-max-w));
+    margin-inline: auto;
+  }
+
+  .bottom-nav {
+    inline-size: min(100%, var(--app-landscape-max-w));
+    margin-inline: auto;
+  }
+}
+
+/* Ultra-short Landscape (<= 500px height ở mọi độ rộng) */
+@media (max-height: 31.25rem) {
+  :root {
+    --header-h: 3.2857rem;
+    --bottom-h: 4.7143rem;
+    --sheet-max-h: 94%;
+    --sheet-h-chat: 92%;
+    --sheet-h-notif: 92%;
+    --sheet-h-drawer: 92%;
+    --sheet-h-form: 94%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Desktop / Tablet iPhone Stage (>= 520px width AND >= 560px height)
+   -------------------------------------------------------------------------- */
+@media (min-width: 32.5rem) and (min-height: 35rem) {
+  :root {
+    font-size: 87.5%; /* Khóa 1rem = 14px ổn định trong khung iPhone desktop */
+    --page-px: 1.1429rem;
+    --page-pt: 0.7143rem;
+    --page-pb: calc(var(--bottom-h) + 1.8571rem);
+    --section-gap: 1.7143rem;
+    --grid-gap: 0.8571rem;
+    --card-pad: 1.1429rem;
+    --scroll-card-w: 11.8571rem;
+    --hero-min-h: 16.4286rem;
+    --sheet-max-h: 82%;
+    --sheet-h-chat: 78%;
+    --sheet-h-notif: 76%;
+    --sheet-h-drawer: 80%;
+    --sheet-h-form: 86%;
+  }
+}
+
+/* Laptop / Desktop màn hình thấp (VD: 1366×768 hoặc chia đôi cửa sổ) */
+@media (min-width: 32.5rem) and (min-height: 35rem) and (max-height: 48rem) {
+  :root {
+    --stage-pad-y: 0.7143rem;
+    --shell-desktop-h: calc(100dvh - 1.4286rem);
+    --sheet-max-h: 86%;
+    --sheet-h-chat: 84%;
+    --sheet-h-notif: 82%;
+    --sheet-h-drawer: 84%;
+    --sheet-h-form: 88%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Base Responsive Utility Primitives (tái sử dụng trên mọi Page & Section)
+   -------------------------------------------------------------------------- */
+.r-container {
+  container-type: inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.r-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.r-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.r-grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--grid-gap);
+}
+
+.r-grid-2 > *,
+.r-grid-3 > *,
+.r-grid-auto > * {
+  min-inline-size: 0;
+}
+
+.r-bleed {
+  margin-inline: calc(-1 * var(--page-px));
+  padding-inline: var(--page-px);
+  scroll-padding-inline: var(--page-px);
+}
+
+@media (max-width: 22.499rem) {
+  .r-grid-2-collapse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Màn xoay ngang rộng: cho phép lưới 2 cột mặc định tận dụng chiều ngang tốt hơn */
+@media (min-width: 32.5rem) and (max-height: 34.999rem) {
+  .r-grid-landscape-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

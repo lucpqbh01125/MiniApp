@@ -3,6 +3,7 @@
  * khóa lưu LocalStorage, tài nguyên ảnh, thông tin cửa hàng và điều hướng tuyến trang.
  */
 import { ENV_CONFIG } from './env.constants'
+import { RESPONSIVE_BREAKPOINTS } from './responsive.constants'
 
 /** Mã ngôn ngữ được hỗ trợ */
 export const LOCALES = Object.freeze({
@@ -20,7 +21,7 @@ export const LOCALE_TAGS = Object.freeze({
 export const APP_CONFIG = Object.freeze({
   brandName: ENV_CONFIG.appName, // Tên thương hiệu hiển thị trên tiêu đề & chatbot
   defaultLocale: LOCALES.VI, // Ngôn ngữ mặc định khi mở app lần đầu
-  mobileMaxWidthPx: 430, // Chiều rộng khung mô phỏng điện thoại (px)
+  mobileMaxWidthPx: RESPONSIVE_BREAKPOINTS.proMaxMinPx, // Chiều rộng tối đa nhóm iPhone Pro Max (440px)
   toastDurationMs: 3600, // Thời gian hiển thị thông báo nổi toast (mili-giây)
   apiBaseUrl: ENV_CONFIG.apiBaseUrl, // Đường dẫn gốc API backend
   useMockApi: ENV_CONFIG.useMockApi, // Bật/tắt chế độ dữ liệu mô phỏng (mock)
@@ -79,7 +80,8 @@ export const UI_TIMING = Object.freeze({
   pullToRefreshDelayMs: 550, // Thời gian chạy hiệu ứng kéo để làm mới (ms)
   pullToRefreshThresholdPx: 64, // Quãng đường kéo tối thiểu để kích hoạt làm mới (px)
   scrollHeaderThresholdPx: 24, // Vị trí cuộn để đổi nền header trong suốt sang nổi (px)
-  desktopShellBreakpointPx: 520, // Điểm chuyển đổi khung desktop (.mobile-shell) sang mobile (px)
+  desktopShellBreakpointPx: RESPONSIVE_BREAKPOINTS.desktopShellMinWidthPx, // Điểm chuyển đổi khung desktop (.mobile-shell) sang mobile (520px)
+  desktopShellMinHeightPx: RESPONSIVE_BREAKPOINTS.desktopShellMinHeightPx, // Chiều cao tối thiểu khung desktop (560px) để không bật khung khi xoay ngang
   floatingDragTapThresholdPx: 5, // Ngưỡng dịch chuyển phân biệt chạm vs kéo đồng xu đọc tin (px)
   chatbotFabTapThresholdPx: 6, // Ngưỡng dịch chuyển phân biệt chạm vs kéo nút AI nổi (px)
 

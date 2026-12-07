@@ -1,15 +1,20 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { BaseButton, BaseCard, BaseIcon, BasePageHeader, BaseStarRating } from '@/components/base'
 import { useI18n } from '@/composables'
 import { LOYALTY_RULES, ROUTE_PATHS } from '@/constants'
 
-defineProps({
+const props = defineProps({
   stats: { type: Object, required: true },
   newProductId: { type: String, default: '' },
 })
 
 const { isVi, t } = useI18n()
+const safeAvg = computed(() => {
+  const numeric = Number(props.stats?.avg)
+  return Number.isFinite(numeric) ? numeric : 0
+})
+const safeBreakdown = computed(() => (Array.isArray(props.stats?.breakdown) ? props.stats.breakdown : []))
 const mounted = ref(false)
 let rafId = 0
 
@@ -35,13 +40,13 @@ onBeforeUnmount(() => {
     <!-- App Store Style Ratings Breakdown Card -->
     <BaseCard class="overall stagger-in" style="--i: 0">
       <div class="ov-left">
-        <b>{{ isVi ? stats.avg.toFixed(1).replace('.', ',') : stats.avg.toFixed(1) }}</b>
-        <BaseStarRating :value="stats.avg" small />
-        <small class="muted">{{ t('reviews.approvedCount', { count: stats.count }) }}</small>
+        <b>{{ isVi ? safeAvg.toFixed(1).replace('.', ',') : safeAvg.toFixed(1) }}</b>
+        <BaseStarRating :value="safeAvg" small />
+        <small class="muted">{{ t('reviews.approvedCount', { count: stats?.count ?? 0 }) }}</small>
       </div>
 
       <div class="ov-bars" aria-hidden="true">
-        <div v-for="row in stats.breakdown" :key="row.star" class="bar-row">
+        <div v-for="row in safeBreakdown" :key="row.star" class="bar-row">
           <span class="b-lbl">{{ row.star }} ★</span>
           <span class="b-track">
             <span class="b-fill" :style="{ width: mounted ? `${row.percent}%` : '0%' }"></span>
@@ -70,11 +75,11 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .overall {
-  padding: 1.1429rem;
+  padding: var(--card-pad);
   border-radius: 1.5714rem;
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1.2857rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
   align-items: center;
 }
 .ov-left {

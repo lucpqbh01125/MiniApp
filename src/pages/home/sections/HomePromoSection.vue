@@ -27,7 +27,7 @@ const { t } = useI18n()
 <style scoped>
 .bento {
   display: grid;
-  grid-template-columns: 1fr 7.4286rem;
+  grid-template-columns: minmax(0, 1fr) clamp(6.25rem, 28%, 7.4286rem);
   gap: 0.7143rem;
 }
 .bento-main, .bento-side {

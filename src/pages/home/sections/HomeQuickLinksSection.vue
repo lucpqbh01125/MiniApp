@@ -26,7 +26,7 @@ const TONES = ['lg-emerald', 'lg-amber', 'lg-sky', 'lg-gold', 'lg-rose', 'lg-tea
 </template>
 
 <style scoped>
-.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7143rem; }
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); }
 .q-tile {
   display: grid;
   justify-items: center;

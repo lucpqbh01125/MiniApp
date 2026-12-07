@@ -31,7 +31,8 @@ const SHOWCASE_ORDER = [
 ]
 
 const showcaseList = computed(() => {
-  const allProducts = productService.getAll()
+  const rawProducts = productService.getAll()
+  const allProducts = Array.isArray(rawProducts) ? rawProducts : []
   const byId = new Map(allProducts.map((product) => [product.id, product]))
   const ordered = SHOWCASE_ORDER.map((id) => byId.get(id)).filter(Boolean)
   const remaining = allProducts.filter((product) => !SHOWCASE_ORDER.includes(product.id))
@@ -283,7 +284,7 @@ onBeforeUnmount(() => {
 
 .st-main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 9.7143rem;
+  grid-template-columns: minmax(0, 1fr) clamp(7.25rem, 36%, 9.7143rem);
   align-items: center;
   gap: 0.7143rem;
   min-block-size: 11.4286rem;
@@ -315,11 +316,13 @@ onBeforeUnmount(() => {
 
 .st-title {
   margin: 0;
-  font-size: 1.28rem;
+  font-size: clamp(1.06rem, 3.8vw, 1.28rem);
   font-weight: 860;
   line-height: 1.14;
   letter-spacing: -.025em;
   color: var(--c-white);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -369,11 +372,13 @@ onBeforeUnmount(() => {
   justify-items: center;
   align-content: center;
   gap: 0.4286rem;
+  min-inline-size: 0;
 }
 .pedestal-stage {
   position: relative;
-  inline-size: 9.5714rem;
-  block-size: 9rem;
+  inline-size: 100%;
+  max-inline-size: 9.5714rem;
+  aspect-ratio: 9.5714 / 9;
   display: grid;
   place-items: center;
   perspective: 54.2857rem;
@@ -410,8 +415,8 @@ onBeforeUnmount(() => {
 .prod-3d-slot {
   position: relative;
   z-index: 2;
-  inline-size: 9.2857rem;
-  block-size: 8.8571rem;
+  inline-size: 97%;
+  block-size: 97%;
 }
 .prod-3d-layer {
   position: absolute;

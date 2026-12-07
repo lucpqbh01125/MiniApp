@@ -19,6 +19,7 @@ const draft = ref('')
 const pickerMsgId = ref(null)
 const poppingKey = ref('')
 let popTimer = null
+let isUnmounted = false
 
 function openChat() {
   chatbotState.open = true
@@ -102,16 +103,19 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  isUnmounted = true
   clearTimeout(popTimer)
   popTimer = null
 })
 
 async function submitText(text) {
-  const trimmedText = String(text ?? draft.value).trim()
+  const rawText = typeof text === 'string' ? text : draft.value
+  const trimmedText = String(rawText ?? '').trim()
   if (!trimmedText || chatbotState.typing) return
   draft.value = ''
   pickerMsgId.value = null
   const chatbotService = await loadChatbotService()
+  if (isUnmounted) return
   await chatbotService.send(trimmedText)
 }
 
@@ -122,6 +126,7 @@ function onActionClick(destinationPath) {
 
 async function onReset() {
   const chatbotService = await loadChatbotService()
+  if (isUnmounted) return
   chatbotService.reset()
   pickerMsgId.value = null
   notify(t('chatbot.resetToast'))
@@ -254,8 +259,8 @@ async function onReset() {
 <style scoped>
 .chat-fab {
   position: fixed;
-  inset-inline-end: 1rem;
-  inset-block-end: calc(var(--bottom-h) + env(safe-area-inset-bottom, 0) + 1rem);
+  inset-inline-end: max(var(--page-px), var(--safe-right));
+  inset-block-end: calc(var(--bottom-h) + var(--safe-bottom) + 1rem);
   z-index: 46;
   inline-size: 3.5714rem;
   block-size: 3.5714rem;
@@ -281,7 +286,7 @@ async function onReset() {
 .chat-fab:hover:not(.dragging) { transform: translateY(-0.1429rem) scale(1.05); }
 .chat-fab:active:not(.dragging) { transform: scale(.92); }
 
-@media (min-width: 32.5rem) {
+@media (min-width: 32.5rem) and (min-height: 35rem) {
   .chat-fab {
     position: absolute;
     inset-inline-end: 1.5714rem;
@@ -356,9 +361,9 @@ async function onReset() {
 }
 
 .chat-panel {
-  block-size: 78%;
-  min-block-size: 78%;
-  max-block-size: 78%;
+  block-size: var(--sheet-h-chat);
+  min-block-size: var(--sheet-h-chat);
+  max-block-size: var(--sheet-h-chat);
 }
 .chat-head {
   display: flex;

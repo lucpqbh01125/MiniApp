@@ -38,7 +38,7 @@ const shortName = computed(() => getShortName(memberState.user.name))
   position: relative;
   border-radius: 1.7143rem;
   overflow: hidden;
-  min-block-size: 16.4286rem;
+  min-block-size: var(--hero-min-h);
   display: grid;
   color: var(--c-white);
   isolation: isolate;

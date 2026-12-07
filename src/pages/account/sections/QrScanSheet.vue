@@ -118,7 +118,8 @@ async function startCamera() {
 }
 
 function submitCode(codeValue) {
-  const claimResult = memberService.claimReferralCode(codeValue ?? manualCode.value)
+  const rawCode = typeof codeValue === 'string' ? codeValue : manualCode.value
+  const claimResult = memberService.claimReferralCode(rawCode)
   if (claimResult.ok) {
     notify(
       isVi.value
@@ -215,7 +216,7 @@ onBeforeUnmount(stopCamera)
 </template>
 
 <style scoped>
-.scan-panel { max-block-size: 86%; }
+.scan-panel { max-block-size: var(--sheet-h-form); }
 .s-head { display: flex; align-items: center; justify-content: space-between; padding: 0.4286rem 1rem 0.5714rem 1.2857rem; border-block-end: 0.0714rem solid var(--line); }
 .s-head h2 { font-size: 1.2rem; font-weight: 800; }
 .s-body { flex: 1; overflow-y: auto; padding: 1rem 1.2857rem 1.4286rem; display: grid; gap: 1rem; }
@@ -230,7 +231,7 @@ onBeforeUnmount(stopCamera)
   display: grid;
   place-items: center;
 }
-.cam-video { inline-size: 100%; block-size: 15rem; object-fit: cover; }
+.cam-video { inline-size: 100%; block-size: clamp(10.5rem, 24dvh, 15rem); object-fit: cover; }
 .cam-idle { padding: 1.2857rem; display: grid; justify-items: center; gap: 0.5714rem; text-align: center; }
 .cam-idle p { margin: 0; max-inline-size: 17.1429rem; }
 .stop-cam {

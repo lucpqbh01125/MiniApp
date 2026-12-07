@@ -13,6 +13,7 @@ import {
   useNewsAutoPublisher,
   useNotificationSimulator,
   usePullToRefresh,
+  useResponsive,
   useRouteTransition,
   useSmartPolling,
   useSwipeBack,
@@ -22,6 +23,7 @@ import { APP_CONFIG, APP_LIMITS, ROUTE_PATHS, UI_TIMING } from '@/constants'
 import { wait } from '@/services/http.client'
 import { notificationService } from '@/services/notification.service'
 import { chatbotState, notificationState, unreadNotificationCount } from '@/stores'
+import { pxToRem } from '@/utils'
 
 const NotificationSheet = defineAsyncComponent(() => import('@/components/domain/NotificationSheet.vue'))
 const AppDrawer = defineAsyncComponent(() => import('@/components/layout/AppDrawer.vue'))
@@ -53,6 +55,7 @@ useNotificationSimulator()
 useChatbotProactive()
 useNewsAutoPublisher()
 useDesktopTouchParity()
+useResponsive()
 
 watch(notifOpen, (val) => {
   notificationState.sheetOpen = val
@@ -201,7 +204,7 @@ watch(
         <div
           v-if="pullDistance > 0 || refreshing"
           class="ptr-indicator"
-          :style="{ blockSize: `${(pullDistance / 14).toFixed(4)}rem` }"
+          :style="{ blockSize: pxToRem(pullDistance) }"
           role="status"
           aria-live="polite"
         >
@@ -241,7 +244,7 @@ watch(
     <div
       v-if="swipeProgress > 0.08"
       class="swipe-edge-pill"
-      :style="{ opacity: swipeProgress, transform: `translateX(${((swipeProgress * 18) / 14).toFixed(4)}rem)` }"
+      :style="{ opacity: swipeProgress, transform: `translateX(${pxToRem(swipeProgress * 18)})` }"
       aria-hidden="true"
     >
       <BaseIcon name="back" :size="18" />

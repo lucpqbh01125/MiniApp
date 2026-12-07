@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useEscapeKey, useI18n, useMobileShell, useToast } from '@/composables'
 import { APP_LIMITS } from '@/constants'
@@ -20,17 +20,22 @@ const form = reactive({
   avatar: '',
 })
 const uploading = ref(false)
+let isUnmounted = false
 const { mountedShell } = useMobileShell()
 const bioLength = computed(() => (form.bio || '').length)
 
 useEscapeKey(() => props.open, () => emit('close'))
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
 
 watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
       form.name = memberState.user.name
-      form.age = memberState.user.age || ''
+      form.age = memberState.user.age ?? ''
       form.bio = memberState.user.bio || ''
       form.avatar = memberState.user.avatar || ''
     }
@@ -43,16 +48,20 @@ async function onAvatarPick(changeEvent) {
   if (!selectedFile) return
   uploading.value = true
   try {
-    form.avatar = await compressAvatarFile(
+    const compressed = await compressAvatarFile(
       selectedFile,
       APP_LIMITS.avatarMaxDimensionPx,
       APP_LIMITS.avatarCompressionQuality,
     )
+    if (isUnmounted) return
+    form.avatar = compressed
     notify(isVi.value ? 'Đã tải ảnh đại diện mới.' : 'Avatar updated.')
   } catch {
-    notify(isVi.value ? 'Không đọc được ảnh, hãy chọn ảnh JPG/PNG.' : 'Could not load image.', 'error')
+    if (!isUnmounted) {
+      notify(isVi.value ? 'Không đọc được ảnh, hãy chọn ảnh JPG/PNG.' : 'Could not load image.', 'error')
+    }
   } finally {
-    uploading.value = false
+    if (!isUnmounted) uploading.value = false
     changeEvent.target.value = ''
   }
 }
@@ -193,7 +202,7 @@ function save() {
 
 <style scoped>
 .edit-panel {
-  max-block-size: 86%;
+  max-block-size: var(--sheet-h-form);
 }
 .e-head {
   display: flex;

@@ -79,9 +79,9 @@ useEscapeKey(() => props.open, () => emit('close'))
 
 <style scoped>
 .d-panel {
-  block-size: 80%;
-  min-block-size: 80%;
-  max-block-size: 80%;
+  block-size: var(--sheet-h-drawer);
+  min-block-size: var(--sheet-h-drawer);
+  max-block-size: var(--sheet-h-drawer);
 }
 .d-head {
   display: flex;

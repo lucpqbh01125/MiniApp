@@ -123,24 +123,25 @@ const headerSubtitle = computed(() => {
     inset 0 -0.0714rem 0 var(--c-forest-a6-16),
     0 0.5714rem 1.7143rem var(--c-forest-a6-16);
 }
-@media (min-width: 32.5rem) {
+@media (min-width: 32.5rem) and (min-height: 35rem) {
   .topbar { inset-block-start: 3.1429rem; }
 }
 .topbar-inner {
   block-size: var(--header-h);
   display: flex;
   align-items: center;
-  gap: 0.6429rem;
-  padding-inline: max(1rem, env(safe-area-inset-left, 0)) max(1rem, env(safe-area-inset-right, 0));
+  gap: 0.5714rem;
+  padding-inline: max(var(--page-px), var(--safe-left)) max(var(--page-px), var(--safe-right));
 }
 
 /* ---------- Brand Lockup ---------- */
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.6429rem;
+  gap: 0.5714rem;
   color: var(--ink);
   text-decoration: none;
+  flex: 1 1 auto;
   min-inline-size: 0;
   transition: transform .16s var(--spring-bounce);
 }

@@ -107,20 +107,24 @@ const { isVi, t } = useI18n()
   z-index: 1;
   margin-block-start: 0.5714rem;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4286rem;
 }
 .cr-steps span {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3571rem;
-  padding: 0.5rem 0.4286rem;
+  gap: 0.2857rem;
+  min-inline-size: 0;
+  padding: 0.4643rem 0.3571rem;
   border-radius: 0.8571rem;
   background: var(--c-white-a11);
   border: 0.0714rem solid var(--c-white-a14);
-  font-size: 0.8rem;
+  font-size: 0.7857rem;
   font-weight: 680;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .cr-steps b {
   inline-size: 1.2143rem;

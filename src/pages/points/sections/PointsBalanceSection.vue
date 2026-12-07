@@ -16,8 +16,10 @@ import { calcTierProgressPercent } from '@/utils'
 const { isVi, t } = useI18n()
 const { fmtNumber } = useFormat()
 
+const safeLedger = computed(() => (Array.isArray(memberState.ledger) ? memberState.ledger : []))
+
 const usedTotal = computed(() =>
-  -memberState.ledger
+  -safeLedger.value
     .filter((entry) => entry.type === LEDGER_TYPES.REDEEM)
     .reduce((sum, entry) => sum + entry.points, 0),
 )
@@ -28,7 +30,7 @@ const animEarned = useCountUp(() => earnedPoints.value, UI_TIMING.countUpEarnedD
 const animUsed = useCountUp(() => usedTotal.value, UI_TIMING.countUpUsedDurationMs)
 
 const latestEarn = computed(() => {
-  const earnEntries = memberState.ledger.filter((ledgerEntry) => ledgerEntry.points > 0)
+  const earnEntries = safeLedger.value.filter((ledgerEntry) => ledgerEntry.points > 0)
   return earnEntries.length ? earnEntries[earnEntries.length - 1].points : 0
 })
 
@@ -290,7 +292,7 @@ watch(tierPct, (val) => {
 }
 .wp-num {
   margin: 0;
-  font-size: 2.8571rem;
+  font-size: clamp(2.2rem, 7.6vw, 2.8571rem);
   font-weight: 870;
   letter-spacing: -.045em;
   line-height: 1;
@@ -372,7 +374,8 @@ watch(tierPct, (val) => {
 .wp-stat {
   display: grid;
   gap: 0.2143rem;
-  padding: 0.6429rem 0.7143rem;
+  min-inline-size: 0;
+  padding: 0.6429rem 0.5714rem;
   border-radius: 1.0714rem;
   background: var(--c-white-a10);
   border: 0.0714rem solid var(--c-white-a16);
@@ -382,11 +385,14 @@ watch(tierPct, (val) => {
 .ws-lbl {
   display: inline-flex;
   align-items: center;
-  gap: 0.3571rem;
+  gap: 0.2857rem;
+  min-inline-size: 0;
   font-size: 0.7314rem;
   font-weight: 640;
   color: var(--c-white-a78);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ws-dot {
   inline-size: 0.4286rem;

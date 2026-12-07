@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useI18n } from '@/composables'
 import { loadChatbotService } from '@/services/chatbot.loader'
@@ -13,8 +13,9 @@ const props = defineProps({
 const { isVi, t } = useI18n()
 
 // Highlight top 2 key specs as iOS Bento tiles, rest in sleek iOS Inset Grouped rows
-const bentoSpecs = computed(() => (props.specs || []).slice(0, 2))
-const detailSpecs = computed(() => (props.specs || []).slice(2))
+const safeSpecs = computed(() => (Array.isArray(props.specs) ? props.specs : []))
+const bentoSpecs = computed(() => safeSpecs.value.slice(0, 2))
+const detailSpecs = computed(() => safeSpecs.value.slice(2))
 
 // Interactive iOS Segmented Control for Agronomy Guide
 const activeTab = ref('usage')
@@ -33,10 +34,18 @@ function specIcon(key) {
   return 'clipboard'
 }
 
+let isUnmounted = false
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
 async function askAiMore() {
-  if (!props.product) return
+  const targetProduct = props.product
+  if (!targetProduct) return
   const svc = await loadChatbotService()
-  svc.askAboutProduct(props.product)
+  if (isUnmounted) return
+  svc.askAboutProduct(targetProduct)
 }
 </script>
 
@@ -304,7 +313,7 @@ async function askAiMore() {
 }
 .ios-row {
   display: grid;
-  grid-template-columns: 6.2857rem minmax(0, 1fr);
+  grid-template-columns: minmax(5.2rem, 6.2857rem) minmax(0, 1fr);
   align-items: baseline;
   gap: 0.7143rem;
   padding: 0.7143rem 0.8571rem;
@@ -362,15 +371,18 @@ async function askAiMore() {
   align-items: center;
   justify-content: center;
   gap: 0.3571rem;
+  min-inline-size: 0;
   min-block-size: 2.4286rem;
-  padding: 0.3571rem 0.4286rem;
+  padding: 0.3571rem 0.3571rem;
   border-radius: 0.7857rem;
   border: 0;
   background: transparent;
   color: var(--ink-2);
-  font-size: 0.8571rem;
+  font-size: 0.8457rem;
   font-weight: 720;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   transition: background .2s ease, color .2s ease, box-shadow .2s ease, transform .14s ease;
 }

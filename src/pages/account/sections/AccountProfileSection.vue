@@ -19,7 +19,9 @@ const { fmtDate, fmtNumber, maskPhone } = useFormat()
 const userInitial = computed(() => getShortName(memberState.user.name)[0] || 'A')
 const animPoints = useCountUp(() => availablePoints.value, UI_TIMING.countUpDefaultDurationMs)
 const recentActivityItems = computed(() =>
-  memberState.recentActivities.slice(0, APP_LIMITS.recentActivitiesPreviewCount),
+  Array.isArray(memberState.recentActivities)
+    ? memberState.recentActivities.slice(0, APP_LIMITS.recentActivitiesPreviewCount)
+    : [],
 )
 
 function activityMeta(text) {
@@ -272,7 +274,7 @@ function activityMeta(text) {
 .kpi-sky small { color: var(--c-sky-6); }
 
 .qr-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5714rem; min-inline-size: 0; }
-.qr-btn { border-radius: 1.0714rem; min-inline-size: 0; padding-inline: 0.7143rem; font-size: 0.9371rem; white-space: nowrap; }
+.qr-btn { border-radius: 1.0714rem; min-inline-size: 0; padding-inline: 0.5714rem; font-size: 0.9143rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .recent-box {
   padding: 0.9286rem;

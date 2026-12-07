@@ -85,8 +85,38 @@
 
   --target-size: 1.7143rem;
   --app-max-w: 28.0714rem;
+  --app-landscape-max-w: 44rem;
   --header-h: 3.8571rem;
   --bottom-h: 5.5714rem;
+
+  /* Safe-area insets (Notch / Dynamic Island / Home Indicator) */
+  --safe-top: env(safe-area-inset-top, 0rem);
+  --safe-bottom: env(safe-area-inset-bottom, 0rem);
+  --safe-left: env(safe-area-inset-left, 0rem);
+  --safe-right: env(safe-area-inset-right, 0rem);
+
+  /* Base Responsive Layout & Surface Tokens (overridden per viewport tier in responsive.css) */
+  --page-px: 1.1429rem;
+  --page-pt: 0.8571rem;
+  --page-pb: calc(var(--bottom-h) + var(--safe-bottom) + 1.8571rem);
+  --section-gap: 1.7143rem;
+  --grid-gap: 0.8571rem;
+  --card-pad: 1.1429rem;
+  --scroll-card-w: 11.8571rem;
+  --hero-min-h: 16.4286rem;
+
+  /* Bottom Sheet Adaptive Heights */
+  --sheet-max-h: 82%;
+  --sheet-h-chat: 78%;
+  --sheet-h-notif: 76%;
+  --sheet-h-drawer: 80%;
+  --sheet-h-form: 86%;
+
+  /* Desktop iPhone Mockup Stage Tokens */
+  --stage-pad-y: 1.4286rem;
+  --stage-pad-x: 1.1429rem;
+  --shell-desktop-w: calc(var(--app-max-w) + 1.5714rem);
+  --shell-desktop-h: min(62.4286rem, calc(100dvh - 2.5714rem));
 
   /* Unified 2026 Fluid Typography Scale */
   --fs-xs: 0.8229rem;
@@ -98,7 +128,6 @@
   --fs-hero: 2.1486rem;
 
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
-  font-size: 87.5%;
   color: var(--ink);
   background: var(--bg);
   line-height: 1.48;
@@ -115,6 +144,6 @@
 }
 
 
-/* Base rem scale: 1rem = 14px (87.5% of browser 16px default); body renders at 16px visual baseline */
-html { font-size: 87.5%; }
+/* Base rem scale: 1rem = 14px (87.5% of browser 16px default) at 390–401px baseline; scaled adaptively in responsive.css */
+:root { font-size: 87.5%; }
 body { font-size: 1.1429rem; }

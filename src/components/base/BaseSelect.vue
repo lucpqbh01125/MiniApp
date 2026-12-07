@@ -15,8 +15,10 @@ const props = defineProps({
 const open = ref(false)
 const rootEl = ref(null)
 
+const safeOptions = computed(() => (Array.isArray(props.options) ? props.options : []))
+
 const currentLabel = computed(() => {
-  const found = props.options.find((opt) => opt.value === model.value)
+  const found = safeOptions.value.find((opt) => opt.value === model.value)
   return found ? found.label : props.placeholder
 })
 
@@ -75,7 +77,7 @@ onBeforeUnmount(() => {
         :class="{ 'align-end': align === 'end' }"
         :aria-label="ariaLabel"
       >
-        <li v-for="opt in options" :key="String(opt.value)" role="none">
+        <li v-for="opt in safeOptions" :key="String(opt.value)" role="none">
           <button
             type="button"
             role="option"
@@ -147,8 +149,8 @@ onBeforeUnmount(() => {
   inset-inline-start: 0;
   z-index: 60;
   min-inline-size: 100%;
-  max-inline-size: 20rem;
-  max-block-size: 18rem;
+  max-inline-size: min(20rem, calc(100vw - 2 * var(--page-px)));
+  max-block-size: min(18rem, 48dvh);
   overflow-y: auto;
   list-style: none;
   margin: 0;

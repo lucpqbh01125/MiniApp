@@ -51,12 +51,12 @@ const activeIndex = computed(() =>
   pointer-events: none;
   padding:
     0.4286rem
-    max(0.8571rem, env(safe-area-inset-right, 0))
-    max(0.7143rem, env(safe-area-inset-bottom, 0))
-    max(0.8571rem, env(safe-area-inset-left, 0));
+    max(0.8571rem, var(--safe-right))
+    max(0.7143rem, var(--safe-bottom))
+    max(0.8571rem, var(--safe-left));
   background: linear-gradient(180deg, transparent 0%, var(--c-emerald-a82-46) 44%, var(--bg) 86%);
 }
-@media (min-width: 32.5rem) {
+@media (min-width: 32.5rem) and (min-height: 35rem) {
   .bottom-nav {
     position: sticky;
     inset-block-end: 0;
@@ -156,7 +156,7 @@ const activeIndex = computed(() =>
 }
 
 .home-indicator { display: none; }
-@media (min-width: 32.5rem) {
+@media (min-width: 32.5rem) and (min-height: 35rem) {
   .home-indicator {
     display: block;
     inline-size: 9.2857rem;
@@ -165,6 +165,18 @@ const activeIndex = computed(() =>
     background: var(--ink);
     opacity: .2;
     margin: 0.5rem auto 0;
+  }
+}
+@media (max-width: 23.375rem) {
+  .dock-tab {
+    font-size: 0.6857rem;
+    min-block-size: 3.1429rem;
+  }
+}
+@media (max-height: 46.5rem) and (max-width: 32.499rem), (max-height: 34.999rem) {
+  .dock-tab {
+    min-block-size: 3rem;
+    padding-block: 0.2143rem;
   }
 }
 </style>
