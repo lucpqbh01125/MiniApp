@@ -12,8 +12,8 @@ const { isVi } = useI18n()
 
 const SHOWCASE_INTERVAL_MS = UI_TIMING.showcaseCarouselIntervalMs
 const SHOWCASE_ORDER = [
-  'huu-co-a',
-  'npk-16',
+  'hat-giong-dua-leo',
+  'rau-an-la',
   'canxi-bo-sua',
   'kali-trang',
   'amino-kich-re',
@@ -24,8 +24,8 @@ const SHOWCASE_ORDER = [
   'phong-nam',
   'tru-ray',
   'dau-khoang-sinh-hoc',
-  'hat-giong-dua-leo',
-  'rau-an-la',
+  'huu-co-a',
+  'npk-16',
   'binh-xit',
   'keo-cat-canh',
 ]
