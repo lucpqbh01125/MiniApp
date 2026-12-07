@@ -328,10 +328,10 @@ watch(tierPct, (val) => {
   position: relative;
   inline-size: 4.5714rem;
   block-size: 4.5714rem;
-  display: grid;
-  place-items: center;
+  flex: none;
 }
 .dial-svg {
+  display: block;
   inline-size: 100%;
   block-size: 100%;
   transform: rotate(-90deg);
@@ -352,8 +352,14 @@ watch(tierPct, (val) => {
 }
 .dial-pct {
   position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 0.96rem;
   font-weight: 850;
+  line-height: 1;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--c-white);
   letter-spacing: -.02em;
@@ -416,16 +422,21 @@ watch(tierPct, (val) => {
 /* Pill Actions */
 .wp-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5714rem;
 }
 .wp-btn-gold {
   background: linear-gradient(135deg, var(--c-gold-4), var(--c-gold-7)) !important;
   color: var(--c-amber-10) !important;
   border-radius: 71.3571rem;
+  min-inline-size: 0;
   min-block-size: 2.9286rem;
+  padding-inline: 0.6429rem;
   font-weight: 820;
   font-size: 0.9143rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   box-shadow: 0 0.5714rem 1.2857rem var(--c-amber-a30-7) !important;
 }
 .wp-btn-glass {
@@ -433,7 +444,9 @@ watch(tierPct, (val) => {
   align-items: center;
   justify-content: center;
   gap: 0.4286rem;
+  min-inline-size: 0;
   min-block-size: 2.9286rem;
+  padding-inline: 0.6429rem;
   border-radius: 71.3571rem;
   background: var(--c-white-a14);
   border: 0.0714rem solid var(--c-white-a26);
@@ -441,9 +454,20 @@ watch(tierPct, (val) => {
   text-decoration: none;
   font-size: 0.9143rem;
   font-weight: 760;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   backdrop-filter: blur(0.7143rem);
   -webkit-backdrop-filter: blur(0.7143rem);
   transition: transform .15s var(--spring-bounce), background .15s;
 }
 .wp-btn-glass:active { transform: scale(.96); }
+
+@media (max-width: 22.499rem) {
+  .wp-btn-gold,
+  .wp-btn-glass {
+    font-size: 0.8229rem;
+    padding-inline: 0.4286rem;
+  }
+}
 </style>

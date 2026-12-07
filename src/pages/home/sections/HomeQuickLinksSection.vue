@@ -31,6 +31,7 @@ const TONES = ['lg-emerald', 'lg-amber', 'lg-sky', 'lg-gold', 'lg-rose', 'lg-tea
   display: grid;
   justify-items: center;
   gap: 0.5714rem;
+  min-inline-size: 0;
   padding: 0.9286rem 0.4286rem 0.7857rem;
   background: var(--card);
   border: 0.0714rem solid var(--line);
@@ -49,4 +50,11 @@ const TONES = ['lg-emerald', 'lg-amber', 'lg-sky', 'lg-gold', 'lg-rose', 'lg-tea
 }
 .q-tile:active { transform: scale(.95); }
 .q-tile:hover .lg-ico { transform: scale(1.07); }
+
+@media (max-width: 22.499rem) {
+  .q-tile {
+    padding: 0.7857rem 0.2857rem 0.6429rem;
+    font-size: 0.8114rem;
+  }
+}
 </style>

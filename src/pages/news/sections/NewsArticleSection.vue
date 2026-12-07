@@ -234,7 +234,9 @@ function onShare() {
   display: inline-flex;
   align-items: center;
   gap: 0.4286rem;
-  padding: 0.5714rem 1rem;
+  min-inline-size: auto;
+  min-block-size: 2.5714rem;
+  padding: 0.4286rem 0.9286rem;
   border-radius: 71.3571rem;
   border: 0.0714rem solid var(--line);
   background: var(--card);
@@ -299,8 +301,7 @@ function onShare() {
 }
 
 .coin-svg {
-  position: absolute;
-  inset: 0;
+  display: block;
   inline-size: 100%;
   block-size: 100%;
   transform: rotate(-90deg);
@@ -325,12 +326,16 @@ function onShare() {
 }
 
 .coin-core {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
   gap: 0.0714rem;
+  text-align: center;
 }
 .coin-gold { color: var(--c-amber-8); }
 .coin-sec {

@@ -67,4 +67,13 @@ const shortName = computed(() => getShortName(memberState.user.name))
   backdrop-filter: blur(0.5714rem);
 }
 .cta-glass:hover { background: var(--c-white-a24); }
+
+@media (max-width: 22.499rem) {
+  .hero-copy {
+    padding: 1.1429rem 1rem 2.7143rem;
+  }
+  .hero-cta {
+    gap: 0.4286rem;
+  }
+}
 </style>

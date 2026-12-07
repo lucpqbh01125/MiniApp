@@ -286,6 +286,18 @@ async function onReset() {
 .chat-fab:hover:not(.dragging) { transform: translateY(-0.1429rem) scale(1.05); }
 .chat-fab:active:not(.dragging) { transform: scale(.92); }
 
+@media (max-width: 23.4375rem), (max-width: 32.499rem) and (max-height: 46.5rem) {
+  .chat-fab {
+    inline-size: 3.1429rem;
+    block-size: 3.1429rem;
+    min-inline-size: 3.1429rem;
+    min-block-size: 3.1429rem;
+    padding: 0.3571rem;
+    inset-inline-end: max(0.5714rem, var(--safe-right));
+    inset-block-end: calc(var(--bottom-h) + var(--safe-bottom) + 0.4286rem);
+  }
+}
+
 @media (min-width: 32.5rem) and (min-height: 35rem) {
   .chat-fab {
     position: absolute;

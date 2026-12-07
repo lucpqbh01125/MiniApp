@@ -1,6 +1,31 @@
 import { handleChatRequest, handleHealthRequest } from './handlers/chat.handler.js'
 import { jsonResponse } from './utils/http.js'
 
+const ASSET_MIME_OVERRIDES = [
+  { pattern: /\.m?js$/i, contentType: 'text/javascript; charset=utf-8' },
+  { pattern: /\.css$/i, contentType: 'text/css; charset=utf-8' },
+]
+
+function ensureAssetContentType(pathname, response) {
+  if (!response.ok) return response
+
+  const currentType = (response.headers.get('content-type') || '').toLowerCase()
+  if (currentType && !currentType.includes('application/octet-stream')) {
+    return response
+  }
+
+  const matched = ASSET_MIME_OVERRIDES.find(({ pattern }) => pattern.test(pathname))
+  if (!matched) return response
+
+  const headers = new Headers(response.headers)
+  headers.set('Content-Type', matched.contentType)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 /**
  * Entrypoint mỏng cho Cloudflare Worker:
  * Chỉ chịu trách nhiệm định tuyến API và chuyển tiếp tài nguyên tĩnh (SPA Assets).
@@ -19,7 +44,8 @@ export default {
       }
 
       if (env.ASSETS) {
-        return await env.ASSETS.fetch(request)
+        const assetResponse = await env.ASSETS.fetch(request)
+        return ensureAssetContentType(pathname, assetResponse)
       }
 
       return jsonResponse({ error: 'Not Found' }, 404)

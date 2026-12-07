@@ -118,11 +118,12 @@ function getStatusMeta(status) {
 .p-foot {
   padding: 0.5714rem 1.0714rem 1rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.7143rem;
 }
-.p-code-box { display: grid; gap: 0.2143rem; }
+.p-code-box { display: grid; gap: 0.2143rem; min-inline-size: 0; }
 .code-pill {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.8686rem;

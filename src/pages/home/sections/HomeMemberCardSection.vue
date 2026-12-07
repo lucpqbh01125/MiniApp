@@ -83,19 +83,15 @@ function onQuickCheckin() {
 
       <div class="pass-right">
         <div class="ring-wrap" :aria-label="`${progress}%`">
-          <svg width="56" height="56" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4.5" />
+          <svg class="ring-svg" viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="22" class="ring-track" />
             <circle
               cx="28"
               cy="28"
               r="22"
-              fill="none"
-              stroke="#FEF08A"
-              stroke-width="4.5"
-              stroke-linecap="round"
+              class="ring-arc"
               :stroke-dasharray="ringCircumference"
               :stroke-dashoffset="ringOffset"
-              transform="rotate(-90 28 28)"
             />
           </svg>
           <span class="ring-val">{{ progress }}%</span>
@@ -226,10 +222,38 @@ function onQuickCheckin() {
 }
 
 .pass-right { display: grid; justify-items: center; gap: 0.2143rem; flex: none; }
-.ring-wrap { position: relative; inline-size: 4rem; block-size: 4rem; display: grid; place-items: center; }
-.ring-wrap svg { position: absolute; inset: 0; }
-.ring-val { font-size: 0.8rem; font-weight: 820; color: var(--c-white); font-variant-numeric: tabular-nums; }
-.m-cta { display: inline-flex; align-items: center; gap: 0.0714rem; font-weight: 720; font-size: 0.8rem; color: var(--c-emerald-4); }
+.ring-wrap { position: relative; inline-size: 4rem; block-size: 4rem; flex: none; }
+.ring-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.ring-track {
+  fill: none;
+  stroke: var(--c-white-a18);
+  stroke-width: 4.5;
+}
+.ring-arc {
+  fill: none;
+  stroke: var(--c-gold-4);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.ring-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7857rem;
+  font-weight: 820;
+  line-height: 1;
+  text-align: center;
+  color: var(--c-white);
+  font-variant-numeric: tabular-nums;
+}
+.m-cta { display: inline-flex; align-items: center; gap: 0.0714rem; font-weight: 720; font-size: 0.8rem; color: var(--c-emerald-4); white-space: nowrap; }
 
 /* Bottom Glass Action Strip */
 .wp-strip {
@@ -247,6 +271,7 @@ function onQuickCheckin() {
   align-items: center;
   justify-content: center;
   gap: 0.2857rem;
+  min-inline-size: 0;
   min-block-size: 2.1429rem;
   padding: 0.2857rem 0.6429rem;
   border-radius: 0.8571rem;
@@ -272,5 +297,23 @@ function onQuickCheckin() {
   border-color: var(--c-emerald-a45-11);
   color: var(--c-emerald-5);
   font-weight: 760;
+}
+
+@media (max-width: 22.499rem) {
+  .wallet-pass {
+    margin-inline: 0.4286rem;
+    padding: 0.8571rem 0.8571rem 0.7857rem;
+  }
+  .ring-wrap {
+    inline-size: 3.7143rem;
+    block-size: 3.7143rem;
+  }
+  .ring-val {
+    font-size: 0.7429rem;
+  }
+  .wp-mini-btn {
+    padding: 0.2857rem 0.5rem;
+    font-size: 0.7429rem;
+  }
 }
 </style>

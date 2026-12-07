@@ -309,6 +309,8 @@ async function onAskAi() {
 .thumb-btn {
   position: relative;
   display: grid;
+  min-inline-size: 0;
+  min-block-size: 0;
   padding: 0;
   border-radius: 0.9286rem;
   border: 0.1429rem solid transparent;
@@ -363,8 +365,9 @@ async function onAskAi() {
   align-items: center;
   justify-content: center;
   gap: 0.4286rem;
+  min-inline-size: 0;
   min-block-size: 2.8571rem;
-  padding: 0.5714rem 0.8571rem;
+  padding: 0.5714rem 0.7143rem;
   border-radius: 1rem;
   border: 0.0714rem solid var(--c-gold-a38-11);
   background: linear-gradient(135deg, var(--c-forest-4) 0%, var(--c-emerald-19) 100%);
@@ -376,4 +379,11 @@ async function onAskAi() {
   transition: transform .16s var(--spring-bounce), box-shadow .18s;
 }
 .ai-ask-btn:active { transform: scale(.95); }
+
+@media (max-width: 22.499rem) {
+  .ai-ask-btn {
+    font-size: 0.8571rem;
+    padding-inline: 0.5rem;
+  }
+}
 </style>

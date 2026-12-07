@@ -460,4 +460,24 @@ function onMissionAction(mission) {
   font-weight: 800;
   white-space: nowrap;
 }
+
+@media (max-width: 23.4375rem) {
+  .week-box {
+    padding: 0.6429rem 0.5rem;
+  }
+  .week-grid {
+    gap: 0.2143rem;
+  }
+  .d-dow {
+    font-size: 0.6629rem;
+  }
+  .d-circle {
+    inline-size: 1.6429rem;
+    block-size: 1.6429rem;
+    font-size: 0.6629rem;
+  }
+  .d-sub {
+    font-size: 0.6171rem;
+  }
+}
 </style>

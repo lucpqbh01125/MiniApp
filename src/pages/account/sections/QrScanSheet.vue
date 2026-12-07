@@ -237,6 +237,8 @@ onBeforeUnmount(stopCamera)
 .stop-cam {
   position: absolute;
   inset-block-end: 0.7143rem;
+  min-inline-size: auto;
+  min-block-size: 2.2857rem;
   padding: 0.4286rem 1rem;
   border-radius: 71.3571rem;
   border: 0;
@@ -251,8 +253,9 @@ onBeforeUnmount(stopCamera)
 .man-form .row { gap: 0.5714rem; }
 .man-form .input { flex: 1; }
 
-.qc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5714rem; }
+.qc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5714rem; }
 .qc-pill {
+  min-inline-size: 0;
   padding: 0.6429rem 0.7143rem;
   border-radius: 1rem;
   border: 0.0714rem solid var(--line-strong);
@@ -264,5 +267,5 @@ onBeforeUnmount(stopCamera)
 }
 .qc-pill:hover { border-color: var(--green-600); background: var(--green-50); }
 .qc-pill strong { font-family: ui-monospace, Consolas, monospace; font-size: 0.8686rem; color: var(--green-700); }
-.qc-pill small { font-size: 0.8rem; color: var(--ink-3); }
+.qc-pill small { font-size: 0.8rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

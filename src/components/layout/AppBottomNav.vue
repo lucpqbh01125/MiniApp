@@ -114,6 +114,7 @@ const activeIndex = computed(() =>
   align-items: center;
   justify-content: center;
   gap: 0.1429rem;
+  min-inline-size: 0;
   min-block-size: 3.3571rem;
   padding: 0.2857rem 0.1429rem;
   border-radius: 71.3571rem;
@@ -171,6 +172,18 @@ const activeIndex = computed(() =>
   .dock-tab {
     font-size: 0.6857rem;
     min-block-size: 3.1429rem;
+  }
+}
+@media (max-width: 22.499rem) {
+  .bottom-nav {
+    padding-inline: max(0.5714rem, var(--safe-left)) max(0.5714rem, var(--safe-right));
+  }
+  .dock-pill {
+    padding: 0.25rem;
+  }
+  .dock-tab {
+    font-size: 0.6514rem;
+    padding-inline: 0.0714rem;
   }
 }
 @media (max-height: 46.5rem) and (max-width: 32.499rem), (max-height: 34.999rem) {

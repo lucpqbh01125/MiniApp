@@ -312,6 +312,8 @@ onBeforeUnmount(() => {
   font-weight: 800;
   letter-spacing: .02em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .st-title {
@@ -393,17 +395,17 @@ onBeforeUnmount(() => {
 }
 .orbit-ring {
   position: absolute;
-  inline-size: 8.4286rem;
-  block-size: 8.4286rem;
+  inline-size: 88%;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 0.1071rem dashed var(--c-emerald-a36-27);
   transform: rotateX(70deg);
-  inset-block-end: -1.7143rem;
+  inset-block-end: -18%;
   pointer-events: none;
 }
 .podium-glow {
   position: absolute;
-  inline-size: 6.5714rem;
+  inline-size: 70%;
   block-size: 1.0714rem;
   inset-block-end: 0.1429rem;
   border-radius: 50%;
@@ -546,5 +548,30 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   color: var(--c-gold-4);
   opacity: .85;
+}
+
+@media (max-width: 23.4375rem) {
+  .st-pager {
+    gap: 0.2143rem;
+    padding: 0.1429rem 0.25rem;
+    max-inline-size: 100%;
+  }
+  .st-count {
+    min-inline-size: 1.6429rem;
+    font-size: 0.6857rem;
+  }
+  .st-bar {
+    inline-size: 1.3571rem;
+  }
+}
+
+@media (max-width: 22.499rem) {
+  .st-main {
+    grid-template-columns: minmax(0, 1fr) clamp(6.6rem, 36%, 7.5rem);
+    gap: 0.5rem;
+  }
+  .st-bar {
+    inline-size: 1rem;
+  }
 }
 </style>

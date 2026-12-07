@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
   inline-size: 11.4286rem;
   block-size: 11.4286rem;
   inset-inline-end: -2.5rem;
-  inset-block-top: -3.9286rem;
+  inset-block-start: -3.9286rem;
   border-radius: 50%;
   background: radial-gradient(circle, var(--c-gold-a32-24), transparent 70%);
   pointer-events: none;
@@ -178,5 +178,20 @@ onBeforeUnmount(() => {
   background: var(--c-white) !important;
   color: var(--c-forest-8) !important;
   box-shadow: 0 0.2857rem 0.8571rem var(--c-black-a16) !important;
+}
+
+@media (max-width: 22.499rem) {
+  .overall {
+    gap: 0.7143rem;
+  }
+  .ov-left {
+    padding-inline-end: 0.7143rem;
+  }
+  .ov-left b {
+    font-size: 2.4rem;
+  }
+  .bar-row {
+    gap: 0.3571rem;
+  }
 }
 </style>

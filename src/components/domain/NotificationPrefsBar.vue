@@ -48,6 +48,8 @@ const { t } = useI18n()
   display: inline-flex;
   align-items: center;
   gap: 0.2857rem;
+  min-inline-size: auto;
+  min-block-size: 2.2857rem;
   padding: 0.3214rem 0.75rem;
   border-radius: 71.3571rem;
   border: 0.0714rem solid var(--line);

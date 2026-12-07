@@ -52,6 +52,6 @@ const sortOptions = computed(() =>
 </template>
 
 <style scoped>
-.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7143rem; }
-.filters .field { margin: 0; gap: 0.2857rem; }
+.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7143rem; }
+.filters .field { margin: 0; gap: 0.2857rem; min-inline-size: 0; }
 </style>

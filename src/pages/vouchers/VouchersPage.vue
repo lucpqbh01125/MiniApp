@@ -191,10 +191,11 @@ const { loading: redeeming, execute: confirmRedeem } = useAsyncAction(async () =
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5714rem;
 }
 .vs-box {
+  min-inline-size: 0;
   padding: 0.7143rem 0.8571rem;
   border-radius: 1.0714rem;
   background: var(--c-white-a10);

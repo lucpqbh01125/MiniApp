@@ -160,9 +160,10 @@ const rewardCards = computed(() => {
 .t-foot {
   padding: 0.5714rem 1.0714rem 1rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8571rem;
+  gap: 0.7143rem;
 }
 .t-meta { flex: 1; min-inline-size: 0; display: grid; gap: 0.4286rem; }
 .t-meta span { font-size: 0.8457rem; }

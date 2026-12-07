@@ -257,7 +257,7 @@ watch(
 <style scoped>
 .sk-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7143rem;
 }
 </style>
