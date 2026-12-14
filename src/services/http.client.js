@@ -36,23 +36,26 @@ export async function request(endpoint, { method = 'GET', body, headers = {}, si
     return fail('Không thể kết nối tới máy chủ, vui lòng kiểm tra mạng.', 'NETWORK_ERROR')
   }
 
+  if (response.status === 204) {
+    return ok(null)
+  }
+
   let payload = null
+  let hasValidJson = false
   try {
     payload = await response.json()
+    hasValidJson = true
   } catch {
-    // Phản hồi không phải JSON hợp lệ — giữ nguyên payload = null
+    // Phản hồi không phải JSON hợp lệ — sẽ bị chặn ở bước kiểm tra hợp lệ bên dưới
   }
 
   if (!response.ok) {
     return fail(payload?.message || `Yêu cầu thất bại (${response.status})`, payload?.code || 'HTTP_ERROR')
   }
-  return ok(payload?.data ?? payload)
-}
 
-export async function runWithMockAdapter(mockHandler, realRequest, delayMs = 0) {
-  if (APP_CONFIG.useMockApi) {
-    if (delayMs > 0) await wait(delayMs)
-    return mockHandler()
+  if (!hasValidJson || payload === null || typeof payload !== 'object') {
+    return fail('Phản hồi từ máy chủ không hợp lệ.', 'ERR_INVALID_RESPONSE')
   }
-  return realRequest()
+
+  return ok(payload.data !== undefined ? payload.data : payload)
 }

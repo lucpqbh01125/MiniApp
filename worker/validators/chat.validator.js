@@ -3,9 +3,18 @@ import { WORKER_LIMITS } from '../config/env.js'
 const VALID_ROLES = new Set(['user', 'model'])
 
 function clampNumber(value, fallback, min, max) {
-  const num = Number(value)
-  if (!Number.isFinite(num)) return fallback
-  return Math.min(max, Math.max(min, num))
+  if (
+    value === null ||
+    value === undefined ||
+    typeof value === 'boolean' ||
+    typeof value === 'object' ||
+    (typeof value === 'string' && value.trim() === '')
+  ) {
+    return fallback
+  }
+  const numericValue = Number(value)
+  if (!Number.isFinite(numericValue)) return fallback
+  return Math.min(max, Math.max(min, numericValue))
 }
 
 function isPlainObject(value) {

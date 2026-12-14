@@ -40,24 +40,26 @@ const flow = computed(() => {
 // Group entries by YYYY-MM like Apple Wallet / Revolut
 const grouped = computed(() => {
   const map = new Map()
-  for (const e of entries.value) {
-    const parts = typeof e?.date === 'string' ? e.date.split('-') : []
-    const y = parts[0]
-    const m = parts[1]
-    const mNum = Number(m)
-    const validMonth = Boolean(y) && Number.isInteger(mNum) && mNum >= 1 && mNum <= 12
-    const key = validMonth ? `${y}-${m}` : 'unknown'
+  for (const entry of entries.value) {
+    const parts = typeof entry?.date === 'string' ? entry.date.split('-') : []
+    const yearStr = parts[0]
+    const monthStr = parts[1]
+    const yearNum = Number(yearStr)
+    const monthNum = Number(monthStr)
+    const validMonth =
+      Number.isInteger(yearNum) && yearNum >= 1970 && yearNum <= 9999 && Number.isInteger(monthNum) && monthNum >= 1 && monthNum <= 12
+    const key = validMonth ? `${yearStr}-${monthStr}` : 'unknown'
     if (!map.has(key)) {
       const label = validMonth
         ? isVi.value
-          ? `Tháng ${mNum}, ${y}`
-          : new Date(Number(y), mNum - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })
+          ? `Tháng ${monthNum}, ${yearNum}`
+          : new Date(yearNum, monthNum - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })
         : '—'
       map.set(key, { key, label, net: 0, items: [] })
     }
-    const g = map.get(key)
-    g.items.push(e)
-    g.net += Number(e.points) || 0
+    const group = map.get(key)
+    group.items.push(entry)
+    group.net += Number(entry.points) || 0
   }
   return Array.from(map.values())
 })
@@ -69,7 +71,7 @@ function toggleExpand(id) {
 function detailTags(detail) {
   return String(detail || '')
     .split('·')
-    .map((s) => s.trim())
+    .map((segment) => segment.trim())
     .filter(Boolean)
 }
 

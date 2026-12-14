@@ -16,7 +16,7 @@ const { t } = useI18n()
 
 const starChips = computed(() => [
   { value: 0, label: t('reviews.allStars') },
-  ...[5, 4, 3, 2, 1].map((n) => ({ value: n, label: `${n} ★` })),
+  ...[5, 4, 3, 2, 1].map((starCount) => ({ value: starCount, label: `${starCount} ★` })),
 ])
 
 const productOptions = computed(() => [
@@ -25,7 +25,7 @@ const productOptions = computed(() => [
 ])
 
 const sortOptions = computed(() =>
-  REVIEW_SORT_OPTIONS.map((opt) => ({ value: opt.value, label: t(opt.labelKey) })),
+  REVIEW_SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })),
 )
 </script>
 

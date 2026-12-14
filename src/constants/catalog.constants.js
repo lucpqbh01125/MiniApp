@@ -142,11 +142,18 @@ export const REVIEW_TABS = Object.freeze({
   MINE: 'mine', // Đánh giá của tôi
 })
 
+/** Khóa sắp xếp danh sách đánh giá */
+export const REVIEW_SORT_KEYS = Object.freeze({
+  NEWEST: 'newest',
+  HELPFUL: 'helpful',
+  HIGH: 'high',
+})
+
 /** Tùy chọn sắp xếp danh sách đánh giá */
 export const REVIEW_SORT_OPTIONS = Object.freeze([
-  { value: 'newest', labelKey: 'reviews.sortNewest' },
-  { value: 'helpful', labelKey: 'reviews.sortHelpful' },
-  { value: 'high', labelKey: 'reviews.sortHigh' },
+  { value: REVIEW_SORT_KEYS.NEWEST, labelKey: 'reviews.sortNewest' },
+  { value: REVIEW_SORT_KEYS.HELPFUL, labelKey: 'reviews.sortHelpful' },
+  { value: REVIEW_SORT_KEYS.HIGH, labelKey: 'reviews.sortHigh' },
 ])
 
 /** Khóa dịch nhãn mô tả mức sao từ 1★ đến 5★ */

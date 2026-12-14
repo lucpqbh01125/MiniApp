@@ -1,56 +1,18 @@
-import { onBeforeUnmount, onMounted, watch } from 'vue'
-import { CHAT_ROLES, LOYALTY_RULES, MISSION_RULES, ROUTE_PATHS, STORAGE_KEYS, UI_TIMING } from '@/constants'
-import {
-  activeUserId,
-  activeVouchersCount,
-  appendChatMessage,
-  availablePoints,
-  chatbotState,
-  completedMissionsCount,
-  memberState,
-} from '@/stores'
-import { playChime, showBrowserNotification } from '@/infra'
-import { getShortName, safeStorageGet, safeStorageSet } from '@/utils'
+import { LOYALTY_RULES, MISSION_RULES, ROUTE_PATHS } from '@/constants'
+import { getShortName } from '@/utils'
 
-/**
- * Proactive Chatbot Check-in Engine with exponential backoff (1m -> 2m -> 4m -> 8m -> 16m...):
- * - NEVER repeats messages across open/close cycles or F5 reloads (persisted usedIds per user).
- * - If the user has NOT replied to the previous proactive ping, gently & briefly nods to it
- *   before asking a completely different fresh question.
- * - Accumulates unreadCount (1, 2, 3, 4...) when chat is closed + plays Web Audio chime.
- */
-const BASE_DELAY_MS = UI_TIMING.proactiveChatBaseDelayMs
-const MAX_DELAY_MS = UI_TIMING.proactiveChatMaxDelayMs
-
-function storageKeyFor(userId) {
-  return `${STORAGE_KEYS.chatbotPrefix}proactive-${userId}`
-}
-
-function loadHistory(userId) {
-  const saved = safeStorageGet(storageKeyFor(userId))
-  if (saved && typeof saved === 'object') {
-    return {
-      usedIds: Array.isArray(saved.usedIds) ? saved.usedIds : [],
-      lastId: saved.lastId || '',
-    }
-  }
-  return { usedIds: [], lastId: '' }
-}
-
-function saveHistory(userId, history) {
-  safeStorageSet(storageKeyFor(userId), history)
-}
-
-function buildProactivePool() {
-  const memberName = getShortName(memberState.user.name || 'bạn')
-  const cropName = memberState.farm.crop || 'vườn nhà'
-  const farmAreaHa = memberState.farm.area || 2
-  const provinceName = memberState.farm.province || ''
-  const completedCount = completedMissionsCount.value
-  const totalMissions = memberState.missions.length
-  const availableBalance = availablePoints.value
-  const activeVouchers = activeVouchersCount.value
-  const referralCode = memberState.referral.code
+export function buildProactivePool({
+  userName,
+  cropName = 'vườn nhà',
+  farmAreaHa = 2,
+  provinceName = '',
+  completedCount = 0,
+  totalMissions = 0,
+  availableBalance = 0,
+  activeVouchers = 0,
+  referralCode = '',
+}) {
+  const memberName = getShortName(userName || 'bạn')
   const checkinPoints = LOYALTY_RULES.dailyCheckinPoints
   const newsReadPoints = LOYALTY_RULES.newsReadRewardPoints
   const newsReadSeconds = LOYALTY_RULES.newsReadDurationSeconds
@@ -191,7 +153,7 @@ function buildProactivePool() {
   ]
 }
 
-const REMINDER_PREFIXES = [
+export const PROACTIVE_REMINDER_PREFIXES = [
   {
     vi: (topic) => `Chắc bạn đang bận chưa kịp xem tin trước về ${topic}. Sẵn tiện, `,
     en: (topic) => `Looks like you missed my earlier note on ${topic}. Meanwhile, `,
@@ -206,124 +168,9 @@ const REMINDER_PREFIXES = [
   },
 ]
 
-function lowercaseFirst(str) {
+export function lowercaseStarterVi(str) {
   if (!str) return ''
-  // Keep proper names / acronyms uppercase, lowercase ordinary Vietnamese starter words
   const keepUpper = /^(Nông|Hôm|Tháng|Vụ|Nếu|Có|Đất|Ví|Thời|Bạn|Sau|Lúc|Em)/
   if (!keepUpper.test(str)) return str
   return str.charAt(0).toLowerCase() + str.slice(1)
-}
-
-export function useChatbotProactive() {
-  let timer = null
-  let step = 0
-  let reminderCursor = 0
-
-  function clear() {
-    if (timer) {
-      clearTimeout(timer)
-      timer = null
-    }
-  }
-
-  function pickFreshMessage() {
-    const userId = activeUserId.value
-    const history = loadHistory(userId)
-    const pool = buildProactivePool()
-
-    // Collect every proactiveId already visible in current chat messages + persisted history
-    const inChatIds = new Set(chatbotState.messages.map((m) => m.proactiveId).filter(Boolean))
-    const usedSet = new Set([...history.usedIds, ...inChatIds])
-
-    let candidates = pool.filter((item) => !usedSet.has(item.id) && item.id !== history.lastId)
-
-    // Only reset cycle after ALL 14 distinct templates have been shown, excluding the last 3 used
-    if (!candidates.length) {
-      const recent3 = new Set(history.usedIds.slice(-3))
-      history.usedIds = []
-      candidates = pool.filter((item) => !recent3.has(item.id) && item.id !== history.lastId)
-    }
-
-    const picked = candidates[Math.floor(Math.random() * candidates.length)] || pool[0]
-
-    // Check if the previous message in chat was an unanswered proactive prompt
-    const lastMsg = chatbotState.messages[chatbotState.messages.length - 1]
-    const unansweredPrev = Boolean(lastMsg && lastMsg.role === CHAT_ROLES.BOT && lastMsg.proactiveId)
-
-    let viText = picked.text.vi
-    let enText = picked.text.en
-
-    if (unansweredPrev && lastMsg.shortTopic) {
-      const prefix = REMINDER_PREFIXES[reminderCursor % REMINDER_PREFIXES.length]
-      reminderCursor += 1
-      viText = `${prefix.vi(lastMsg.shortTopic.vi)}${lowercaseFirst(viText)}`
-      enText = `${prefix.en(lastMsg.shortTopic.en)}${enText}`
-    }
-
-    history.usedIds.push(picked.id)
-    history.lastId = picked.id
-    saveHistory(userId, history)
-
-    return {
-      proactiveId: picked.id,
-      shortTopic: picked.shortTopic,
-      text: { vi: viText, en: enText },
-      actions: picked.actions,
-    }
-  }
-
-  function scheduleNext() {
-    clear()
-    if (chatbotState.open) return
-    if (typeof document !== 'undefined' && document.hidden) return
-
-    // Exponential backoff: 1m -> 2m -> 4m -> 8m -> 16m -> 32m -> 60m
-    const delay = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** step)
-
-    timer = setTimeout(() => {
-      if (chatbotState.open || (typeof document !== 'undefined' && document.hidden)) return
-      const payload = pickFreshMessage()
-      appendChatMessage({
-        role: CHAT_ROLES.BOT,
-        ...payload,
-      })
-      chatbotState.unreadCount += 1
-      playChime('chat')
-      showBrowserNotification({
-        title: { vi: 'Trợ lý Nông Dược HAI', en: 'Nông Dược HAI Assistant' },
-        body: payload.text,
-        tag: `chat-${payload.proactiveId}`,
-      })
-      step += 1
-      scheduleNext()
-    }, delay)
-  }
-
-  watch(
-    () => chatbotState.open,
-    (isOpen) => {
-      if (isOpen) {
-        clear()
-        // Reset timing cadence only — history stays persisted so prompts NEVER repeat!
-        step = 0
-      } else {
-        scheduleNext()
-      }
-    },
-  )
-
-  function onVisibility() {
-    if (document.hidden) clear()
-    else scheduleNext()
-  }
-
-  onMounted(() => {
-    document.addEventListener('visibilitychange', onVisibility)
-    scheduleNext()
-  })
-
-  onBeforeUnmount(() => {
-    clear()
-    document.removeEventListener('visibilitychange', onVisibility)
-  })
 }

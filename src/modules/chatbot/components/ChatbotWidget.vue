@@ -4,11 +4,11 @@ import { useRouter } from 'vue-router'
 import { BaseIcon } from '@/components/base'
 import { useEscapeKey, useFloatingDrag, useI18n, useToast } from '@/composables'
 import { IMAGE_ASSETS, STORE_INFO, UI_TIMING } from '@/constants'
-import { loadChatbotService } from '@/services/chatbot.loader'
-import { addMessageReaction, chatbotState, clearMessageReaction } from '@/stores'
 import { resolvePublicImage } from '@/utils'
-import ChatComposer from './chatbot/ChatComposer.vue'
-import ChatMessageBubble from './chatbot/ChatMessageBubble.vue'
+import { loadChatbotService } from '../services/chatbot.loader'
+import { addMessageReaction, chatbotState, clearMessageReaction } from '../store/chatbot.store'
+import ChatComposer from './ChatComposer.vue'
+import ChatMessageBubble from './ChatMessageBubble.vue'
 
 const router = useRouter()
 const { isVi, t } = useI18n()
@@ -38,6 +38,7 @@ const {
   onPointerDown: onFabDown,
   onPointerMove: onFabMove,
   onPointerUp: onFabUp,
+  onPointerCancel: onFabCancel,
 } = useFloatingDrag({
   threshold: UI_TIMING.chatbotFabTapThresholdPx,
   onTap: openChat,
@@ -114,9 +115,16 @@ async function submitText(text) {
   if (!trimmedText || chatbotState.typing) return
   draft.value = ''
   pickerMsgId.value = null
-  const chatbotService = await loadChatbotService()
-  if (isUnmounted) return
-  await chatbotService.send(trimmedText)
+  try {
+    const chatbotService = await loadChatbotService()
+    if (isUnmounted) return
+    await chatbotService.send(trimmedText)
+  } catch {
+    if (!isUnmounted && !draft.value) {
+      draft.value = trimmedText
+    }
+    notify(t('common.errorLabel'), 'error')
+  }
 }
 
 function onActionClick(destinationPath) {
@@ -125,11 +133,15 @@ function onActionClick(destinationPath) {
 }
 
 async function onReset() {
-  const chatbotService = await loadChatbotService()
-  if (isUnmounted) return
-  chatbotService.reset()
-  pickerMsgId.value = null
-  notify(t('chatbot.resetToast'))
+  try {
+    const chatbotService = await loadChatbotService()
+    if (isUnmounted) return
+    chatbotService.reset()
+    pickerMsgId.value = null
+    notify(t('chatbot.resetToast'))
+  } catch {
+    notify(t('common.errorLabel'), 'error')
+  }
 }
 </script>
 
@@ -146,7 +158,9 @@ async function onReset() {
     @pointerdown="onFabDown"
     @pointermove="onFabMove"
     @pointerup="onFabUp"
-    @pointercancel="onFabUp"
+    @pointercancel="onFabCancel"
+    @keydown.enter.prevent="openChat"
+    @keydown.space.prevent="openChat"
   >
     <span class="fab-ring" aria-hidden="true"></span>
     <img

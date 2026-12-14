@@ -95,22 +95,34 @@ export function usePullToRefresh(
     moveTrack(mouseEvent.clientX, mouseEvent.clientY)
   }
 
+  function onTouchCancel() {
+    tracking = false
+    mouseTracking = false
+    pullDistance.value = 0
+  }
+
+  let boundTarget = null
+
   onMounted(() => {
-    const target = containerRef.value || window
-    target.addEventListener('touchstart', onTouchStart, { passive: true })
-    target.addEventListener('touchmove', onTouchMove, { passive: true })
-    target.addEventListener('touchend', endTrack, { passive: true })
-    target.addEventListener('mousedown', onMouseDown, { passive: true })
+    boundTarget = containerRef.value || window
+    boundTarget.addEventListener('touchstart', onTouchStart, { passive: true })
+    boundTarget.addEventListener('touchmove', onTouchMove, { passive: true })
+    boundTarget.addEventListener('touchend', endTrack, { passive: true })
+    boundTarget.addEventListener('touchcancel', onTouchCancel, { passive: true })
+    boundTarget.addEventListener('mousedown', onMouseDown, { passive: true })
     window.addEventListener('mousemove', onMouseMove, { passive: true })
     window.addEventListener('mouseup', endTrack, { passive: true })
   })
 
   onBeforeUnmount(() => {
-    const target = containerRef.value || window
-    target.removeEventListener('touchstart', onTouchStart)
-    target.removeEventListener('touchmove', onTouchMove)
-    target.removeEventListener('touchend', endTrack)
-    target.removeEventListener('mousedown', onMouseDown)
+    if (boundTarget) {
+      boundTarget.removeEventListener('touchstart', onTouchStart)
+      boundTarget.removeEventListener('touchmove', onTouchMove)
+      boundTarget.removeEventListener('touchend', endTrack)
+      boundTarget.removeEventListener('touchcancel', onTouchCancel)
+      boundTarget.removeEventListener('mousedown', onMouseDown)
+      boundTarget = null
+    }
     window.removeEventListener('mousemove', onMouseMove)
     window.removeEventListener('mouseup', endTrack)
   })

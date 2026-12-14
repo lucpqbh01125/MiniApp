@@ -1,0 +1,8 @@
+export { default as ChatbotWidget } from './components/ChatbotWidget.vue'
+export { default as ChatComposer } from './components/ChatComposer.vue'
+export { default as ChatMessageBubble } from './components/ChatMessageBubble.vue'
+export { useChatbotFacade } from './composables/useChatbotFacade'
+export { useChatbotProactive } from './composables/useChatbotProactive'
+export * from './constants/chatbot.constants'
+export { loadChatbotService } from './services/chatbot.loader'
+export * from './store/chatbot.store'

@@ -408,7 +408,7 @@ const RAW_PRODUCTS_MOCK = [
       compatibility: 'Kết hợp rất tốt cùng Phân hữu cơ vi sinh HAI Bio-Humic để giữ phân lâu trôi; không rải sát cổ rễ non.',
       safety: 'Bảo quản nơi khô thoáng tránh ẩm ướt; rửa tay sau khi tiếp xúc phân bón.',
       faq: 'Có dùng nuôi trái được không? Giai đoạn nuôi trái nên giảm NPK 16-16-8 và chuyển sang Kali trắng + Canxi Bo để tránh rụng trái do dư đạm.',
-      reward: 'Tích 1 điểm / 10.000đ tính trên tổng 1 hóa đơn / 1 lần mua (nhân theo hệ số hạng thành viên).',
+      reward: 'Tích 1 điểm / 10.000 VND tính trên tổng 1 hóa đơn / 1 lần mua (nhân theo hệ số hạng thành viên).',
     },
   },
   {

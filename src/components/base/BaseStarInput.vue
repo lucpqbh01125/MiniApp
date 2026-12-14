@@ -18,18 +18,18 @@ const groupName = useId()
   <fieldset class="star-input">
     <legend>{{ legend || t('reviews.ratingLegend') }}</legend>
     <div class="row-stars">
-      <label v-for="n in 5" :key="n" :class="{ on: n <= model }">
+      <label v-for="star in 5" :key="star" :class="{ on: star <= model }">
         <input
           class="visually-hidden"
           type="radio"
           :name="groupName"
-          :value="n"
+          :value="star"
           :required="required"
-          :checked="model === n"
-          @change="model = n"
+          :checked="model === star"
+          @change="model = star"
         />
         <span aria-hidden="true">★</span>
-        <span class="visually-hidden">{{ t('stars.starOption', { n, label: t(STAR_LABEL_KEYS[n - 1]) }) }}</span>
+        <span class="visually-hidden">{{ t('stars.starOption', { n: star, label: t(STAR_LABEL_KEYS[star - 1]) }) }}</span>
       </label>
       <span class="star-text" aria-hidden="true">
         {{ model ? t(STAR_LABEL_KEYS[model - 1]) : t('stars.unselected') }}

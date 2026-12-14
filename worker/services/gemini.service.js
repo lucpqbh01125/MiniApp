@@ -42,12 +42,12 @@ export async function streamGeminiChat(payload, config, fetchImpl = fetch) {
       }
 
       lastStatus = upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502
-      lastReason = `Upstream model "${model}" responded with HTTP ${upstream.status}`
+      lastReason = 'Upstream AI service unavailable'
       // Dọn response body để giải phóng kết nối của Workers runtime
       await upstream.body?.cancel?.().catch(() => {})
     } catch (err) {
       lastStatus = err?.name === 'AbortError' ? 504 : 502
-      lastReason = err?.name === 'AbortError' ? `Upstream model "${model}" timed out` : 'Upstream network error'
+      lastReason = err?.name === 'AbortError' ? 'Upstream AI request timed out' : 'Upstream AI service unavailable'
     } finally {
       clearTimeout(timeoutId)
     }

@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { LOYALTY_RULES } from '@/constants'
+import { LEDGER_TYPES, LOYALTY_RULES, POINT_BUCKETS } from '@/constants'
 import { loyaltyService } from '@/services/loyalty.service'
 import { memberService } from '@/services/member.service'
 import { missionService } from '@/services/mission.service'
 import {
   activeUserId,
   allDemoUsers,
+  appendLedgerEntry,
+  availablePoints,
   chatbotState,
   memberState,
   resetMemberState,
@@ -68,6 +70,15 @@ describe('Business guards & store consistency', () => {
   it('prevents double-redeem with identical idempotencyKey', async () => {
     const reward = loyaltyService.getRewards()[0]
     memberState.stock[reward.id] = 5
+    if (availablePoints.value < reward.points) {
+      appendLedgerEntry({
+        type: LEDGER_TYPES.EARN,
+        bucket: POINT_BUCKETS.AVAILABLE,
+        points: reward.points - availablePoints.value + 50,
+        title: 'Test top-up',
+        detail: 'Ensure deterministic balance',
+      })
+    }
     const [r1, r2] = await Promise.all([
       loyaltyService.redeemReward(reward, 'idem-fixed-key'),
       loyaltyService.redeemReward(reward, 'idem-fixed-key'),

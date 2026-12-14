@@ -28,11 +28,11 @@ const avTone = computed(() => {
   <article class="review">
     <header class="row-between">
       <div class="row">
-        <span class="av" :class="avTone" aria-hidden="true">{{ review.author[0] }}</span>
+        <span class="av" :class="avTone" aria-hidden="true">{{ (review.author || '?').charAt(0) }}</span>
         <div>
           <strong>{{ review.author }}</strong>
           <small class="muted">
-            {{ t('reviews.cropPrefix', { crop: review.crop?.toLowerCase() }) }} · {{ fmtDate(review.date) }}
+            {{ t('reviews.cropPrefix', { crop: String(review.crop ?? '').trim().toLowerCase() }) }} · {{ fmtDate(review.date) }}
           </small>
         </div>
       </div>

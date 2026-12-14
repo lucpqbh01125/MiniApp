@@ -1,5 +1,5 @@
 import { computed, reactive, watch } from 'vue'
-import { APP_LIMITS, POLLING_PHASES, STORAGE_KEYS, UI_TIMING } from '@/constants'
+import { APP_LIMITS, CHIME_KINDS, POLLING_PHASES, STORAGE_KEYS, UI_TIMING } from '@/constants'
 import { playChime, showBrowserNotification } from '@/infra'
 import { createInitialNotificationsForUser } from '@/mocks/notification.mock'
 import { createId, safeStorageGet, safeStorageSet } from '@/utils'
@@ -7,7 +7,7 @@ import { activeUserId } from './member.store'
 
 function loadNotifsForUser(userId) {
   const saved = safeStorageGet(`${STORAGE_KEYS.notificationsPrefix}${userId}`)
-  if (Array.isArray(saved) && saved.length) return saved
+  if (Array.isArray(saved)) return saved
   return createInitialNotificationsForUser(userId)
 }
 
@@ -125,7 +125,7 @@ export function pushNotification(payload, { silent = false } = {}) {
 
   const isViewingNotifs = notificationState.sheetOpen || notificationState.onPage
   if (!silent && !isViewingNotifs) {
-    playChime('notification')
+    playChime(CHIME_KINDS.NOTIFICATION)
     showBrowserNotification({
       title: entry.title,
       body: entry.body,

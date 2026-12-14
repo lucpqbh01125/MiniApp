@@ -1,13 +1,32 @@
 import { LOCALE_TAGS, LOCALES } from '@/constants'
 
-export function formatNumber(value, locale = LOCALES.VI) {
-  const tag = LOCALE_TAGS[locale] || LOCALE_TAGS[LOCALES.VI]
-  return new Intl.NumberFormat(tag).format(Number(value) || 0)
+const MISSING_VALUE_TEXT = '—'
+
+function parseFiniteNumber(value) {
+  if (value === null || value === undefined || typeof value === 'boolean' || typeof value === 'object') {
+    return null
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    return null
+  }
+  const numericValue = Number(value)
+  if (!Number.isFinite(numericValue)) return null
+  return Object.is(numericValue, -0) ? 0 : numericValue
 }
 
-export function formatCurrency(value, locale = LOCALES.VI) {
-  const num = formatNumber(value, locale)
-  return locale === LOCALES.EN ? `${num} VND` : `${num}đ`
+export function formatNumber(value, locale = LOCALES.VI) {
+  const parsed = parseFiniteNumber(value)
+  if (parsed === null) return MISSING_VALUE_TEXT
+  const tag = LOCALE_TAGS[locale] || LOCALE_TAGS[LOCALES.VI]
+  return new Intl.NumberFormat(tag).format(parsed)
+}
+
+export function formatCurrency(value, locale = LOCALES.VI, currencyCode = 'VND') {
+  const parsed = parseFiniteNumber(value)
+  if (parsed === null) return MISSING_VALUE_TEXT
+  const formattedNumber = formatNumber(parsed, locale)
+  const code = typeof currencyCode === 'string' && currencyCode.trim() ? currencyCode.trim().toUpperCase() : 'VND'
+  return `${formattedNumber} ${code}`
 }
 
 export function formatDate(
@@ -16,11 +35,16 @@ export function formatDate(
   locale = LOCALES.VI,
 ) {
   if (!isoDate) return ''
-  const raw = String(isoDate)
-  const d = new Date(raw.includes('T') ? raw : `${raw}T00:00:00`)
-  if (Number.isNaN(d.getTime())) return ''
+  const raw = String(isoDate).trim()
+  const normalized = raw.includes('T')
+    ? raw
+    : /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(raw)
+      ? raw.replace(/\s+/, 'T')
+      : `${raw}T00:00:00`
+  const parsedDate = new Date(normalized)
+  if (Number.isNaN(parsedDate.getTime())) return ''
   const tag = LOCALE_TAGS[locale] || LOCALE_TAGS[LOCALES.VI]
-  return new Intl.DateTimeFormat(tag, options).format(d)
+  return new Intl.DateTimeFormat(tag, options).format(parsedDate)
 }
 
 export function maskPhone(phone = '') {
@@ -43,5 +67,10 @@ export function getGreetingKeyByHour(date = new Date()) {
 }
 
 export function normalizeSearchText(text = '') {
-  return String(text).trim().toLocaleLowerCase('vi')
+  return String(text ?? '')
+    .trim()
+    .toLocaleLowerCase('vi')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
 }

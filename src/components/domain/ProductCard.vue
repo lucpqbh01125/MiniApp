@@ -25,11 +25,16 @@ const categoryLabel = computed(() =>
     : props.product.category,
 )
 
-const primaryBadge = computed(() => props.product.badges[0] || '')
+const primaryBadge = computed(() => (Array.isArray(props.product.badges) ? props.product.badges[0] || '' : ''))
+const primaryCrop = computed(() =>
+  Array.isArray(props.product.crops) && props.product.crops.length
+    ? props.product.crops[0]
+    : (Array.isArray(props.product.specs) ? props.product.specs[0]?.[1] : '') || categoryLabel.value,
+)
 const badgeTone = computed(() => {
-  const b = primaryBadge.value
-  if (b.includes('điểm') || b.includes('×')) return 'gold'
-  if (b.includes('mới')) return 'blue'
+  const badgeText = primaryBadge.value
+  if (badgeText.includes('điểm') || badgeText.includes('×')) return 'gold'
+  if (badgeText.includes('mới')) return 'blue'
   return 'green'
 })
 
@@ -74,8 +79,7 @@ function onToggleFav() {
         <h3 class="ptitle">{{ product.name }}</h3>
 
         <div class="pfoot">
-          <span v-if="product.crops.length" class="pcrop">{{ product.crops[0] }}</span>
-          <span v-else class="pcrop">{{ product.specs[0]?.[1] || categoryLabel }}</span>
+          <span class="pcrop">{{ primaryCrop }}</span>
           <span class="parrow" aria-hidden="true"><BaseIcon name="chevron" :size="13" /></span>
         </div>
       </div>

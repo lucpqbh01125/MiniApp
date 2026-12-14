@@ -186,7 +186,7 @@ onBeforeUnmount(stopCamera)
                 id="qr-code-in"
                 v-model="manualCode"
                 class="input"
-                placeholder="VD: VNM-TA419"
+                :placeholder="isVi ? 'VD: VNM-TA419' : 'e.g. VNM-TA419'"
                 autocomplete="off"
               />
               <BaseButton type="submit" size="sm">{{ isVi ? 'Xác nhận' : 'Verify' }}</BaseButton>
@@ -197,14 +197,14 @@ onBeforeUnmount(stopCamera)
             <p class="lbl">{{ isVi ? 'Thử nhanh mã QR của 4 thành viên demo khác:' : 'Quick test with other demo members:' }}</p>
             <div class="qc-list">
               <button
-                v-for="u in otherUsers"
-                :key="u.id"
+                v-for="demoUser in otherUsers"
+                :key="demoUser.id"
                 type="button"
                 class="qc-pill"
-                @click="submitCode(u.user.referralCode)"
+                @click="submitCode(demoUser.user.referralCode)"
               >
-                <strong>{{ u.user.referralCode }}</strong>
-                <small>{{ u.user.name }}</small>
+                <strong>{{ demoUser.user.referralCode }}</strong>
+                <small>{{ demoUser.user.name }}</small>
               </button>
             </div>
           </div>

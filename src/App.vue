@@ -2,11 +2,9 @@
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BaseIcon, BaseSkeleton, BaseToast } from '@/components/base'
-import ChatbotWidget from '@/components/domain/ChatbotWidget.vue'
 import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import {
-  useChatbotProactive,
   useDesktopTouchParity,
   useI18n,
   useNavigation,
@@ -19,10 +17,11 @@ import {
   useSwipeBack,
   useToast,
 } from '@/composables'
-import { APP_CONFIG, APP_LIMITS, ROUTE_PATHS, UI_TIMING } from '@/constants'
+import { APP_CONFIG, APP_LIMITS, POLLING_STATUS_EVENTS, ROUTE_PATHS, UI_TIMING } from '@/constants'
+import { ChatbotWidget, useChatbotFacade, useChatbotProactive } from '@/modules/chatbot'
 import { wait } from '@/services/http.client'
 import { notificationService } from '@/services/notification.service'
-import { chatbotState, notificationState, unreadNotificationCount } from '@/stores'
+import { notificationState, unreadNotificationCount } from '@/stores'
 import { pxToRem } from '@/utils'
 
 const NotificationSheet = defineAsyncComponent(() => import('@/components/domain/NotificationSheet.vue'))
@@ -33,6 +32,7 @@ const router = useRouter()
 const { goBack } = useNavigation()
 const { toast, notify } = useToast()
 const { locale, t } = useI18n()
+const { openChat, unreadCount: chatUnreadCount } = useChatbotFacade()
 
 const drawerOpen = ref(false)
 const drawerMounted = ref(false)
@@ -41,12 +41,12 @@ const notifMounted = ref(false)
 const screenEl = ref(null)
 const scrolled = ref(false)
 
-watch(drawerOpen, (val) => {
-  if (val) drawerMounted.value = true
+watch(drawerOpen, (isOpen) => {
+  if (isOpen) drawerMounted.value = true
 })
 
-watch(notifOpen, (val) => {
-  if (val) notifMounted.value = true
+watch(notifOpen, (isOpen) => {
+  if (isOpen) notifMounted.value = true
 })
 
 const { transitionName, onBeforeLeave, onAfterLeave } = useRouteTransition(router, screenEl)
@@ -57,8 +57,8 @@ useNewsAutoPublisher()
 useDesktopTouchParity()
 useResponsive()
 
-watch(notifOpen, (val) => {
-  notificationState.sheetOpen = val
+watch(notifOpen, (isOpen) => {
+  notificationState.sheetOpen = isOpen
 }, { immediate: true })
 
 watch(
@@ -78,8 +78,8 @@ const notifPolling = useSmartPolling(
   ({ signal }) => notificationService.syncLatest({ signal }),
   {
     onStatusChange(event) {
-      if (event === 'offline') notify(t('notifications.offlineToast'), 'error')
-      else if (event === 'recovered') notify(t('notifications.recoveredToast'))
+      if (event === POLLING_STATUS_EVENTS.OFFLINE) notify(t('notifications.offlineToast'), 'error')
+      else if (event === POLLING_STATUS_EVENTS.RECOVERED) notify(t('notifications.recoveredToast'))
     },
   },
 )
@@ -142,13 +142,13 @@ watch(
   () => [route.query.notif, route.query.chat],
   ([notifQuery, chatQuery]) => {
     if (notifQuery === '1') notifOpen.value = true
-    if (chatQuery === '1') chatbotState.open = true
+    if (chatQuery === '1') openChat()
   },
   { immediate: true },
 )
 
 watch(
-  [() => route.meta.titleKey, locale, unreadNotificationCount, () => chatbotState.unreadCount],
+  [() => route.meta.titleKey, locale, unreadNotificationCount, chatUnreadCount],
   ([titleKey, , notifUnread, chatUnread]) => {
     const pageTitle = titleKey ? t(titleKey) : APP_CONFIG.brandName
     const totalUnread = Math.max(0, (Number(notifUnread) || 0) + (Number(chatUnread) || 0))

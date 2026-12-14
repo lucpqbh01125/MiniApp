@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createReplyDeck, trySolveMath } from '@/services/chatbot/deck.util'
-import { parseGeminiSseLine, readGeminiSseStream } from '@/services/chatbot/gemini.stream'
+import { createReplyDeck, trySolveMath } from '@/modules/chatbot/services/deck.util'
+import { parseGeminiSseLine, readGeminiSseStream } from '@/modules/chatbot/services/gemini.stream'
 
 describe('Chatbot deck & math utilities', () => {
   it('never repeats the same variant consecutively across deck cycles', () => {

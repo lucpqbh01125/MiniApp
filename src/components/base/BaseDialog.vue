@@ -6,6 +6,7 @@ import BaseIcon from './BaseIcon.vue'
 const props = defineProps({
   open: Boolean,
   title: { type: String, required: true },
+  persistent: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close'])
 
@@ -14,47 +15,72 @@ const dialogEl = ref(null)
 const titleId = useId()
 
 function sync(isOpen) {
-  const d = dialogEl.value
-  if (!d) return
-  if (isOpen && !d.open) d.showModal()
-  if (!isOpen && d.open) d.close()
+  const dialog = dialogEl.value
+  if (!dialog) return
+  if (isOpen && !dialog.open) dialog.showModal()
+  if (!isOpen && dialog.open) dialog.close()
+}
+
+function requestClose() {
+  if (props.persistent) return
+  dialogEl.value?.close()
+}
+
+function onCancel(event) {
+  if (props.persistent) {
+    event.preventDefault()
+  }
 }
 
 function onBackdropClick(event) {
-  const d = dialogEl.value
-  if (!d || event.target !== d) return
-  const rect = d.getBoundingClientRect()
+  if (props.persistent) return
+  const dialog = dialogEl.value
+  if (!dialog || event.target !== dialog) return
+  const rect = dialog.getBoundingClientRect()
   const inside =
     rect.top <= event.clientY &&
     event.clientY <= rect.top + rect.height &&
     rect.left <= event.clientX &&
     event.clientX <= rect.left + rect.width
-  if (!inside) d.close()
+  if (!inside) dialog.close()
 }
 
 watch(() => props.open, sync)
 
 onMounted(() => {
   sync(props.open)
-  const d = dialogEl.value
-  if (d && !('closedBy' in HTMLDialogElement.prototype)) {
-    d.addEventListener('click', onBackdropClick)
+  const dialog = dialogEl.value
+  if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', onBackdropClick)
   }
 })
 
 onBeforeUnmount(() => {
-  const d = dialogEl.value
-  if (!d) return
-  d.removeEventListener('click', onBackdropClick)
-  if (d.open) d.close()
+  const dialog = dialogEl.value
+  if (!dialog) return
+  dialog.removeEventListener('click', onBackdropClick)
+  if (dialog.open) dialog.close()
 })
 </script>
 
 <template>
-  <dialog ref="dialogEl" class="sheet" closedby="any" :aria-labelledby="titleId" @close="emit('close')">
+  <dialog
+    ref="dialogEl"
+    class="sheet"
+    :closedby="persistent ? 'none' : 'any'"
+    :aria-labelledby="titleId"
+    @cancel="onCancel"
+    @close="emit('close')"
+  >
     <div class="sheet-head">
       <h2 :id="titleId">{{ title }}</h2>
-      <button class="icon-btn" type="button" :aria-label="t('common.close')" @click="dialogEl?.close()">
+      <button
+        class="icon-btn"
+        type="button"
+        :disabled="persistent"
+        :aria-label="t('common.close')"
+        @click="requestClose"
+      >
         <BaseIcon name="close" />
       </button>
     </div>

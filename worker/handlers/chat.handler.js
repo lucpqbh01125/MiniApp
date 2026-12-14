@@ -11,16 +11,36 @@ async function readBoundedJson(request, maxBytes) {
     return { ok: false, status: 413, error: 'Payload too large' }
   }
 
-  let rawText
-  try {
-    rawText = await request.text()
-  } catch {
-    return { ok: false, status: 400, error: 'Unable to read request body' }
-  }
-
-  const byteLength = new TextEncoder().encode(rawText).byteLength
-  if (byteLength > maxBytes) {
-    return { ok: false, status: 413, error: 'Payload too large' }
+  let rawText = ''
+  if (request.body && typeof request.body.getReader === 'function') {
+    const reader = request.body.getReader()
+    const decoder = new TextDecoder()
+    let totalBytes = 0
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        totalBytes += value.byteLength
+        if (totalBytes > maxBytes) {
+          await reader.cancel().catch(() => {})
+          return { ok: false, status: 413, error: 'Payload too large' }
+        }
+        rawText += decoder.decode(value, { stream: true })
+      }
+      rawText += decoder.decode()
+    } catch {
+      return { ok: false, status: 400, error: 'Unable to read request body' }
+    }
+  } else {
+    try {
+      rawText = await request.text()
+    } catch {
+      return { ok: false, status: 400, error: 'Unable to read request body' }
+    }
+    const byteLength = new TextEncoder().encode(rawText).byteLength
+    if (byteLength > maxBytes) {
+      return { ok: false, status: 413, error: 'Payload too large' }
+    }
   }
 
   try {
@@ -49,7 +69,7 @@ export async function handleChatRequest(request, env, fetchImpl = fetch) {
 
   const envCheck = validateWorkerEnv(config)
   if (!envCheck.ok) {
-    return jsonResponse({ error: envCheck.error }, 500, cors.headers)
+    return jsonResponse({ error: 'AI service is temporarily unavailable' }, 503, cors.headers)
   }
 
   const parsedBody = await readBoundedJson(request, WORKER_LIMITS.maxBodyBytes)

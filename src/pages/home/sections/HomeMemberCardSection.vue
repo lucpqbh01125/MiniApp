@@ -58,7 +58,15 @@ function onQuickCheckin() {
 </script>
 
 <template>
-  <section class="wallet-pass" role="region" :aria-label="t('routes.points')" @click="goTo(ROUTE_PATHS.POINTS)">
+  <section
+    class="wallet-pass"
+    role="region"
+    tabindex="0"
+    :aria-label="t('routes.points')"
+    @click="goTo(ROUTE_PATHS.POINTS)"
+    @keydown.enter.self="goTo(ROUTE_PATHS.POINTS)"
+    @keydown.space.self.prevent="goTo(ROUTE_PATHS.POINTS)"
+  >
     <span class="wp-orb wp-orb-a" aria-hidden="true"></span>
     <span class="wp-orb wp-orb-b" aria-hidden="true"></span>
 

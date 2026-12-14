@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue'
 import { APP_LIMITS, CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS, STORAGE_KEYS, STORE_INFO, UI_TIMING } from '@/constants'
 import { createId, getShortName, safeStorageGet, safeStorageSet } from '@/utils'
-import { activeUserId, memberState } from './member.store'
+import { activeUserId, memberState } from '@/stores/member.store'
 
 export const CHAT_REACTION_EMOJIS = Object.freeze(['❤️', '👍', '😍', '😂', '🙏'])
 
@@ -128,23 +128,19 @@ export function appendChatMessage(msg) {
 }
 
 export function addMessageReaction(messageId, emoji) {
-  const msg = chatbotState.messages.find((m) => m.id === messageId)
-  if (!msg) return
-  if (!msg.reactions || typeof msg.reactions !== 'object') {
-    msg.reactions = {}
+  const message = chatbotState.messages.find((item) => item.id === messageId)
+  if (!message) return
+  if (!message.reactions || typeof message.reactions !== 'object') {
+    message.reactions = {}
   }
-  const current = msg.reactions[emoji]
-  msg.reactions[emoji] = { count: (current?.count || 0) + 1, mine: true }
+  const current = message.reactions[emoji]
+  message.reactions[emoji] = { count: (current?.count || 0) + 1, mine: true }
 }
 
 export function clearMessageReaction(messageId, emoji) {
-  const msg = chatbotState.messages.find((m) => m.id === messageId)
-  if (!msg?.reactions?.[emoji]) return
-  delete msg.reactions[emoji]
-}
-
-export function toggleMessageReaction(messageId, emoji) {
-  addMessageReaction(messageId, emoji)
+  const message = chatbotState.messages.find((item) => item.id === messageId)
+  if (!message?.reactions?.[emoji]) return
+  delete message.reactions[emoji]
 }
 
 export function resetChatConversation() {

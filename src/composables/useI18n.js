@@ -84,8 +84,8 @@ export function useI18n() {
 
   const localeModel = computed({
     get: () => currentLocale.value,
-    set: (v) => {
-      setLocale(v).catch(() => {})
+    set: (nextLocale) => {
+      setLocale(nextLocale).catch(() => {})
     },
   })
 

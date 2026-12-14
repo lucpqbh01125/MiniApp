@@ -1,16 +1,20 @@
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from '@/composables'
 
 const model = defineModel({ type: String, required: true })
 
 const props = defineProps({
   items: { type: Array, required: true },
-  label: { type: String, default: 'Chuyển mục' },
+  label: { type: String, default: '' },
 })
 
+const { isVi } = useI18n()
+const resolvedLabel = computed(() => props.label || (isVi.value ? 'Chuyển mục' : 'Switch section'))
+
 const activeIndex = computed(() => {
-  const idx = props.items.findIndex((i) => i.value === model.value)
-  return idx >= 0 ? idx : 0
+  const foundIndex = props.items.findIndex((item) => item.value === model.value)
+  return foundIndex >= 0 ? foundIndex : 0
 })
 </script>
 
@@ -18,7 +22,7 @@ const activeIndex = computed(() => {
   <div
     class="tabs segmented"
     role="tablist"
-    :aria-label="label"
+    :aria-label="resolvedLabel"
     :style="{ '--tab-count': items.length, '--tab-index': activeIndex }"
   >
     <span class="seg-thumb" aria-hidden="true"></span>

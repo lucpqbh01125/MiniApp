@@ -54,6 +54,7 @@ export function createInitialMemberState(userId = activeUserId.value) {
     dailyCheckinDate: '',
     checkinDates: [],
     rewardedReviewProductIds: [],
+    rewardedEventIds: [],
   }
 }
 
@@ -104,6 +105,9 @@ function hydrateMemberState(userId = activeUserId.value) {
     rewardedReviewProductIds: Array.isArray(saved.rewardedReviewProductIds)
       ? saved.rewardedReviewProductIds
       : base.rewardedReviewProductIds,
+    rewardedEventIds: Array.isArray(saved.rewardedEventIds)
+      ? saved.rewardedEventIds
+      : base.rewardedEventIds,
   }
 }
 

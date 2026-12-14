@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { BaseButton, BaseIcon, BaseNotice, BaseSelect, BaseStarInput } from '@/components/base'
 import { ProductArt } from '@/components/domain'
 import {
@@ -9,17 +9,33 @@ import {
   usePhotoUpload,
   useToast,
 } from '@/composables'
-import { CROPS, LOYALTY_RULES, ROUTE_PATHS } from '@/constants'
+import { CROPS, LOYALTY_RULES, PHOTO_REJECT_REASONS, ROUTE_PATHS } from '@/constants'
 import { productService, reviewService } from '@/services'
 import { memberState } from '@/stores'
 
 const { route, router } = useNavigation()
-const { t } = useI18n()
+const { isVi, t } = useI18n()
 const { notify } = useToast()
+let isUnmounted = false
 
-const { photos, maxPhotos, isFull, handleFileChange, removePhoto } = usePhotoUpload(LOYALTY_RULES.maxUploadPhotos)
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
+const { photos, maxPhotos, isFull, handleFileChange, removePhoto } = usePhotoUpload(
+  LOYALTY_RULES.maxUploadPhotos,
+  {
+    onReject(reason) {
+      if (reason === PHOTO_REJECT_REASONS.FILE_TOO_LARGE) {
+        notify(isVi.value ? 'Ảnh vượt quá 5 MB, vui lòng chọn ảnh nhỏ hơn.' : 'Image exceeds 5 MB limit.', 'error')
+      } else {
+        notify(isVi.value ? 'Vui lòng chỉ chọn tệp hình ảnh hợp lệ.' : 'Please choose a valid image file.', 'error')
+      }
+    },
+  },
+)
 const products = productService.getAll()
-const initialProductId = products.some((p) => p.id === route.query.sp)
+const initialProductId = products.some((productItem) => productItem.id === route.query.sp)
   ? route.query.sp
   : products[0]?.id || ''
 
@@ -88,20 +104,22 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
       productId: form.productId,
       productName: product.value?.name || '',
       rating: form.rating,
-      text: form.text,
+      text: form.text.trim(),
       crop: form.crop,
       usedDays: form.usedDays,
       isNewProduct: isNewProduct.value,
     })
 
     if (res?.ok) {
-      const pts = res.data?.awardedPoints || 0
+      const awardedPoints = res.data?.awardedPoints || 0
       notify(
-        pts > 0
-          ? `Cảm ơn bạn! Đã cộng ngay +${pts} điểm đánh giá sản phẩm.`
+        awardedPoints > 0
+          ? isVi.value
+            ? `Cảm ơn bạn! Đã cộng ngay +${awardedPoints} điểm đánh giá sản phẩm.`
+            : `Thank you! Earned +${awardedPoints} product review points.`
           : t('reviews.submittedNormal'),
       )
-      router.push(ROUTE_PATHS.REVIEWS)
+      if (!isUnmounted) router.push(ROUTE_PATHS.REVIEWS)
     } else {
       notify(res?.error?.message || t('common.errorLabel'), 'error')
     }
@@ -133,10 +151,19 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
 
     <BaseNotice icon="gift" class="new-note">
       <template v-if="alreadyRewardedProduct">
-        Bạn đã nhận thưởng đánh giá cho sản phẩm này (vẫn có thể gửi thêm nhận xét mới).
+        {{
+          isVi
+            ? 'Bạn đã nhận thưởng đánh giá cho sản phẩm này (vẫn có thể gửi thêm nhận xét mới).'
+            : 'You already earned review points for this product (you can still post another review).'
+        }}
       </template>
       <template v-else>
-        Gửi đánh giá sản phẩm hợp lệ nhận ngay <strong>+{{ reviewRewardPts }} điểm khả dụng</strong>!
+        <template v-if="isVi">
+          Gửi đánh giá sản phẩm hợp lệ nhận ngay <strong>+{{ reviewRewardPts }} điểm khả dụng</strong>!
+        </template>
+        <template v-else>
+          Submit a valid review to earn <strong>+{{ reviewRewardPts }} available points</strong>!
+        </template>
       </template>
     </BaseNotice>
 
@@ -217,7 +244,15 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
           @change="handleFileChange"
         />
         <span class="lg-ico lg-sm lg-emerald"><BaseIcon name="camera" :size="18" /></span>
-        <span>{{ isFull ? `Đã chọn đủ ${maxPhotos}/${maxPhotos} ảnh` : t('reviews.uploadBtn') }}</span>
+        <span>
+          {{
+            isFull
+              ? isVi
+                ? `Đã chọn đủ ${maxPhotos}/${maxPhotos} ảnh`
+                : `Selected ${maxPhotos}/${maxPhotos} photos`
+              : t('reviews.uploadBtn')
+          }}
+        </span>
       </label>
       <div v-if="photos.length" class="thumbs">
         <div v-for="(photo, idx) in photos" :key="photo.id || photo.url" class="thumb-item">
@@ -225,7 +260,7 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
           <button
             type="button"
             class="thumb-del"
-            :aria-label="`Xóa ảnh ${idx + 1}`"
+            :aria-label="isVi ? `Xóa ảnh ${idx + 1}` : `Remove photo ${idx + 1}`"
             @click="removePhoto(idx)"
           >
             <BaseIcon name="close" :size="12" />

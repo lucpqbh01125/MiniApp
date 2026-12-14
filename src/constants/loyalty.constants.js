@@ -40,6 +40,28 @@ export const LEDGER_FILTERS = Object.freeze([
   { value: LEDGER_FILTER_KEYS.PENDING, labelKey: 'points.filterPending' },
 ])
 
+/** Khóa lọc danh sách nhiệm vụ */
+export const MISSION_FILTER_KEYS = Object.freeze({
+  ALL: 'all',
+  ACTIVE: 'active',
+  DONE: 'done',
+})
+
+/** Trạng thái từng ngày trong thanh điểm danh tuần T2 -> CN */
+export const CHECKIN_DAY_STATES = Object.freeze({
+  PAST_DONE: 'past-done',
+  PAST_MISSED: 'past-missed',
+  TODAY_DONE: 'today-done',
+  TODAY_READY: 'today-ready',
+  FUTURE: 'future',
+})
+
+/** Lý do từ chối file ảnh tải lên */
+export const PHOTO_REJECT_REASONS = Object.freeze({
+  INVALID_TYPE: 'INVALID_TYPE',
+  FILE_TOO_LARGE: 'FILE_TOO_LARGE',
+})
+
 /** Các tab trong trang Ví ưu đãi & Quà tặng */
 export const VOUCHER_TABS = Object.freeze({
   REDEEM: 'redeem', // Tab Đổi bằng điểm

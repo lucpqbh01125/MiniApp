@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { BaseTabs } from '@/components/base'
 import { useI18n } from '@/composables'
-import { REVIEW_TABS } from '@/constants'
+import { REVIEW_SORT_KEYS, REVIEW_TABS } from '@/constants'
 import { productService, reviewService } from '@/services'
 import { memberState } from '@/stores'
 import { calcReviewStats } from '@/utils'
@@ -14,12 +14,12 @@ const { t } = useI18n()
 const tab = ref(REVIEW_TABS.ALL)
 const star = ref(0)
 const productId = ref('')
-const sort = ref('newest')
+const sort = ref(REVIEW_SORT_KEYS.NEWEST)
 
 const products = productService.getAll()
-const firstNewProduct = products.find((p) => p.badges.includes('Sản phẩm mới'))
+const firstNewProduct = products.find((product) => product.badges.includes('Sản phẩm mới'))
 const stats = computed(() => calcReviewStats(memberState.reviews))
-const myReviewCount = computed(() => memberState.reviews.filter((r) => r.mine).length)
+const myReviewCount = computed(() => memberState.reviews.filter((review) => review.mine).length)
 
 const tabs = computed(() => [
   { value: REVIEW_TABS.ALL, label: t('reviews.tabAll') },

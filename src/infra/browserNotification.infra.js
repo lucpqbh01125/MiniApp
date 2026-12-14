@@ -1,5 +1,11 @@
 import { computed, ref, watch } from 'vue'
-import { APP_CONFIG, IMAGE_ASSETS, LOCALES, STORAGE_KEYS } from '@/constants'
+import {
+  APP_CONFIG,
+  BROWSER_NOTIFICATION_PERMISSION,
+  IMAGE_ASSETS,
+  LOCALES,
+  STORAGE_KEYS,
+} from '@/constants'
 import { resolvePublicImage } from '@/utils/asset.util'
 import { safeStorageGet, safeStorageSet } from '@/utils/storage.util'
 
@@ -10,21 +16,21 @@ export const isBrowserNotificationSupported =
   typeof window !== 'undefined' && typeof window.Notification === 'function'
 
 function readCurrentPermission() {
-  if (!isBrowserNotificationSupported) return 'unsupported'
-  return window.Notification.permission || 'default'
+  if (!isBrowserNotificationSupported) return BROWSER_NOTIFICATION_PERMISSION.UNSUPPORTED
+  return window.Notification.permission || BROWSER_NOTIFICATION_PERMISSION.DEFAULT
 }
 
 export const browserNotifPermission = ref(readCurrentPermission())
 
 const savedPref = safeStorageGet(STORAGE_KEYS.browserNotifEnabled)
 export const browserNotifEnabled = ref(
-  savedPref === null ? browserNotifPermission.value === 'granted' : Boolean(savedPref),
+  savedPref === null ? browserNotifPermission.value === BROWSER_NOTIFICATION_PERMISSION.GRANTED : Boolean(savedPref),
 )
 
 export const isBrowserNotifActive = computed(
   () =>
     isBrowserNotificationSupported &&
-    browserNotifPermission.value === 'granted' &&
+    browserNotifPermission.value === BROWSER_NOTIFICATION_PERMISSION.GRANTED &&
     browserNotifEnabled.value,
 )
 
@@ -44,40 +50,49 @@ function resolveLocalizedText(value) {
 
 export async function toggleBrowserNotifications() {
   if (!isBrowserNotificationSupported) {
-    browserNotifPermission.value = 'unsupported'
-    return { ok: false, enabled: false, reason: 'unsupported' }
+    browserNotifPermission.value = BROWSER_NOTIFICATION_PERMISSION.UNSUPPORTED
+    return { ok: false, enabled: false, reason: BROWSER_NOTIFICATION_PERMISSION.UNSUPPORTED }
   }
 
   browserNotifPermission.value = readCurrentPermission()
 
-  if (browserNotifPermission.value === 'denied') {
+  if (browserNotifPermission.value === BROWSER_NOTIFICATION_PERMISSION.DENIED) {
     browserNotifEnabled.value = false
-    return { ok: false, enabled: false, reason: 'denied' }
+    return { ok: false, enabled: false, reason: BROWSER_NOTIFICATION_PERMISSION.DENIED }
   }
 
-  if (browserNotifPermission.value === 'granted') {
+  if (browserNotifPermission.value === BROWSER_NOTIFICATION_PERMISSION.GRANTED) {
     browserNotifEnabled.value = !browserNotifEnabled.value
-    return { ok: true, enabled: browserNotifEnabled.value, reason: 'toggled' }
+    return { ok: true, enabled: browserNotifEnabled.value, reason: BROWSER_NOTIFICATION_PERMISSION.TOGGLED }
   }
 
   try {
     const permission = await window.Notification.requestPermission()
     browserNotifPermission.value = permission
-    if (permission === 'granted') {
+    if (permission === BROWSER_NOTIFICATION_PERMISSION.GRANTED) {
       browserNotifEnabled.value = true
-      return { ok: true, enabled: true, reason: 'granted' }
+      return { ok: true, enabled: true, reason: BROWSER_NOTIFICATION_PERMISSION.GRANTED }
     }
     browserNotifEnabled.value = false
-    return { ok: false, enabled: false, reason: permission === 'denied' ? 'denied' : 'dismissed' }
+    return {
+      ok: false,
+      enabled: false,
+      reason:
+        permission === BROWSER_NOTIFICATION_PERMISSION.DENIED
+          ? BROWSER_NOTIFICATION_PERMISSION.DENIED
+          : BROWSER_NOTIFICATION_PERMISSION.DISMISSED,
+    }
   } catch {
-    return { ok: false, enabled: false, reason: 'error' }
+    return { ok: false, enabled: false, reason: BROWSER_NOTIFICATION_PERMISSION.ERROR }
   }
 }
 
 export function showBrowserNotification({ title, body, tag, to, icon } = {}) {
   if (!isBrowserNotificationSupported) return false
   browserNotifPermission.value = readCurrentPermission()
-  if (browserNotifPermission.value !== 'granted' || !browserNotifEnabled.value) return false
+  if (browserNotifPermission.value !== BROWSER_NOTIFICATION_PERMISSION.GRANTED || !browserNotifEnabled.value) {
+    return false
+  }
 
   const resolvedTitle = resolveLocalizedText(title) || APP_CONFIG.brandName
   const resolvedBody = resolveLocalizedText(body)

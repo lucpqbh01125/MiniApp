@@ -1,9 +1,17 @@
 import { watch } from 'vue'
-import { APP_LIMITS, CHAT_ROLES, ENV_CONFIG, ROUTE_PATHS } from '@/constants'
+import {
+  APP_LIMITS,
+  CHAT_MESSAGE_STATUS,
+  CHAT_ROLES,
+  CHAT_TOPICS,
+  CHIME_KINDS,
+  ENV_CONFIG,
+  ROUTE_PATHS,
+} from '@/constants'
 import { playChime } from '@/infra'
 import { activeUserId, appendChatMessage, chatbotState, resetChatConversation } from '@/stores'
 import { normalizeSearchText } from '@/utils'
-import { wait } from '../http.client'
+import { wait } from '@/services/http.client'
 import { resolveRuntimeApiKey, streamGeminiReply, streamProxyReply } from './gemini.stream'
 import { buildLocalBotReply, resetLocalResponderState } from './local-responder'
 import { findMatchedProduct } from './matcher'
@@ -11,11 +19,19 @@ import { findMatchedProduct } from './matcher'
 const recentReplyHistory = []
 let chatSessionId = 0
 let isSending = false
+let activeStreamController = null
+
+function abortActiveStream() {
+  activeStreamController?.abort()
+  activeStreamController = null
+}
 
 watch(activeUserId, () => {
   chatSessionId += 1
   isSending = false
+  abortActiveStream()
   chatbotState.typing = false
+  resetLocalResponderState()
 })
 
 function recordReply(text) {
@@ -50,20 +66,20 @@ export const chatbotService = {
     const sessionId = chatSessionId
     const matchedProduct = product || findMatchedProduct(normalizeSearchText(cleanText))
     if (matchedProduct) {
-      chatbotState.lastTopic = 'product_detail'
+      chatbotState.lastTopic = CHAT_TOPICS.PRODUCT_DETAIL
       chatbotState.lastProductId = matchedProduct.id
     }
 
     const userMessage = appendChatMessage({
       role: CHAT_ROLES.USER,
-      status: 'sent',
+      status: CHAT_MESSAGE_STATUS.SENT,
       text: { vi: cleanText, en: cleanText },
     })
 
     chatbotState.typing = true
     const statusTimer = setTimeout(() => {
       if (sessionId === chatSessionId) {
-        userMessage.status = 'received'
+        userMessage.status = CHAT_MESSAGE_STATUS.RECEIVED
       }
     }, 45)
 
@@ -74,7 +90,7 @@ export const chatbotService = {
     const onPartial = (partialText) => {
       if (sessionId !== chatSessionId) return
       if (!streamedMessage) {
-        userMessage.status = 'received'
+        userMessage.status = CHAT_MESSAGE_STATUS.RECEIVED
         chatbotState.typing = false
         streamedMessage = appendChatMessage({
           role: CHAT_ROLES.BOT,
@@ -86,16 +102,20 @@ export const chatbotService = {
       }
     }
 
+    abortActiveStream()
+    const streamController = new AbortController()
+    activeStreamController = streamController
+
     try {
       if (resolveRuntimeApiKey()) {
-        finalStreamText = await streamGeminiReply(cleanText, matchedProduct, onPartial)
+        finalStreamText = await streamGeminiReply(cleanText, matchedProduct, onPartial, streamController.signal)
       } else if (ENV_CONFIG.aiProxyUrl) {
-        finalStreamText = await streamProxyReply(cleanText, matchedProduct, onPartial)
+        finalStreamText = await streamProxyReply(cleanText, matchedProduct, onPartial, streamController.signal)
       }
 
       if (sessionId !== chatSessionId) return
 
-      userMessage.status = 'received'
+      userMessage.status = CHAT_MESSAGE_STATUS.RECEIVED
       chatbotState.typing = false
 
       if (finalStreamText) {
@@ -109,23 +129,31 @@ export const chatbotService = {
             actions,
           })
         }
-      } else if (!streamedMessage) {
+      } else {
         await wait(55)
         if (sessionId !== chatSessionId) return
         const localReply = buildLocalBotReply(cleanText, matchedProduct)
         recordReply(localReply.text?.vi)
-        appendChatMessage({
-          role: CHAT_ROLES.BOT,
-          ...localReply,
-        })
+        if (streamedMessage) {
+          streamedMessage.text = localReply.text
+          streamedMessage.actions = localReply.actions || actions
+        } else {
+          appendChatMessage({
+            role: CHAT_ROLES.BOT,
+            ...localReply,
+          })
+        }
       }
 
       if (!chatbotState.open) {
         chatbotState.unreadCount += 1
-        playChime('chat')
+        playChime(CHIME_KINDS.CHAT)
       }
     } finally {
       clearTimeout(statusTimer)
+      if (activeStreamController === streamController) {
+        activeStreamController = null
+      }
       if (sessionId === chatSessionId) {
         isSending = false
         chatbotState.typing = false
@@ -150,6 +178,7 @@ export const chatbotService = {
   reset() {
     chatSessionId += 1
     isSending = false
+    abortActiveStream()
     chatbotState.typing = false
     recentReplyHistory.length = 0
     resetLocalResponderState()

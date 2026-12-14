@@ -49,42 +49,53 @@ export function useSwipeBack(containerRef, { canGoBack, onBack }) {
     swipeProgress.value = 0
   }
 
-  function onTouchStart(e) {
-    if (e.touches.length !== 1) return
-    startGesture(e.touches[0].clientX, e.touches[0].clientY)
+  function onTouchStart(touchEvent) {
+    if (touchEvent.touches.length !== 1) return
+    startGesture(touchEvent.touches[0].clientX, touchEvent.touches[0].clientY)
   }
 
-  function onTouchMove(e) {
-    if (e.touches.length !== 1) return
-    moveGesture(e.touches[0].clientX, e.touches[0].clientY)
+  function onTouchMove(touchEvent) {
+    if (touchEvent.touches.length !== 1) return
+    moveGesture(touchEvent.touches[0].clientX, touchEvent.touches[0].clientY)
   }
 
-  function onMouseDown(e) {
-    if (e.button !== 0) return
-    startGesture(e.clientX, e.clientY)
+  function onMouseDown(mouseEvent) {
+    if (mouseEvent.button !== 0) return
+    startGesture(mouseEvent.clientX, mouseEvent.clientY)
   }
 
-  function onMouseMove(e) {
+  function onMouseMove(mouseEvent) {
     if (!active) return
-    moveGesture(e.clientX, e.clientY)
+    moveGesture(mouseEvent.clientX, mouseEvent.clientY)
   }
+
+  function onTouchCancel() {
+    active = false
+    swipeProgress.value = 0
+  }
+
+  let boundEl = null
 
   onMounted(() => {
-    const el = containerRef.value || window
-    el.addEventListener('touchstart', onTouchStart, { passive: true })
-    el.addEventListener('touchmove', onTouchMove, { passive: true })
-    el.addEventListener('touchend', endGesture, { passive: true })
-    el.addEventListener('mousedown', onMouseDown, { passive: true })
+    boundEl = containerRef.value || window
+    boundEl.addEventListener('touchstart', onTouchStart, { passive: true })
+    boundEl.addEventListener('touchmove', onTouchMove, { passive: true })
+    boundEl.addEventListener('touchend', endGesture, { passive: true })
+    boundEl.addEventListener('touchcancel', onTouchCancel, { passive: true })
+    boundEl.addEventListener('mousedown', onMouseDown, { passive: true })
     window.addEventListener('mousemove', onMouseMove, { passive: true })
     window.addEventListener('mouseup', endGesture, { passive: true })
   })
 
   onBeforeUnmount(() => {
-    const el = containerRef.value || window
-    el.removeEventListener('touchstart', onTouchStart)
-    el.removeEventListener('touchmove', onTouchMove)
-    el.removeEventListener('touchend', endGesture)
-    el.removeEventListener('mousedown', onMouseDown)
+    if (boundEl) {
+      boundEl.removeEventListener('touchstart', onTouchStart)
+      boundEl.removeEventListener('touchmove', onTouchMove)
+      boundEl.removeEventListener('touchend', endGesture)
+      boundEl.removeEventListener('touchcancel', onTouchCancel)
+      boundEl.removeEventListener('mousedown', onMouseDown)
+      boundEl = null
+    }
     window.removeEventListener('mousemove', onMouseMove)
     window.removeEventListener('mouseup', endGesture)
   })

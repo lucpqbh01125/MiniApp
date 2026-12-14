@@ -24,7 +24,12 @@ let isUnmounted = false
 const { mountedShell } = useMobileShell()
 const bioLength = computed(() => (form.bio || '').length)
 
-useEscapeKey(() => props.open, () => emit('close'))
+function requestClose() {
+  if (uploading.value) return
+  emit('close')
+}
+
+useEscapeKey(() => props.open && !uploading.value, requestClose)
 
 onBeforeUnmount(() => {
   isUnmounted = true
@@ -44,6 +49,7 @@ watch(
 )
 
 async function onAvatarPick(changeEvent) {
+  if (uploading.value) return
   const selectedFile = changeEvent.target.files?.[0]
   if (!selectedFile) return
   uploading.value = true
@@ -71,6 +77,7 @@ function removeAvatar() {
 }
 
 function save() {
+  if (uploading.value) return
   const res = memberService.updateProfile({
     name: form.name,
     age: form.age,
@@ -89,13 +96,13 @@ function save() {
 <template>
   <Teleport v-if="mountedShell" to=".mobile-shell">
     <Transition name="ios-sheet">
-      <div v-if="open" class="shell-sheet-backdrop" role="dialog" aria-modal="true" @click.self="emit('close')">
+      <div v-if="open" class="shell-sheet-backdrop" role="dialog" aria-modal="true" @click.self="requestClose">
       <section class="shell-sheet-panel edit-panel">
         <span class="shell-sheet-handle" aria-hidden="true"></span>
 
         <header class="e-head">
           <h2>{{ isVi ? 'Chỉnh sửa hồ sơ' : 'Edit Profile' }}</h2>
-          <button type="button" class="icon-btn" :aria-label="t('common.close')" @click="emit('close')">
+          <button type="button" class="icon-btn" :disabled="uploading" :aria-label="t('common.close')" @click="requestClose">
             <BaseIcon name="close" :size="18" />
           </button>
         </header>
@@ -110,7 +117,7 @@ function save() {
                   {{ getShortName(form.name || 'A')[0] || 'A' }}
                 </span>
                 <label class="av-cam" :aria-label="isVi ? 'Đổi ảnh đại diện' : 'Change photo'">
-                  <input type="file" accept="image/*" class="visually-hidden" @change="onAvatarPick" />
+                  <input type="file" accept="image/*" :disabled="uploading" class="visually-hidden" @change="onAvatarPick" />
                   <BaseIcon name="camera" :size="12" />
                 </label>
               </div>
@@ -123,11 +130,11 @@ function save() {
                 </span>
                 <div class="av-links">
                   <label class="av-link">
-                    <input type="file" accept="image/*" class="visually-hidden" @change="onAvatarPick" />
+                    <input type="file" accept="image/*" :disabled="uploading" class="visually-hidden" @change="onAvatarPick" />
                     <BaseIcon name="upload" :size="12" />
                     {{ uploading ? '…' : (isVi ? 'Đổi ảnh đại diện' : 'Change photo') }}
                   </label>
-                  <button v-if="form.avatar" type="button" class="av-link danger" @click="removeAvatar">
+                  <button v-if="form.avatar" type="button" class="av-link danger" :disabled="uploading" @click="removeAvatar">
                     {{ isVi ? 'Gỡ ảnh' : 'Remove' }}
                   </button>
                 </div>
@@ -187,8 +194,8 @@ function save() {
           </div>
 
           <footer class="e-foot">
-            <button type="button" class="e-btn cancel" @click="emit('close')">{{ t('common.cancel') }}</button>
-            <button type="submit" class="e-btn save">
+            <button type="button" class="e-btn cancel" :disabled="uploading" @click="requestClose">{{ t('common.cancel') }}</button>
+            <button type="submit" class="e-btn save" :disabled="uploading">
               <BaseIcon name="check" :size="16" />
               {{ isVi ? 'Lưu hồ sơ' : 'Save changes' }}
             </button>

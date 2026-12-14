@@ -45,9 +45,12 @@ export function calcTierProgressPercent(qualifyingSpend) {
  */
 export function calcInvoicePoints(invoiceAmount, tier = LOYALTY_TIERS[0]) {
   const unit = LOYALTY_RULES.spendPerPoint || 10_000
-  const amount = Math.max(0, Math.floor(Number(invoiceAmount) || 0))
+  const rawNum = Number(invoiceAmount)
+  const amount = Number.isFinite(rawNum) ? Math.max(0, Math.floor(rawNum)) : 0
   const basePoints = Math.floor(amount / unit)
-  const multiplierValue = Number(tier?.multiplierValue) || 1
+  const multiplierValue = Number.isFinite(Number(tier?.multiplierValue)) && Number(tier?.multiplierValue) > 0
+    ? Number(tier.multiplierValue)
+    : 1
   const totalPoints = Math.floor(basePoints * multiplierValue)
   const tierBonus = Math.max(0, totalPoints - basePoints)
   const remainderVnd = amount % unit
@@ -64,9 +67,9 @@ export function calcInvoicePoints(invoiceAmount, tier = LOYALTY_TIERS[0]) {
 
 export function isFullSurvey(farm) {
   return Boolean(
-    (farm.needs?.length || 0) >= LOYALTY_RULES.surveyMinNeedsForFull &&
-    farm.nextPurchase &&
-    farm.agreePhoto,
+    (farm?.needs?.length || 0) >= LOYALTY_RULES.surveyMinNeedsForFull &&
+    farm?.nextPurchase &&
+    farm?.agreePhoto,
   )
 }
 
@@ -84,7 +87,7 @@ export function calcReviewStats(reviews, productId = null) {
     ? approvedReviews.reduce((sum, review) => sum + (Number(review.rating) || 0), 0) / count
     : 0
   const breakdown = [5, 4, 3, 2, 1].map((star) => {
-    const matchedCount = approvedReviews.filter((review) => review.rating === star).length
+    const matchedCount = approvedReviews.filter((review) => Number(review.rating) === star).length
     return { star, count: matchedCount, percent: count ? Math.round((matchedCount / count) * 100) : 0 }
   })
   return { count, avg, breakdown }

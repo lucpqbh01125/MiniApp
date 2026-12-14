@@ -1,17 +1,21 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, useAttrs } from 'vue'
 import BaseIcon from './BaseIcon.vue'
+
+const SAFE_HREF_PATTERN = /^(https?:|tel:|mailto:|\/|#)/i
+
+const attrs = useAttrs()
 
 const props = defineProps({
   variant: {
     type: String,
     default: 'primary',
-    validator: (v) => ['primary', 'secondary', 'ghost', 'danger'].includes(v),
+    validator: (variant) => ['primary', 'secondary', 'ghost', 'danger'].includes(variant),
   },
   size: {
     type: String,
     default: 'md',
-    validator: (v) => ['md', 'sm'].includes(v),
+    validator: (size) => ['md', 'sm'].includes(size),
   },
   type: { type: String, default: 'button' },
   to: { type: [String, Object], default: null },
@@ -21,6 +25,18 @@ const props = defineProps({
   block: Boolean,
   disabled: Boolean,
   loading: Boolean,
+})
+
+const safeHref = computed(() => {
+  const raw = typeof props.href === 'string' ? props.href.trim() : ''
+  return raw && SAFE_HREF_PATTERN.test(raw) ? raw : null
+})
+
+const safeRel = computed(() => {
+  if (attrs.target === '_blank') {
+    return typeof attrs.rel === 'string' && attrs.rel.trim() ? attrs.rel : 'noopener noreferrer'
+  }
+  return attrs.rel
 })
 
 const classes = computed(() => [
@@ -36,7 +52,7 @@ const classes = computed(() => [
     <BaseIcon v-if="icon" :name="icon" :size="iconSize" />
     <slot />
   </RouterLink>
-  <a v-else-if="href" :href="href" :class="classes">
+  <a v-else-if="safeHref" :href="safeHref" :rel="safeRel" :class="classes">
     <BaseIcon v-if="icon" :name="icon" :size="iconSize" />
     <slot />
   </a>

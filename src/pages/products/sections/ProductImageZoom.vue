@@ -1,9 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BaseIcon } from '@/components/base'
-import { useMobileShell } from '@/composables'
+import { useI18n, useImageZoomGesture, useMobileShell } from '@/composables'
 import { APP_LIMITS } from '@/constants'
-import { pxToRem, resolvePublicImage } from '@/utils'
+import { resolvePublicImage } from '@/utils'
 
 const props = defineProps({
   open: Boolean,
@@ -14,21 +14,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'update:activeIndex'])
 
-const scale = ref(1)
-const pan = ref({ x: 0, y: 0 })
-const dragging = ref(false)
+const { isVi } = useI18n()
 const { mountedShell } = useMobileShell()
+
 function normalizeIndex(val) {
   return Number.isInteger(val) && val >= 0 ? val : 0
 }
 
 const currentIdx = ref(normalizeIndex(props.activeIndex))
-let dragOrigin = null
-let swipeStartX = null
-let swipeStartY = null
-let touchPinchDist = 0
-let touchPinchScale = 1
-let lastTapAt = 0
 
 const items = computed(() => {
   if (Array.isArray(props.images) && props.images.length) return props.images
@@ -37,34 +30,25 @@ const items = computed(() => {
 
 const activeItem = computed(() => items.value[currentIdx.value] || items.value[0])
 
-const imgTransform = computed(() => ({
-  transform: `translate3d(${pxToRem(pan.value.x)}, ${pxToRem(pan.value.y)}, 0) scale(${scale.value})`,
-}))
-
-function clampPan(nextX, nextY, zoomScale = scale.value) {
-  const maxOffset = Math.max(0, (zoomScale - APP_LIMITS.imageZoomMinScale) * 190)
-  return {
-    x: Math.max(-maxOffset, Math.min(maxOffset, nextX)),
-    y: Math.max(-maxOffset, Math.min(maxOffset, nextY)),
-  }
-}
-
-function setZoom(nextScale) {
-  const clamped = Math.max(
-    APP_LIMITS.imageZoomMinScale,
-    Math.min(APP_LIMITS.imageZoomMaxScale, Number(nextScale.toFixed(2))),
-  )
-  scale.value = clamped
-  pan.value =
-    clamped <= APP_LIMITS.imageZoomMinScale
-      ? { x: 0, y: 0 }
-      : clampPan(pan.value.x, pan.value.y, clamped)
-}
-
-function resetView() {
-  scale.value = 1
-  pan.value = { x: 0, y: 0 }
-}
+const {
+  scale,
+  dragging,
+  imgTransform,
+  setZoom,
+  resetView,
+  onWheel,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
+  onMouseDown,
+  onMouseMove,
+  onMouseUp,
+  onMouseLeave,
+  onDblClick,
+} = useImageZoomGesture({
+  getItemCount: () => items.value.length,
+  onStep: stepIdx,
+})
 
 function selectIdx(idx) {
   currentIdx.value = idx
@@ -95,126 +79,11 @@ watch(
   },
 )
 
-function onWheel(wheelEvent) {
-  const delta = wheelEvent.deltaY < 0 ? APP_LIMITS.imageZoomWheelStep : -APP_LIMITS.imageZoomWheelStep
-  setZoom(scale.value + delta)
-}
-
-function touchDist(t0, t1) {
-  return Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY)
-}
-
-function onTouchStart(e) {
-  if (e.touches.length === 2) {
-    touchPinchDist = touchDist(e.touches[0], e.touches[1])
-    touchPinchScale = scale.value
-    dragging.value = true
-    dragOrigin = null
-    return
-  }
-  if (e.touches.length === 1) {
-    const now = Date.now()
-    if (now - lastTapAt < 280) {
-      if (scale.value > 1.2) resetView()
-      else setZoom(APP_LIMITS.imageZoomDoubleTapScale)
-      lastTapAt = 0
-      return
-    }
-    lastTapAt = now
-    if (scale.value > 1) {
-      dragging.value = true
-      dragOrigin = {
-        px: e.touches[0].clientX,
-        py: e.touches[0].clientY,
-        x: pan.value.x,
-        y: pan.value.y,
-      }
-      swipeStartX = null
-    } else if (items.value.length > 1) {
-      swipeStartX = e.touches[0].clientX
-      swipeStartY = e.touches[0].clientY
-    }
-  }
-}
-
-function onTouchMove(e) {
-  if (e.touches.length === 2 && touchPinchDist > 0) {
-    const dist = touchDist(e.touches[0], e.touches[1])
-    setZoom(touchPinchScale * (dist / touchPinchDist))
-    return
-  }
-  if (e.touches.length === 1 && dragging.value && dragOrigin && scale.value > 1) {
-    const nx = dragOrigin.x + (e.touches[0].clientX - dragOrigin.px)
-    const ny = dragOrigin.y + (e.touches[0].clientY - dragOrigin.py)
-    pan.value = clampPan(nx, ny)
-  }
-}
-
-function onTouchEnd(e) {
-  if (e.touches.length < 2) touchPinchDist = 0
-  if (e.touches.length === 0) {
-    if (swipeStartX !== null && scale.value <= 1 && e.changedTouches?.[0]) {
-      const dx = e.changedTouches[0].clientX - swipeStartX
-      const dy = Math.abs(e.changedTouches[0].clientY - swipeStartY)
-      if (Math.abs(dx) >= 42 && Math.abs(dx) > dy * 1.1) {
-        stepIdx(dx < 0 ? 1 : -1)
-      }
-    }
-    swipeStartX = null
-    swipeStartY = null
-    dragging.value = false
-    dragOrigin = null
-  }
-}
-
-function onMouseDown(e) {
-  if (e.button !== 0) return
-  if (scale.value > 1) {
-    dragging.value = true
-    dragOrigin = { px: e.clientX, py: e.clientY, x: pan.value.x, y: pan.value.y }
-    swipeStartX = null
-  } else if (items.value.length > 1) {
-    swipeStartX = e.clientX
-    swipeStartY = e.clientY
-  }
-}
-
-function onMouseMove(e) {
-  if (!dragging.value || !dragOrigin || scale.value <= 1) return
-  pan.value = clampPan(dragOrigin.x + (e.clientX - dragOrigin.px), dragOrigin.y + (e.clientY - dragOrigin.py))
-}
-
-function onMouseUp(e) {
-  if (swipeStartX !== null && scale.value <= 1 && e && typeof e.clientX === 'number') {
-    const dx = e.clientX - swipeStartX
-    const dy = Math.abs(e.clientY - swipeStartY)
-    if (Math.abs(dx) >= 42 && Math.abs(dx) > dy * 1.1) {
-      stepIdx(dx < 0 ? 1 : -1)
-    }
-  }
-  swipeStartX = null
-  swipeStartY = null
-  dragging.value = false
-  dragOrigin = null
-}
-
-function onMouseLeave() {
-  swipeStartX = null
-  swipeStartY = null
-  dragging.value = false
-  dragOrigin = null
-}
-
-function onDblClick() {
-  if (scale.value > 1.2) resetView()
-  else setZoom(APP_LIMITS.imageZoomDoubleTapScale)
-}
-
-function onKeydown(e) {
+function onKeydown(keyboardEvent) {
   if (!props.open) return
-  if (e.key === 'Escape') emit('close')
-  else if (e.key === 'ArrowLeft') stepIdx(-1)
-  else if (e.key === 'ArrowRight') stepIdx(1)
+  if (keyboardEvent.key === 'Escape') emit('close')
+  else if (keyboardEvent.key === 'ArrowLeft') stepIdx(-1)
+  else if (keyboardEvent.key === 'ArrowRight') stepIdx(1)
 }
 
 onMounted(() => {
@@ -241,7 +110,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               {{ currentIdx + 1 }}/{{ items.length }} · {{ activeItem.label }}
             </small>
           </div>
-          <button type="button" class="zoom-close" aria-label="Đóng" @click="emit('close')">
+          <button type="button" class="zoom-close" :aria-label="isVi ? 'Đóng' : 'Close'" @click="emit('close')">
             <BaseIcon name="close" :size="18" />
           </button>
         </header>
@@ -289,7 +158,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             type="button"
             class="zc-btn"
             :disabled="scale <= APP_LIMITS.imageZoomMinScale"
-            aria-label="Thu nhỏ"
+            :aria-label="isVi ? 'Thu nhỏ' : 'Zoom out'"
             @click="setZoom(scale - APP_LIMITS.imageZoomButtonStep)"
           >
             <BaseIcon name="zoomOut" :size="16" />
@@ -308,13 +177,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             type="button"
             class="zc-btn"
             :disabled="scale >= APP_LIMITS.imageZoomMaxScale"
-            aria-label="Phóng to"
+            :aria-label="isVi ? 'Phóng to' : 'Zoom in'"
             @click="setZoom(scale + APP_LIMITS.imageZoomButtonStep)"
           >
             <BaseIcon name="zoomIn" :size="16" />
           </button>
         </footer>
-        <p class="zoom-hint">Chụm 2 ngón, chạm đúp hoặc chọn 2×–4× để phóng to sắc nét</p>
+        <p class="zoom-hint">
+          {{ isVi ? 'Chụm 2 ngón, chạm đúp hoặc chọn 2×–4× để phóng to sắc nét' : 'Pinch, double-tap, or choose 2×–4× to zoom in' }}
+        </p>
       </div>
     </Transition>
   </Teleport>

@@ -22,7 +22,7 @@ watch(
     const resolvedCategory = PRODUCT_CATEGORIES.includes(nextCat) ? nextCat : ALL_FILTER
     if (category.value !== resolvedCategory) category.value = resolvedCategory
     const resolvedQuery = typeof nextQuery === 'string' ? nextQuery : ''
-    if (nextQuery !== undefined && query.value !== resolvedQuery) query.value = resolvedQuery
+    if (query.value !== resolvedQuery) query.value = resolvedQuery
   },
 )
 

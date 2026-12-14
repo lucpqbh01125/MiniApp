@@ -5,7 +5,7 @@ defineProps({
   tone: {
     type: String,
     default: 'default',
-    validator: (v) => ['default', 'warn', 'info'].includes(v),
+    validator: (tone) => ['default', 'warn', 'info'].includes(tone),
   },
   icon: { type: String, default: 'info' },
   iconSize: { type: Number, default: 18 },

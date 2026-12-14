@@ -41,3 +41,26 @@ export const NOTIFICATION_SIM_SCHEDULE_MS = Object.freeze([
   50_000, // Lần 6: sau +50 giây
   60_000, // Lần 7 trở đi: mỗi 60 giây
 ])
+
+/** Trạng thái quyền Web Notifications API & lý do phản hồi */
+export const BROWSER_NOTIFICATION_PERMISSION = Object.freeze({
+  UNSUPPORTED: 'unsupported',
+  DENIED: 'denied',
+  GRANTED: 'granted',
+  DEFAULT: 'default',
+  DISMISSED: 'dismissed',
+  TOGGLED: 'toggled',
+  ERROR: 'error',
+})
+
+/** Phân loại âm thanh thông báo */
+export const CHIME_KINDS = Object.freeze({
+  NOTIFICATION: 'notification',
+  CHAT: 'chat',
+})
+
+/** Trạng thái AudioContext của Web Audio API */
+export const AUDIO_CONTEXT_STATES = Object.freeze({
+  RUNNING: 'running',
+  SUSPENDED: 'suspended',
+})

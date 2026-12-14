@@ -13,6 +13,13 @@ export const POLLING_PHASES = Object.freeze({
   TAB_HIDDEN: 'tab-hidden', // Tab trình duyệt đang ẩn ở nền: tạm dừng hoàn toàn
 })
 
+/** Sự kiện chuyển trạng thái kết nối của bộ đồng bộ nền */
+export const POLLING_STATUS_EVENTS = Object.freeze({
+  RECOVERED: 'recovered',
+  DEGRADED: 'degraded',
+  OFFLINE: 'offline',
+})
+
 /**
  * Thông số chu kỳ đồng bộ và giãn cách thử lại (backoff):
  * - Đang dùng: 15 giây/lần (tự giãn ra 60 giây sau 2 phút không tương tác)

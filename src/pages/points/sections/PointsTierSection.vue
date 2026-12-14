@@ -23,7 +23,7 @@ function thresholdLabel(tier) {
 }
 
 function shortMilestone(tier) {
-  if (tier.min === 0) return isVi.value ? '0đ' : '0 VND'
+  if (tier.min === 0) return '0 VND'
   const millions = tier.min / 1_000_000
   return isVi.value ? `${millions}tr` : `${millions}M`
 }
@@ -132,7 +132,7 @@ watch(targetProgress, (val) => {
       >
         <div class="tt-top">
           <span class="tt-mult">{{ tier.multiplier }}</span>
-          <span v-if="tier.code === currentTier.code" class="tt-check" aria-label="Hạng hiện tại">
+          <span v-if="tier.code === currentTier.code" class="tt-check" :aria-label="isVi ? 'Hạng hiện tại' : 'Current tier'">
             <BaseIcon name="check" :size="10" />
           </span>
           <BaseIcon v-else-if="tier.code === 'gold'" name="crown" :size="12" class="tt-crown-muted" />

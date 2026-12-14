@@ -5,7 +5,7 @@ defineProps({
   tone: {
     type: String,
     default: 'green',
-    validator: (v) => ['green', 'gold', 'blue', 'red', 'gray', 'sand'].includes(v),
+    validator: (tone) => ['green', 'gold', 'blue', 'red', 'gray', 'sand'].includes(tone),
   },
   icon: { type: String, default: '' },
   iconSize: { type: Number, default: 13 },

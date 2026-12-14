@@ -52,18 +52,18 @@ export function useDesktopTouchParity() {
     el.style.scrollSnapType = snapVal
   }
 
-  function onMouseDown(e) {
-    if (e.button !== 0) return
-    if (e.target instanceof Element && e.target.closest(INTERACTIVE_SKIP_SELECTOR)) return
+  function onMouseDown(mouseEvent) {
+    if (mouseEvent.button !== 0) return
+    if (mouseEvent.target instanceof Element && mouseEvent.target.closest(INTERACTIVE_SKIP_SELECTOR)) return
 
-    const scroller = findHorizontalScroller(e.target)
+    const scroller = findHorizontalScroller(mouseEvent.target)
     if (!scroller) return
 
     stopInertia()
     activeEl = scroller
-    startX = e.clientX
-    startY = e.clientY
-    lastX = e.clientX
+    startX = mouseEvent.clientX
+    startY = mouseEvent.clientY
+    lastX = mouseEvent.clientX
     lastTime = performance.now()
     startScrollLeft = scroller.scrollLeft
     velocity = 0
@@ -71,32 +71,32 @@ export function useDesktopTouchParity() {
     savedSnap = scroller.style.scrollSnapType || ''
   }
 
-  function onMouseMove(e) {
+  function onMouseMove(mouseEvent) {
     if (!activeEl) return
-    const dx = e.clientX - startX
-    const dy = e.clientY - startY
+    const deltaX = mouseEvent.clientX - startX
+    const deltaY = mouseEvent.clientY - startY
 
     if (!dragging) {
       // Nếu người dùng đang kéo dọc rõ rệt, nhường cho hành vi cuộn dọc / kéo làm mới
-      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+      if (Math.abs(deltaY) > 8 && Math.abs(deltaY) > Math.abs(deltaX) * 1.25) {
         activeEl = null
         return
       }
-      if (Math.abs(dx) < 5) return
+      if (Math.abs(deltaX) < 5) return
       dragging = true
       activeEl.style.scrollSnapType = 'none'
       activeEl.classList.add('is-h-dragging')
       document.body.classList.add('is-touch-dragging')
     }
 
-    e.preventDefault()
+    mouseEvent.preventDefault()
     const now = performance.now()
-    const dt = Math.max(1, now - lastTime)
-    velocity = (e.clientX - lastX) / dt
-    lastX = e.clientX
+    const elapsedMs = Math.max(1, now - lastTime)
+    velocity = (mouseEvent.clientX - lastX) / elapsedMs
+    lastX = mouseEvent.clientX
     lastTime = now
 
-    activeEl.scrollLeft = startScrollLeft - dx
+    activeEl.scrollLeft = startScrollLeft - deltaX
   }
 
   function onMouseUp() {
@@ -115,15 +115,19 @@ export function useDesktopTouchParity() {
     suppressClickUntil = performance.now() + 180
 
     // Quán tính lướt nhẹ chuẩn cảm ứng iOS
-    let v = velocity * 16
-    if (Math.abs(v) > 1.2) {
+    let frameDelta = velocity * 16
+    if (Math.abs(frameDelta) > 1.2) {
+      inertiaEl = el
+      inertiaSnap = snapToRestore
       const step = () => {
-        el.scrollLeft -= v
-        v *= 0.91
-        if (Math.abs(v) > 0.45) {
+        el.scrollLeft -= frameDelta
+        frameDelta *= 0.91
+        if (Math.abs(frameDelta) > 0.45) {
           inertiaRaf = requestAnimationFrame(step)
         } else {
           inertiaRaf = 0
+          inertiaEl = null
+          inertiaSnap = ''
           restoreSnap(el, snapToRestore)
         }
       }
@@ -133,46 +137,46 @@ export function useDesktopTouchParity() {
     }
   }
 
-  function onClickCapture(e) {
+  function onClickCapture(clickEvent) {
     if (performance.now() <= suppressClickUntil) {
-      e.preventDefault()
-      e.stopPropagation()
+      clickEvent.preventDefault()
+      clickEvent.stopPropagation()
       suppressClickUntil = 0
     }
   }
 
-  function onDragStart(e) {
+  function onDragStart(dragEvent) {
     if (dragging) {
-      e.preventDefault()
+      dragEvent.preventDefault()
     }
   }
 
-  function onWheel(e) {
-    if (e.ctrlKey) return
-    const scroller = findHorizontalScroller(e.target)
+  function onWheel(wheelEvent) {
+    if (wheelEvent.ctrlKey) return
+    const scroller = findHorizontalScroller(wheelEvent.target)
     if (!scroller) return
 
     // Bỏ qua nếu thao tác đã có deltaX tự nhiên (trackpad vuốt ngang)
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
-    if (e.deltaY === 0) return
+    if (Math.abs(wheelEvent.deltaX) > Math.abs(wheelEvent.deltaY)) return
+    if (wheelEvent.deltaY === 0) return
 
     const isCompactStrip =
       scroller.classList.contains('chips') ||
       scroller.classList.contains('qp-bar') ||
       scroller.clientHeight <= 76
 
-    if (!isCompactStrip && !e.shiftKey) return
+    if (!isCompactStrip && !wheelEvent.shiftKey) return
 
     const maxScroll = scroller.scrollWidth - scroller.clientWidth
     const atStart = scroller.scrollLeft <= 1
     const atEnd = scroller.scrollLeft >= maxScroll - 1
 
-    if ((e.deltaY < 0 && atStart) || (e.deltaY > 0 && atEnd)) {
+    if ((wheelEvent.deltaY < 0 && atStart) || (wheelEvent.deltaY > 0 && atEnd)) {
       return
     }
 
-    e.preventDefault()
-    scroller.scrollLeft += e.deltaY
+    wheelEvent.preventDefault()
+    scroller.scrollLeft += wheelEvent.deltaY
   }
 
   onMounted(() => {
@@ -185,8 +189,28 @@ export function useDesktopTouchParity() {
     document.addEventListener('wheel', onWheel, { passive: false })
   })
 
+  let inertiaEl = null
+  let inertiaSnap = ''
+
+  function cleanupActiveDrag() {
+    if (inertiaEl) {
+      restoreSnap(inertiaEl, inertiaSnap)
+      inertiaEl = null
+      inertiaSnap = ''
+    }
+    if (activeEl) {
+      activeEl.classList.remove('is-h-dragging')
+      restoreSnap(activeEl, savedSnap)
+      activeEl = null
+      savedSnap = ''
+    }
+    dragging = false
+    document.body.classList.remove('is-touch-dragging')
+  }
+
   onBeforeUnmount(() => {
     stopInertia()
+    cleanupActiveDrag()
     document.removeEventListener('mousedown', onMouseDown)
     window.removeEventListener('mousemove', onMouseMove)
     window.removeEventListener('mouseup', onMouseUp)

@@ -77,6 +77,8 @@ export function trySolveMath(rawText) {
   else if (operator === '*') computedResult = leftOperand * rightOperand
   else if (operator === '/') computedResult = leftOperand / rightOperand
 
+  if (!Number.isFinite(computedResult)) return null
+
   const formattedResult = Number.isInteger(computedResult)
     ? String(computedResult)
     : Number(computedResult.toFixed(4)).toString()

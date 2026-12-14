@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { STORAGE_KEYS } from '@/constants'
+import { AUDIO_CONTEXT_STATES, CHIME_KINDS, STORAGE_KEYS } from '@/constants'
 import { safeStorageGet, safeStorageSet } from '@/utils/storage.util'
 
 const CHIME_COOLDOWN_MS = 1_800
@@ -17,7 +17,7 @@ function ensureAudioContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext
   if (!AudioCtx) return null
   if (!audioContext) audioContext = new AudioCtx()
-  if (audioContext.state === 'suspended') {
+  if (audioContext.state === AUDIO_CONTEXT_STATES.SUSPENDED) {
     audioContext.resume().catch(() => {})
   }
   return audioContext
@@ -39,18 +39,18 @@ if (typeof window !== 'undefined') {
 /**
  * Tầng hạ tầng âm thanh Web Audio API (0KB asset) kèm chống spam cooldown >= 1.8s.
  */
-export function playChime(kind = 'notification') {
+export function playChime(kind = CHIME_KINDS.NOTIFICATION) {
   if (!soundEnabled.value || !unlocked) return false
   const now = Date.now()
   if (now - lastPlayedAt < CHIME_COOLDOWN_MS) return false
   lastPlayedAt = now
 
   const context = ensureAudioContext()
-  if (!context || context.state !== 'running') return false
+  if (!context || context.state !== AUDIO_CONTEXT_STATES.RUNNING) return false
 
   try {
     const startTime = context.currentTime
-    const notes = kind === 'chat' ? [740, 987.77] : [880, 1174.66]
+    const notes = kind === CHIME_KINDS.CHAT ? [740, 987.77] : [880, 1174.66]
 
     notes.forEach((frequency, index) => {
       const oscillator = context.createOscillator()
@@ -78,7 +78,7 @@ export function toggleSound() {
   if (soundEnabled.value) {
     unlocked = true
     lastPlayedAt = 0
-    playChime('notification')
+    playChime(CHIME_KINDS.NOTIFICATION)
   }
   return soundEnabled.value
 }

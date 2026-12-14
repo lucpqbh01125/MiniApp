@@ -1,11 +1,14 @@
 <script setup>
 // Mã QR minh họa (không quét được) sinh từ chuỗi mã – chỉ để thể hiện bố cục.
 import { computed } from 'vue'
+import { useI18n } from '@/composables'
 
 const props = defineProps({
   value: { type: String, required: true },
   size: { type: Number, default: 168 },
 })
+
+const { isVi } = useI18n()
 
 const MATRIX_SIZE = 21
 const FINDERS = [
@@ -15,20 +18,20 @@ const FINDERS = [
 ]
 
 const cells = computed(() => {
-  let h = 2166136261
-  for (const ch of props.value) {
-    h ^= ch.charCodeAt(0)
-    h = Math.imul(h, 16777619)
+  let hash = 2166136261
+  for (const character of props.value) {
+    hash ^= character.charCodeAt(0)
+    hash = Math.imul(hash, 16777619)
   }
   const out = []
-  const isFinder = (x, y) => FINDERS.some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7)
-  for (let y = 0; y < MATRIX_SIZE; y++) {
-    for (let x = 0; x < MATRIX_SIZE; x++) {
-      if (isFinder(x, y)) continue
-      h ^= h << 13
-      h ^= h >>> 17
-      h ^= h << 5
-      if ((h >>> 0) % 100 < 46) out.push([x, y])
+  const isFinder = (col, row) => FINDERS.some(([fx, fy]) => col >= fx && col < fx + 7 && row >= fy && row < fy + 7)
+  for (let row = 0; row < MATRIX_SIZE; row++) {
+    for (let col = 0; col < MATRIX_SIZE; col++) {
+      if (isFinder(col, row)) continue
+      hash ^= hash << 13
+      hash ^= hash >>> 17
+      hash ^= hash << 5
+      if ((hash >>> 0) % 100 < 46) out.push([col, row])
     }
   }
   return out
@@ -41,7 +44,7 @@ const cells = computed(() => {
     :height="size"
     :viewBox="`-2 -2 ${MATRIX_SIZE + 4} ${MATRIX_SIZE + 4}`"
     role="img"
-    :aria-label="`Mã QR minh họa cho mã ${value}`"
+    :aria-label="isVi ? `Mã QR minh họa cho mã ${value}` : `Illustration QR code for ${value}`"
     class="qr"
   >
     <rect x="-2" y="-2" :width="MATRIX_SIZE + 4" :height="MATRIX_SIZE + 4" fill="#fff" />

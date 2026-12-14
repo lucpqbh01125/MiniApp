@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import {
   BaseButton,
   BaseDialog,
@@ -7,22 +7,27 @@ import {
   BaseQrCode,
   BaseTabs,
 } from '@/components/base'
-import { useAsyncAction, useCountUp, useFormat, useI18n, useToast } from '@/composables'
+import { useAsyncAction, useCountUp, useFormat, useI18n, useMemberFacade, useToast } from '@/composables'
 import { ROUTE_PATHS, UI_TIMING, VOUCHER_TABS } from '@/constants'
 import { loyaltyService } from '@/services'
-import { activeVouchersCount, availablePoints, memberState } from '@/stores'
 import { createIdempotencyKey } from '@/utils'
 import VouchersRedeemSection from './sections/VouchersRedeemSection.vue'
 import VouchersWalletSection from './sections/VouchersWalletSection.vue'
 
 const { t } = useI18n()
 const { fmtNumber } = useFormat()
+const { activeVouchersCount, availablePoints, myVouchers } = useMemberFacade()
 const { notify } = useToast()
 
 const tab = ref(VOUCHER_TABS.REDEEM)
 const selectedReward = ref(null)
 const activeVoucher = ref(null)
 let idempotencyKey = ''
+let isUnmounted = false
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
 
 const rewards = loyaltyService.getRewards()
 const animPoints = useCountUp(() => availablePoints.value, UI_TIMING.countUpDefaultDurationMs)
@@ -51,6 +56,7 @@ const { loading: redeeming, execute: confirmRedeem } = useAsyncAction(async () =
     const res = await loyaltyService.redeemReward(targetReward, requestKey)
     if (res?.ok) {
       notify(t('vouchers.redeemSuccess', { code: res.data.code }))
+      if (isUnmounted) return
       if (selectedReward.value?.id === targetReward.id) {
         selectedReward.value = null
       }
@@ -98,16 +104,21 @@ const { loading: redeeming, execute: confirmRedeem } = useAsyncAction(async () =
     <VouchersRedeemSection v-show="tab === VOUCHER_TABS.REDEEM" :rewards="rewards" @select="openConfirm" />
     <VouchersWalletSection
       v-show="tab === VOUCHER_TABS.MINE"
-      :vouchers="memberState.myVouchers"
-      @show-code="(v) => (activeVoucher = v)"
+      :vouchers="myVouchers"
+      @show-code="(voucher) => (activeVoucher = voucher)"
     />
 
-    <BaseDialog :open="Boolean(selectedReward)" :title="t('vouchers.confirmTitle')" @close="closeConfirm">
+    <BaseDialog
+      :open="Boolean(selectedReward)"
+      :title="t('vouchers.confirmTitle')"
+      :persistent="redeeming"
+      @close="closeConfirm"
+    >
       <template v-if="selectedReward">
         <p>{{ t('vouchers.confirmQuestion', { title: selectedReward.title, points: fmtNumber(selectedReward.points) }) }}</p>
         <ul class="small sum">
           <li>{{ t('vouchers.confirmCurrent', { points: fmtNumber(availablePoints) }) }}</li>
-          <li>{{ t('vouchers.confirmAfter', { points: fmtNumber(availablePoints - selectedReward.points) }) }}</li>
+          <li>{{ t('vouchers.confirmAfter', { points: fmtNumber(Math.max(0, availablePoints - selectedReward.points)) }) }}</li>
           <li>{{ t('vouchers.confirmRule') }}</li>
         </ul>
       </template>

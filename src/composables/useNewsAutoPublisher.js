@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { UI_TIMING } from '@/constants'
 import { liveNewsState, newsService } from '@/services/catalog.service'
+import { useI18n } from './useI18n'
 import { useToast } from './useToast'
 
 /**
@@ -9,6 +10,7 @@ import { useToast } from './useToast'
  * Dùng đúng 1 setTimeout sạch, bền vững qua LocalStorage và tự dừng khi hết kho bài.
  */
 export function useNewsAutoPublisher() {
+  const { isVi } = useI18n()
   const { notify } = useToast()
   let timerId = null
 
@@ -21,6 +23,7 @@ export function useNewsAutoPublisher() {
 
   function scheduleNext() {
     clearTimer()
+    if (typeof document !== 'undefined' && document.hidden) return
     if (!newsService.hasMoreLiveArticles()) return
 
     const waitMinutes = Math.max(1, Number(liveNewsState.step) || 1)
@@ -28,20 +31,28 @@ export function useNewsAutoPublisher() {
 
     timerId = setTimeout(() => {
       timerId = null
+      if (typeof document !== 'undefined' && document.hidden) return
       const article = newsService.publishNextLiveArticle()
       if (article) {
-        notify(`Bài viết mới: ${article.title}`)
+        notify(isVi.value ? `Bài viết mới: ${article.title}` : `New article: ${article.title}`)
       }
       scheduleNext()
     }, delayMs)
   }
 
+  function onVisibilityChange() {
+    if (document.hidden) clearTimer()
+    else scheduleNext()
+  }
+
   onMounted(() => {
+    document.addEventListener('visibilitychange', onVisibilityChange)
     scheduleNext()
   })
 
   onBeforeUnmount(() => {
     clearTimer()
+    document.removeEventListener('visibilitychange', onVisibilityChange)
   })
 
   return {

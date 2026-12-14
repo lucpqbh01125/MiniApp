@@ -6,6 +6,7 @@ import {
   LOYALTY_RULES,
   NOTIFICATION_CATEGORIES,
   POINT_BUCKETS,
+  PRODUCT_SORT_KEYS,
   ROUTE_PATHS,
   STORAGE_KEYS,
 } from '@/constants'
@@ -79,7 +80,7 @@ export const productService = {
     return Array.isArray(product?.badges) && product.badges.includes('Sản phẩm mới')
   },
 
-  filter({ category = ALL_FILTER, crop = '', query = '', sort = 'popular' } = {}) {
+  filter({ category = ALL_FILTER, crop = '', query = '', sort = PRODUCT_SORT_KEYS.POPULAR } = {}) {
     const term = normalizeSearchText(query)
     let list = PRODUCTS_MOCK.filter((item) => {
       const matchCat = category === ALL_FILTER || item.category === category
@@ -88,10 +89,10 @@ export const productService = {
       return matchCat && matchCrop && haystack.includes(term)
     })
 
-    if (sort === 'name') {
-      list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-    } else if (sort === 'points') {
-      list = [...list].sort((a, b) => b.badges.length - a.badges.length)
+    if (sort === PRODUCT_SORT_KEYS.NAME) {
+      list = [...list].sort((first, second) => first.name.localeCompare(second.name, 'vi'))
+    } else if (sort === PRODUCT_SORT_KEYS.POINTS) {
+      list = [...list].sort((first, second) => second.badges.length - first.badges.length)
     }
     return list
   },
@@ -108,7 +109,7 @@ export const newsService = {
 
   getFeatured() {
     const all = getAllArticlesReactive()
-    return all[0] || all.find((item) => item.featured) || null
+    return all.find((item) => item.isLiveNew) || all.find((item) => item.featured) || all[0] || null
   },
 
   getById(id) {

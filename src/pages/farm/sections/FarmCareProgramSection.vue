@@ -6,7 +6,7 @@ import { CARE_MILESTONES } from '@/constants'
 import { memberState } from '@/stores'
 
 const { t } = useI18n()
-const careDoneCount = computed(() => CARE_MILESTONES.filter((m) => m.done).length)
+const careDoneCount = computed(() => CARE_MILESTONES.filter((milestone) => milestone.done).length)
 </script>
 
 <template>

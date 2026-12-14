@@ -10,12 +10,17 @@ const props = defineProps({
   article: { type: Object, required: true },
 })
 
-const { t } = useI18n()
+const { isVi, t } = useI18n()
 const { fmtDate } = useFormat()
 const isUnread = computed(() => !newsService.isRead(props.article.id))
 const isRewarded = computed(() => newsService.isRewarded(props.article.id))
 const viewsCount = computed(() => newsService.getViews(props.article))
-const rewardPoints = computed(() => props.article.rewardPoints || LOYALTY_RULES.newsReadRewardPoints)
+const rewardPoints = computed(() => {
+  const raw = props.article?.rewardPoints
+  return raw === null || raw === undefined || raw === ''
+    ? LOYALTY_RULES.newsReadRewardPoints
+    : Number(raw)
+})
 </script>
 
 <template>
@@ -25,16 +30,16 @@ const rewardPoints = computed(() => props.article.rewardPoints || LOYALTY_RULES.
       <span class="f-pill"><BaseIcon name="sparkle" :size="12" /> {{ t('news.featuredBadge') }}</span>
       <span v-if="!isRewarded" class="f-reward">
         <span v-if="isUnread" class="f-dot"></span>
-        +{{ rewardPoints }}đ · {{ LOYALTY_RULES.newsReadDurationSeconds }}s
+        +{{ rewardPoints }}{{ isVi ? 'đ' : ' pts' }} · {{ LOYALTY_RULES.newsReadDurationSeconds }}s
       </span>
-      <span v-else class="f-done"><BaseIcon name="check" :size="11" /> Đã đọc</span>
+      <span v-else class="f-done"><BaseIcon name="check" :size="11" /> {{ isVi ? 'Đã đọc' : 'Read' }}</span>
     </div>
 
     <div class="f-glass">
       <h2>{{ article.title }}</h2>
       <p>{{ article.excerpt }}</p>
       <div class="f-meta">
-        <span>{{ fmtDate(article.date) }} · {{ viewsCount }} xem</span>
+        <span>{{ fmtDate(article.date) }} · {{ viewsCount }} {{ isVi ? 'xem' : 'views' }}</span>
         <span class="f-cta">{{ t('news.readArticle') }} <BaseIcon name="chevron" :size="14" /></span>
       </div>
     </div>

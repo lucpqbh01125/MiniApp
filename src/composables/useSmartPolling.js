@@ -1,11 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { POLLING_PHASES, POLLING_POLICY } from '@/constants'
-
-function applyJitter(baseMs, ratio = POLLING_POLICY.jitterRatio) {
-  const spread = baseMs * ratio
-  const offset = (Math.random() * 2 - 1) * spread
-  return Math.max(1_000, Math.round(baseMs + offset))
-}
+import { POLLING_PHASES, POLLING_POLICY, POLLING_STATUS_EVENTS } from '@/constants'
+import { computePollingSchedule } from '@/domain/polling.policy'
 
 /**
  * Adaptive Smart Polling composable:
@@ -80,54 +75,14 @@ export function useSmartPolling(taskFn, options = {}) {
   }
 
   function computeNextSchedule() {
-    // 1. Background tab: pause completely to save battery
-    if (!isVisible.value) {
-      return { phase: POLLING_PHASES.TAB_HIDDEN, delayMs: null }
-    }
-
-    // 2. Degraded or offline: choose tier based on elapsed outage duration
-    if (!isOnline.value || consecutiveErrors.value > 0) {
-      const started = degradedSince.value || Date.now()
-      const elapsed = Date.now() - started
-
-      // > 10 minutes: pause completely when OS reports offline, else 5-min low-power heartbeat
-      if (elapsed >= policy.phase2WindowMs) {
-        if (!isOnline.value) {
-          return { phase: POLLING_PHASES.OFFLINE_PAUSED, delayMs: null }
-        }
-        return {
-          phase: POLLING_PHASES.BACKOFF_HIBERNATE,
-          delayMs: applyJitter(policy.phase3HibernateMs, policy.jitterRatio),
-        }
-      }
-
-      // 1 - 10 minutes: medium backoff (60s -> 120s -> 180s)
-      if (elapsed >= policy.phase1WindowMs) {
-        const idx = Math.min(
-          Math.max(0, consecutiveErrors.value - policy.phase1StepsMs.length),
-          policy.phase2StepsMs.length - 1,
-        )
-        return {
-          phase: POLLING_PHASES.BACKOFF_MEDIUM_10M,
-          delayMs: applyJitter(policy.phase2StepsMs[idx], policy.jitterRatio),
-        }
-      }
-
-      // 0 - 1 minute: fast recovery backoff (5s -> 10s -> 20s -> 30s)
-      const idx = Math.min(Math.max(0, consecutiveErrors.value - 1), policy.phase1StepsMs.length - 1)
-      return {
-        phase: POLLING_PHASES.BACKOFF_FAST_1M,
-        delayMs: applyJitter(policy.phase1StepsMs[idx], policy.jitterRatio),
-      }
-    }
-
-    // 3. Healthy online: differentiate active vs idle user
-    const isIdle = Date.now() - lastActivityAt >= policy.idleThresholdMs
-    const baseMs = isIdle ? policy.onlineIdleMs : policy.onlineActiveMs
-    return {
-      phase: isIdle ? POLLING_PHASES.ONLINE_IDLE : POLLING_PHASES.ONLINE_ACTIVE,
-      delayMs: applyJitter(baseMs, 0.1),
-    }
+    return computePollingSchedule({
+      isVisible: isVisible.value,
+      isOnline: isOnline.value,
+      consecutiveErrors: consecutiveErrors.value,
+      degradedSince: degradedSince.value,
+      lastActivityAt,
+      policy,
+    })
   }
 
   function scheduleNext(overrideDelayMs = null) {
@@ -186,7 +141,7 @@ export function useSmartPolling(taskFn, options = {}) {
       lastError.value = null
       lastSuccessAt.value = new Date().toISOString()
 
-      if (wasDegraded) onStatusChange?.('recovered')
+      if (wasDegraded) onStatusChange?.(POLLING_STATUS_EVENTS.RECOVERED)
     } catch (err) {
       if (err?.name === 'AbortError' || err?.code === 'ERR_CANCELED' || myController.signal.aborted) {
         aborted = true
@@ -197,7 +152,7 @@ export function useSmartPolling(taskFn, options = {}) {
       consecutiveErrors.value += 1
       lastError.value = err?.message || 'POLL_FAILED'
 
-      if (wasHealthy) onStatusChange?.('degraded')
+      if (wasHealthy) onStatusChange?.(POLLING_STATUS_EVENTS.DEGRADED)
     } finally {
       if (controller === myController) {
         inFlight.value = false
@@ -227,7 +182,7 @@ export function useSmartPolling(taskFn, options = {}) {
     if (!degradedSince.value) degradedSince.value = Date.now()
     consecutiveErrors.value = Math.max(1, consecutiveErrors.value)
     controller?.abort()
-    onStatusChange?.('offline')
+    onStatusChange?.(POLLING_STATUS_EVENTS.OFFLINE)
     scheduleNext()
   }
 
@@ -268,6 +223,7 @@ export function useSmartPolling(taskFn, options = {}) {
   function stop() {
     started = false
     stopped = true
+    inFlight.value = false
     clearTimers()
     controller?.abort()
     controller = null

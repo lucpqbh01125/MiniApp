@@ -7,7 +7,7 @@ import {
   memberState,
   pendingPoints,
 } from '@/stores'
-import { getShortName } from '@/utils'
+import { formatCurrency, getShortName } from '@/utils'
 import { selectRelevantProducts } from './matcher'
 
 /** Xây dựng system prompt gọn nhẹ nhưng giàu ngữ cảnh hồ sơ & sản phẩm liên quan */
@@ -39,7 +39,7 @@ export function buildCompactSystemPrompt(userText, explicitProduct = null) {
     })
     .join('\n')
 
-  const pointUnitText = LOYALTY_RULES.spendPerPoint.toLocaleString('vi-VN')
+  const pointUnitText = formatCurrency(LOYALTY_RULES.spendPerPoint)
 
   return [
     `Bạn là Trợ lý AI siêu nhanh, linh hoạt, nhí nhảnh và thân thiện của "${STORE_INFO.name}". Xưng "em", gọi khách là "${shortName}".`,
@@ -48,7 +48,7 @@ export function buildCompactSystemPrompt(userText, explicitProduct = null) {
     '2. Nhanh gọn súc tích (2–4 câu hoặc 3–4 ý ngắn, tối đa ~110 từ), dùng emoji tự nhiên vừa phải, không dùng dấu sao markdown (**).',
     '3. TUYỆT ĐỐI KHÔNG lặp lại câu mở đầu, cấu trúc hay từ ngữ đã dùng ở các lượt trước.',
     '4. LUÔN kết thúc bằng 1 câu hỏi gợi mở ngắn gọn, tự nhiên để kéo cuộc trò chuyện tiếp tục.',
-    `Hồ sơ khách: ${memberState.user.name}, vườn ${memberState.farm.crop} ${memberState.farm.area}ha (${memberState.farm.province}), ${availablePoints.value}đ khả dụng, ${pendingPoints.value}đ chờ, NV ${completedMissionsCount.value}/${memberState.missions.length}, mã QR ${memberState.referral.code}. Quy tắc: ${pointUnitText}đ = 1đ theo hóa đơn.`,
+    `Hồ sơ khách: ${memberState.user.name}, vườn ${memberState.farm.crop} ${memberState.farm.area}ha (${memberState.farm.province}), ${availablePoints.value}đ khả dụng, ${pendingPoints.value}đ chờ, NV ${completedMissionsCount.value}/${memberState.missions.length}, mã QR ${memberState.referral.code}. Quy tắc: ${pointUnitText} = 1 điểm theo hóa đơn.`,
     `Kho ${PRODUCTS_MOCK.length} SP (không niêm yết giá bán):`,
     shortCatalog,
     'Chi tiết SP liên quan:',

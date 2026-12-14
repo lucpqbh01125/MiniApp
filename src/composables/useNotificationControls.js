@@ -1,5 +1,9 @@
 import { computed, ref } from 'vue'
-import { NOTIFICATION_CATEGORIES, NOTIFICATION_FILTERS } from '@/constants'
+import {
+  BROWSER_NOTIFICATION_PERMISSION,
+  NOTIFICATION_CATEGORIES,
+  NOTIFICATION_FILTERS,
+} from '@/constants'
 import { notificationService } from '@/services/notification.service'
 import {
   notificationState,
@@ -63,9 +67,9 @@ export function useNotificationControls() {
       })
     } else if (toggleResult.ok && !toggleResult.enabled) {
       notify(t('notifications.browserNotifOffToast'))
-    } else if (toggleResult.reason === 'denied') {
+    } else if (toggleResult.reason === BROWSER_NOTIFICATION_PERMISSION.DENIED) {
       notify(t('notifications.browserNotifDeniedToast'), 'error')
-    } else if (toggleResult.reason === 'unsupported') {
+    } else if (toggleResult.reason === BROWSER_NOTIFICATION_PERMISSION.UNSUPPORTED) {
       notify(t('notifications.browserNotifUnsupportedToast'), 'error')
     }
   }

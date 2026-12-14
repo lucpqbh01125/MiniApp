@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useI18n } from '@/composables'
-import { CHAT_ROLES } from '@/constants'
+import { CHAT_MESSAGE_STATUS, CHAT_ROLES } from '@/constants'
 import { CHAT_REACTION_EMOJIS } from '@/stores'
 
 const props = defineProps({
@@ -13,7 +13,7 @@ const props = defineProps({
 
 const emit = defineEmits(['action', 'toggle-picker', 'pick-reaction', 'remove-reaction'])
 
-const { pickLocale, t } = useI18n()
+const { isVi, pickLocale, t } = useI18n()
 
 const isUser = computed(() => props.message.role === CHAT_ROLES.USER)
 const isBot = computed(() => props.message.role === CHAT_ROLES.BOT)
@@ -58,9 +58,19 @@ const reactionEntries = computed(() => {
 
         <div class="msg-meta">
           <span class="msg-time">{{ clockLabel }}</span>
-          <span v-if="isUser" class="msg-tick" :class="{ received: message.status !== 'sent' }">
-            <BaseIcon :name="message.status === 'sent' ? 'check' : 'checkDouble'" :size="12" />
-            <span>{{ message.status === 'sent' ? 'Đã gửi' : 'Đã nhận' }}</span>
+          <span v-if="isUser" class="msg-tick" :class="{ received: message.status !== CHAT_MESSAGE_STATUS.SENT }">
+            <BaseIcon :name="message.status === CHAT_MESSAGE_STATUS.SENT ? 'check' : 'checkDouble'" :size="12" />
+            <span>
+              {{
+                message.status === CHAT_MESSAGE_STATUS.SENT
+                  ? isVi
+                    ? 'Đã gửi'
+                    : 'Sent'
+                  : isVi
+                    ? 'Đã nhận'
+                    : 'Delivered'
+              }}
+            </span>
           </span>
         </div>
 
@@ -72,7 +82,7 @@ const reactionEntries = computed(() => {
               type="button"
               class="z-pill"
               :class="{ pop: poppingKey === `${message.id}-${item.emoji}` }"
-              title="Chạm để bỏ biểu cảm này"
+              :title="isVi ? 'Chạm để bỏ biểu cảm này' : 'Tap to remove reaction'"
               @click="emit('remove-reaction', message.id, item.emoji)"
             >
               <span class="z-em">{{ item.emoji }}</span>
@@ -84,7 +94,7 @@ const reactionEntries = computed(() => {
             type="button"
             class="z-heart-btn"
             :class="{ open: pickerOpen }"
-            aria-label="Thả cảm xúc"
+            :aria-label="isVi ? 'Thả cảm xúc' : 'Add reaction'"
             @click="emit('toggle-picker', message.id)"
           >
             <BaseIcon name="heart" :size="11" />

@@ -1,4 +1,5 @@
-import { APP_CONFIG, NOTIFICATION_CATEGORIES } from '@/constants'
+import { NOTIFICATION_CATEGORIES } from '@/constants'
+import { createNotificationRepository } from '@/repositories'
 import {
   markAllNotificationsRead,
   markNotificationRead,
@@ -6,45 +7,37 @@ import {
   removeNotification,
   resetNotifications,
 } from '@/stores'
-import { request, wait } from './http.client'
 
-export const notificationService = {
-  list(category = NOTIFICATION_CATEGORIES.ALL) {
-    if (category === NOTIFICATION_CATEGORIES.ALL) return notificationState.items
-    return notificationState.items.filter((item) => item.category === category)
-  },
+/**
+ * Factory tạo NotificationService với Dependency Injection (DIP).
+ */
+export function createNotificationService(repository = createNotificationRepository()) {
+  return {
+    list(category = NOTIFICATION_CATEGORIES.ALL) {
+      if (category === NOTIFICATION_CATEGORIES.ALL) return notificationState.items
+      return notificationState.items.filter((item) => item.category === category)
+    },
 
-  async syncLatest({ signal } = {}) {
-    if (!APP_CONFIG.useMockApi) {
-      const res = await request('/notifications/poll', { signal })
-      if (!res.ok) throw new Error(res.error?.message || 'POLL_HTTP_ERROR')
-      return res
-    }
-    await wait(APP_CONFIG.mockDelayMs.fast)
-    if (signal?.aborted) {
-      const err = new Error('Aborted')
-      err.name = 'AbortError'
-      throw err
-    }
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      throw new Error('NETWORK_OFFLINE')
-    }
-    return { ok: true, count: notificationState.items.length }
-  },
+    syncLatest({ signal } = {}) {
+      return repository.syncLatest({ signal })
+    },
 
-  markRead(id) {
-    markNotificationRead(id)
-  },
+    markRead(id) {
+      markNotificationRead(id)
+    },
 
-  markAllRead() {
-    markAllNotificationsRead()
-  },
+    markAllRead() {
+      markAllNotificationsRead()
+    },
 
-  remove(id) {
-    removeNotification(id)
-  },
+    remove(id) {
+      removeNotification(id)
+    },
 
-  reset() {
-    resetNotifications()
-  },
+    reset() {
+      resetNotifications()
+    },
+  }
 }
+
+export const notificationService = createNotificationService()

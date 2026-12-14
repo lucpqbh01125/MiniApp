@@ -1,17 +1,33 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { BaseButton, BaseIcon, BaseSelect } from '@/components/base'
 import { useAsyncAction, useFieldA11y, useI18n, usePhotoUpload, useToast } from '@/composables'
-import { AFFECTED_AREAS, CROP_SYMPTOMS, CROPS, LOYALTY_RULES } from '@/constants'
+import { AFFECTED_AREAS, CROP_SYMPTOMS, CROPS, LOYALTY_RULES, PHOTO_REJECT_REASONS } from '@/constants'
 import { memberService } from '@/services'
 import { memberState } from '@/stores'
 
-const { t } = useI18n()
+const { isVi, t } = useI18n()
 const { notify } = useToast()
 const formEl = ref(null)
+let isUnmounted = false
 useFieldA11y(formEl)
 
-const { photos, maxPhotos, isFull, handleFileChange, removePhoto, clearPhotos } = usePhotoUpload(LOYALTY_RULES.maxUploadPhotos)
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
+const { photos, maxPhotos, isFull, handleFileChange, removePhoto, clearPhotos } = usePhotoUpload(
+  LOYALTY_RULES.maxUploadPhotos,
+  {
+    onReject(reason) {
+      if (reason === PHOTO_REJECT_REASONS.FILE_TOO_LARGE) {
+        notify(isVi.value ? 'Ảnh vượt quá 5 MB, vui lòng chọn ảnh nhỏ hơn.' : 'Image exceeds 5 MB limit.', 'error')
+      } else {
+        notify(isVi.value ? 'Vui lòng chỉ chọn tệp hình ảnh hợp lệ.' : 'Please choose a valid image file.', 'error')
+      }
+    },
+  },
+)
 
 const form = reactive({
   crop: memberState.farm.crop,
@@ -53,6 +69,7 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
           ? t('cropReport.toastRewarded', { points: LOYALTY_RULES.cropReportPoints })
           : t('cropReport.toastCapReached', { cap: LOYALTY_RULES.cropReportMonthlyCap }),
       )
+      if (isUnmounted) return
       clearPhotos()
       Object.assign(form, { symptoms: [], affected: '', desc: '' })
       formEl.value?.reset()
@@ -154,10 +171,24 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
         <span class="lg-ico lg-emerald"><BaseIcon name="camera" :size="20" /></span>
         <span class="up-txt">
           <strong>
-            {{ isFull ? `Đã chọn đủ ${maxPhotos}/${maxPhotos} ảnh` : t('cropReport.uploadBtn', { max: maxPhotos }) }}
+            {{
+              isFull
+                ? isVi
+                  ? `Đã chọn đủ ${maxPhotos}/${maxPhotos} ảnh`
+                  : `Selected ${maxPhotos}/${maxPhotos} photos`
+                : t('cropReport.uploadBtn', { max: maxPhotos })
+            }}
           </strong>
           <small class="muted">
-            {{ isFull ? 'Bấm dấu × trên ảnh nếu muốn đổi ảnh khác' : `JPG, PNG · chọn thêm nhiều lần (tối đa ${maxPhotos})` }}
+            {{
+              isFull
+                ? isVi
+                  ? 'Bấm dấu × trên ảnh nếu muốn đổi ảnh khác'
+                  : 'Tap × on a photo to replace it'
+                : isVi
+                  ? `JPG, PNG · chọn thêm nhiều lần (tối đa ${maxPhotos})`
+                  : `JPG, PNG · add multiple times (max ${maxPhotos})`
+            }}
           </small>
         </span>
       </label>
@@ -167,7 +198,7 @@ const { loading: sending, execute: submit } = useAsyncAction(async () => {
           <button
             type="button"
             class="thumb-del"
-            :aria-label="`Xóa ảnh ${idx + 1}`"
+            :aria-label="isVi ? `Xóa ảnh ${idx + 1}` : `Remove photo ${idx + 1}`"
             @click="removePhoto(idx)"
           >
             <BaseIcon name="close" :size="12" />

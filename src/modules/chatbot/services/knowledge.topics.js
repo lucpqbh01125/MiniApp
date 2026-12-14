@@ -1,4 +1,5 @@
 import { LOYALTY_RULES, MISSION_RULES, ROUTE_PATHS, STORE_INFO } from '@/constants'
+import { formatCurrency } from '@/utils'
 import { PRODUCTS_MOCK } from '@/mocks/catalog.mock'
 import {
   activeVouchersCount,
@@ -9,7 +10,7 @@ import {
   pendingPoints,
 } from '@/stores'
 import { getShortName } from '@/utils'
-import { eventService } from '../event.service'
+import { eventService } from '@/services/event.service'
 
 /** Xây dựng danh sách chủ đề nghiệp vụ (điểm, nhiệm vụ, QR, tin tức, bệnh cây, sản phẩm, sự kiện, cửa hàng) */
 export function buildKnowledgeTopics(pickFresh) {
@@ -50,7 +51,7 @@ export function buildKnowledgeTopics(pickFresh) {
       followup: () => ({
         text: {
           vi: pickFresh('topic_points_f', [
-            `Bí kíp gom điểm thần tốc cho ${shortName} 🚀:\n• Mua hàng: ${LOYALTY_RULES.spendPerPoint.toLocaleString('vi-VN')}đ = 1 điểm trên tổng hóa đơn (nhân ${mult})\n• Điểm danh hằng ngày: +${LOYALTY_RULES.dailyCheckinPoints}đ trong 1 giây\n• Đọc tin ${LOYALTY_RULES.newsReadDurationSeconds}s: +${LOYALTY_RULES.newsReadRewardPoints}đ/bài\n• Đánh giá sản phẩm mới: +${LOYALTY_RULES.newProductReviewPoints}đ\n\n${shortName} muốn làm thử cái dễ ăn điểm nhất ngay bây giờ không?`,
+            `Bí kíp gom điểm thần tốc cho ${shortName} 🚀:\n• Mua hàng: ${formatCurrency(LOYALTY_RULES.spendPerPoint)} = 1 điểm trên tổng hóa đơn (nhân ${mult})\n• Điểm danh hằng ngày: +${LOYALTY_RULES.dailyCheckinPoints}đ trong 1 giây\n• Đọc tin ${LOYALTY_RULES.newsReadDurationSeconds}s: +${LOYALTY_RULES.newsReadRewardPoints}đ/bài\n• Đánh giá sản phẩm mới: +${LOYALTY_RULES.newProductReviewPoints}đ\n\n${shortName} muốn làm thử cái dễ ăn điểm nhất ngay bây giờ không?`,
             `Mẹo nhỏ ít ai để ý nè ${shortName} 😉: Quét mã QR giới thiệu bạn bè hoặc thả tim bài viết đều cộng điểm thêm ngoài hóa đơn mua hàng đó!\n\n${shortName} đã điểm danh hôm nay chưa nhỉ?`,
           ]),
           en: `Fast ways to earn: Daily check-in (+${LOYALTY_RULES.dailyCheckinPoints}), ${LOYALTY_RULES.newsReadDurationSeconds}s article reading (+${LOYALTY_RULES.newsReadRewardPoints}), product reviews (+${LOYALTY_RULES.newProductReviewPoints}), and QR referrals! Have you checked in today?`,

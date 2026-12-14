@@ -8,6 +8,17 @@ export const CHAT_ROLES = Object.freeze({
   USER: 'user', // Tin nhắn từ người dùng
 })
 
+/** Trạng thái gửi/nhận tin nhắn của người dùng */
+export const CHAT_MESSAGE_STATUS = Object.freeze({
+  SENT: 'sent',
+  RECEIVED: 'received',
+})
+
+/** Chủ đề ngữ cảnh hội thoại gần nhất */
+export const CHAT_TOPICS = Object.freeze({
+  PRODUCT_DETAIL: 'product_detail',
+})
+
 /** Danh sách chip câu hỏi gợi ý nhanh phía trên ô nhập tin nhắn */
 export const CHAT_QUICK_PROMPTS = Object.freeze([
   { id: 'qp-points', labelKey: 'chatbot.qpPoints' }, // Hỏi điểm & ưu đãi

@@ -99,8 +99,17 @@ export function useFloatingDrag({ threshold = UI_TIMING.floatingDragTapThreshold
   function onPointerUp(pointerEvent) {
     if (!dragging.value) return
     dragging.value = false
+    dragOrigin = null
     elRef.value?.releasePointerCapture?.(pointerEvent.pointerId)
     if (!hasMoved) onTap?.()
+  }
+
+  function onPointerCancel(pointerEvent) {
+    if (!dragging.value) return
+    dragging.value = false
+    dragOrigin = null
+    hasMoved = false
+    elRef.value?.releasePointerCapture?.(pointerEvent.pointerId)
   }
 
   function onResize() {
@@ -137,5 +146,6 @@ export function useFloatingDrag({ threshold = UI_TIMING.floatingDragTapThreshold
     onPointerDown,
     onPointerMove,
     onPointerUp,
+    onPointerCancel,
   }
 }

@@ -1,4 +1,4 @@
-import { reloadWithCacheBust } from './buildVersionGuard'
+import { CACHE_BUST_QUERY_PARAM, reloadWithCacheBust } from './buildVersionGuard'
 
 const RELOAD_STORAGE_KEY = 'vnm_stale_chunk_reloaded'
 
@@ -16,12 +16,21 @@ function isChunkLoadError(err) {
 
 function reloadOnceForStaleChunk() {
   if (typeof window === 'undefined') return
+  let storageOk
   try {
     const alreadyReloaded = sessionStorage.getItem(RELOAD_STORAGE_KEY)
     if (alreadyReloaded === window.location.href) return
     sessionStorage.setItem(RELOAD_STORAGE_KEY, window.location.href)
+    storageOk = true
   } catch {
-    // Ignore storage errors in restricted WebViews
+    storageOk = false
+  }
+  if (!storageOk) {
+    try {
+      if (new URL(window.location.href).searchParams.has(CACHE_BUST_QUERY_PARAM)) return
+    } catch {
+      return
+    }
   }
   reloadWithCacheBust()
 }

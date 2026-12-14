@@ -288,10 +288,10 @@ export const DEMO_USERS = [
 ]
 
 export function findDemoUserById(id) {
-  return DEMO_USERS.find((u) => u.id === id) || DEMO_USERS[0]
+  return DEMO_USERS.find((demoUser) => demoUser.id === id) || DEMO_USERS[0]
 }
 
 export function findDemoUserByCode(code) {
   const clean = String(code || '').trim().toUpperCase()
-  return DEMO_USERS.find((u) => u.user.referralCode.toUpperCase() === clean) || null
+  return DEMO_USERS.find((demoUser) => demoUser.user.referralCode.toUpperCase() === clean) || null
 }

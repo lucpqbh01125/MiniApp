@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { BaseBadge, BaseButton, BaseIcon, BaseNotice, BaseStarRating } from '@/components/base'
 import { ProductArt } from '@/components/domain'
 import { useI18n } from '@/composables'
@@ -17,6 +17,12 @@ const emit = defineEmits(['contact'])
 const { isVi, t } = useI18n()
 const zoomOpen = ref(false)
 const activeIdx = ref(0)
+let askingAi = false
+let isUnmounted = false
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
 
 watch(
   () => props.product.id,
@@ -67,8 +73,17 @@ function stepPhoto(delta) {
 }
 
 async function onAskAi() {
-  const svc = await loadChatbotService()
-  svc.askAboutProduct(props.product)
+  if (askingAi) return
+  askingAi = true
+  try {
+    const chatbotService = await loadChatbotService()
+    if (isUnmounted) return
+    chatbotService.askAboutProduct(props.product)
+  } catch {
+    // Bỏ qua nếu không thể tải module chatbot
+  } finally {
+    askingAi = false
+  }
 }
 </script>
 
@@ -175,7 +190,7 @@ async function onAskAi() {
 
       <div v-if="product.crops.length" class="row wrap">
         <span class="small muted">{{ t('products.suitableFor') }}</span>
-        <BaseBadge v-for="c in product.crops" :key="c" tone="gray">{{ c }}</BaseBadge>
+        <BaseBadge v-for="cropName in product.crops" :key="cropName" tone="gray">{{ cropName }}</BaseBadge>
       </div>
 
       <!-- Primary Actions: Ask Store + Ask AI + Save -->

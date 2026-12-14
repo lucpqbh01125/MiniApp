@@ -9,8 +9,9 @@ export function useNavigation() {
   const router = useRouter()
 
   function goBack(fallbackPath = ROUTE_PATHS.HOME) {
+    const target = typeof fallbackPath === 'string' && fallbackPath ? fallbackPath : ROUTE_PATHS.HOME
     if (typeof window !== 'undefined' && window.history.state?.back) router.back()
-    else router.push(fallbackPath)
+    else router.push(target)
   }
 
   function replaceQuery(patch) {

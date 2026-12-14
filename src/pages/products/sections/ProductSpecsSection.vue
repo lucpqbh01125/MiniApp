@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { BaseIcon } from '@/components/base'
 import { useI18n } from '@/composables'
-import { loadChatbotService } from '@/services/chatbot.loader'
+import { loadChatbotService } from '@/modules/chatbot'
 
 const props = defineProps({
   product: { type: Object, default: null },
@@ -26,11 +26,11 @@ const guideTabs = computed(() => [
 ])
 
 function specIcon(key) {
-  const k = String(key || '').toLowerCase()
-  if (k.includes('quy cách') || k.includes('dung tích')) return 'bag'
-  if (k.includes('thành phần') || k.includes('mật độ') || k.includes('chất liệu')) return 'sparkle'
-  if (k.includes('thời điểm') || k.includes('thu hoạch') || k.includes('thời gian')) return 'clock'
-  if (k.includes('an toàn') || k.includes('bảo quản')) return 'shield'
+  const normalizedKey = String(key || '').toLowerCase()
+  if (normalizedKey.includes('quy cách') || normalizedKey.includes('dung tích')) return 'bag'
+  if (normalizedKey.includes('thành phần') || normalizedKey.includes('mật độ') || normalizedKey.includes('chất liệu')) return 'sparkle'
+  if (normalizedKey.includes('thời điểm') || normalizedKey.includes('thu hoạch') || normalizedKey.includes('thời gian')) return 'clock'
+  if (normalizedKey.includes('an toàn') || normalizedKey.includes('bảo quản')) return 'shield'
   return 'clipboard'
 }
 

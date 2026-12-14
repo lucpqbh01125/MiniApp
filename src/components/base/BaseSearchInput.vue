@@ -1,12 +1,17 @@
 <script setup>
+import { computed } from 'vue'
+import { useI18n } from '@/composables'
 import BaseIcon from './BaseIcon.vue'
 
 const model = defineModel({ type: String, default: '' })
 
-defineProps({
+const props = defineProps({
   label: { type: String, required: true },
-  placeholder: { type: String, default: 'Tìm kiếm…' },
+  placeholder: { type: String, default: '' },
 })
+
+const { isVi } = useI18n()
+const resolvedPlaceholder = computed(() => props.placeholder || (isVi.value ? 'Tìm kiếm…' : 'Search…'))
 </script>
 
 <template>
@@ -17,7 +22,7 @@ defineProps({
       v-model="model"
       class="input"
       type="search"
-      :placeholder="placeholder"
+      :placeholder="resolvedPlaceholder"
       enterkeyhint="search"
     />
   </label>

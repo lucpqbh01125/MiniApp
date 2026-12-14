@@ -29,7 +29,7 @@ const tabs = computed(() => [
       <RouterLink :to="ROUTE_PATHS.MISSIONS" class="pq-card pq-indigo">
         <div class="pq-top">
           <span class="pq-ico ico-indigo"><BaseIcon name="sparkle" :size="16" /></span>
-          <span class="pq-pill pill-indigo">+{{ LOYALTY_RULES.dailyCheckinPoints }}đ/{{ isVi ? 'ngày' : 'day' }}</span>
+          <span class="pq-pill pill-indigo">+{{ LOYALTY_RULES.dailyCheckinPoints }}{{ isVi ? 'đ/ngày' : ' pts/day' }}</span>
         </div>
         <div class="pq-copy">
           <strong>{{ isVi ? 'Nhiệm vụ ngày' : 'Daily Missions' }}</strong>
@@ -40,7 +40,7 @@ const tabs = computed(() => [
       <RouterLink :to="ROUTE_PATHS.NEWS" class="pq-card pq-emerald">
         <div class="pq-top">
           <span class="pq-ico ico-emerald"><BaseIcon name="book" :size="16" /></span>
-          <span class="pq-pill pill-emerald">+{{ LOYALTY_RULES.newsReadRewardPoints }}đ/{{ isVi ? 'bài' : 'read' }}</span>
+          <span class="pq-pill pill-emerald">+{{ LOYALTY_RULES.newsReadRewardPoints }}{{ isVi ? 'đ/bài' : ' pts/read' }}</span>
         </div>
         <div class="pq-copy">
           <strong>{{ isVi ? `Đọc tin ${LOYALTY_RULES.newsReadDurationSeconds}s` : `Read ${LOYALTY_RULES.newsReadDurationSeconds}s` }}</strong>

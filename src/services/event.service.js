@@ -50,7 +50,13 @@ export const eventService = {
       detail: 'Điểm chỉ khả dụng khi check-in tại sự kiện',
     })
     logActivity(`Đăng ký tham gia sự kiện "${eventItem.title}"`)
-    missionService.track(MISSION_TYPES.JOIN_EVENT, 1)
+    if (!Array.isArray(memberState.rewardedEventIds)) {
+      memberState.rewardedEventIds = []
+    }
+    if (!memberState.rewardedEventIds.includes(eventItem.id)) {
+      memberState.rewardedEventIds.push(eventItem.id)
+      missionService.track(MISSION_TYPES.JOIN_EVENT, 1)
+    }
     return registration
   },
 

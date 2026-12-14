@@ -1,18 +1,17 @@
 <script setup>
 import { ref } from 'vue'
-import { BaseBadge, BaseButton, BaseCard, BaseIcon } from '@/components/base'
-import { useI18n, useToast } from '@/composables'
-import { memberService } from '@/services'
-import { memberState } from '@/stores'
+import { BaseBadge, BaseButton, BaseCard, BaseEmptyState, BaseIcon } from '@/components/base'
+import { useI18n, useMemberFacade, useToast } from '@/composables'
 
-const { t } = useI18n()
+const { isVi, t } = useI18n()
+const { addReferralInvite, referral } = useMemberFacade()
 const { notify } = useToast()
 const inviteeName = ref('')
 
 const TONES = ['lg-indigo', 'lg-emerald', 'lg-amber', 'lg-sky']
 
 function addInvite() {
-  if (!memberService.addReferralInvite(inviteeName.value)) return
+  if (!addReferralInvite(inviteeName.value)) return
   inviteeName.value = ''
   notify(t('referral.addedToast'))
 }
@@ -22,7 +21,7 @@ function addInvite() {
   <BaseCard as="section" padded class="section ref-list-card stagger-in" style="--i: 2">
     <div class="row-between">
       <h2 class="h2">{{ t('referral.listTitle') }}</h2>
-      <BaseBadge tone="blue">{{ memberState.referral.invited.length }}</BaseBadge>
+      <BaseBadge tone="blue">{{ referral.invited.length }}</BaseBadge>
     </div>
 
     <form class="add-bar" @submit.prevent="addInvite">
@@ -33,10 +32,10 @@ function addInvite() {
       <BaseButton type="submit" size="sm" class="add-btn">{{ t('common.add') }}</BaseButton>
     </form>
 
-    <ul class="list">
+    <ul v-if="referral.invited.length" class="list">
       <li
-        v-for="(person, idx) in memberState.referral.invited"
-        :key="`${person.name}-${idx}`"
+        v-for="(person, idx) in referral.invited"
+        :key="person.id || `${person.name}-${person.date || idx}`"
         class="inv-row"
       >
         <span class="lg-ico lg-sm" :class="TONES[idx % TONES.length]">
@@ -49,6 +48,12 @@ function addInvite() {
         <BaseBadge tone="gold">{{ person.status }}</BaseBadge>
       </li>
     </ul>
+    <BaseEmptyState
+      v-else
+      icon="users"
+      :title="isVi ? 'Chưa có lời mời nào' : 'No referrals yet'"
+      :description="isVi ? 'Chia sẻ mã QR hoặc thêm tên nhà vườn để bắt đầu nhận thưởng.' : 'Share your QR code or add a grower to start earning rewards.'"
+    />
   </BaseCard>
 </template>
 

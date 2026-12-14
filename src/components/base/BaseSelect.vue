@@ -18,7 +18,7 @@ const rootEl = ref(null)
 const safeOptions = computed(() => (Array.isArray(props.options) ? props.options : []))
 
 const currentLabel = computed(() => {
-  const found = safeOptions.value.find((opt) => opt.value === model.value)
+  const found = safeOptions.value.find((option) => option.value === model.value)
   return found ? found.label : props.placeholder
 })
 
@@ -26,13 +26,13 @@ function toggle() {
   open.value = !open.value
 }
 
-function selectOption(val) {
-  model.value = val
+function selectOption(selectedValue) {
+  model.value = selectedValue
   open.value = false
 }
 
-function onDocClick(e) {
-  if (open.value && rootEl.value && !rootEl.value.contains(e.target)) {
+function onDocClick(pointerEvent) {
+  if (open.value && rootEl.value && !rootEl.value.contains(pointerEvent.target)) {
     open.value = false
   }
 }
@@ -77,17 +77,17 @@ onBeforeUnmount(() => {
         :class="{ 'align-end': align === 'end' }"
         :aria-label="ariaLabel"
       >
-        <li v-for="opt in safeOptions" :key="String(opt.value)" role="none">
+        <li v-for="option in safeOptions" :key="String(option.value)" role="none">
           <button
             type="button"
             role="option"
             class="sel-opt"
-            :aria-selected="opt.value === model"
-            :class="{ active: opt.value === model }"
-            @click="selectOption(opt.value)"
+            :aria-selected="option.value === model"
+            :class="{ active: option.value === model }"
+            @click="selectOption(option.value)"
           >
-            <span class="opt-lbl">{{ opt.label }}</span>
-            <BaseIcon v-if="opt.value === model" name="check" :size="15" class="opt-chk" />
+            <span class="opt-lbl">{{ option.label }}</span>
+            <BaseIcon v-if="option.value === model" name="check" :size="15" class="opt-chk" />
           </button>
         </li>
       </ul>

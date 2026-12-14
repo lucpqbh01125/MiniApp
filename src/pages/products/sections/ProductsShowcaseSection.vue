@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
           <span class="podium-glow" aria-hidden="true"></span>
         </div>
 
-        <div class="st-pager" aria-label="Chuyển sản phẩm nổi bật" @click.stop>
+        <div class="st-pager" :aria-label="isVi ? 'Chuyển sản phẩm nổi bật' : 'Switch featured products'" @click.stop>
           <button
             type="button"
             class="st-nav-btn"

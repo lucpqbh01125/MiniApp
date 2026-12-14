@@ -20,17 +20,17 @@ const TINT_TONE = {
 }
 
 const rewardCards = computed(() => {
-  const avail = availablePoints.value
+  const availableBalance = availablePoints.value
   return props.rewards.map((reward) => {
     const stock = loyaltyService.getRewardStock(reward.id)
-    const state = stock <= 0 ? 'out' : avail < reward.points ? 'short' : 'ok'
+    const state = stock <= 0 ? 'out' : availableBalance < reward.points ? 'short' : 'ok'
     return {
       reward,
       stock,
       state,
-      progressPct: Math.min(100, Math.round((avail / Math.max(1, reward.points)) * 100)),
+      progressPct: Math.min(100, Math.round((availableBalance / Math.max(1, reward.points)) * 100)),
       tone: state === 'out' ? 'lg-slate' : (TINT_TONE[reward.tint] || 'lg-emerald'),
-      shortfall: Math.max(0, reward.points - avail),
+      shortfall: Math.max(0, reward.points - availableBalance),
     }
   })
 })

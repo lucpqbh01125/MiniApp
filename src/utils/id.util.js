@@ -11,12 +11,12 @@ export function createIdempotencyKey(scope = 'req') {
 
 export function createVoucherCode(rewardId = 'REWD') {
   const slug = String(rewardId).replace(/^v-/, '').slice(0, 4).toUpperCase() || 'VNM'
-  const num = Math.floor(1000 + Math.random() * 9000)
-  return `VNM-${slug}-${num}`
+  const randomDigits = Math.floor(1000 + Math.random() * 9000)
+  return `VNM-${slug}-${randomDigits}`
 }
 
 export function createEventCode(eventId = 'EVNT') {
   const slug = String(eventId).slice(0, 4).toUpperCase()
-  const num = Math.floor(100 + Math.random() * 900)
-  return `EV-${slug}-${num}`
+  const randomDigits = Math.floor(100 + Math.random() * 900)
+  return `EV-${slug}-${randomDigits}`
 }

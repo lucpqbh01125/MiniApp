@@ -23,7 +23,7 @@ const menuGroups = computed(() => [
     items: [
       { to: ROUTE_PATHS.FARM, icon: 'sprout', tone: 'lg-teal', label: t('drawer.farm'), sub: `${memberState.farm.crop} · ${memberState.farm.area} ha · ${memberState.farm.province}` },
       { to: ROUTE_PATHS.CROP_REPORT, icon: 'camera', tone: 'lg-rose', label: t('drawer.cropReport'), sub: t('account.cropReportSub') },
-      { to: ROUTE_PATHS.REVIEWS, icon: 'star', tone: 'lg-gold', label: t('drawer.reviews'), sub: t('account.reviewsSub', { count: memberState.reviews.filter((r) => r.mine).length }) },
+      { to: ROUTE_PATHS.REVIEWS, icon: 'star', tone: 'lg-gold', label: t('drawer.reviews'), sub: t('account.reviewsSub', { count: memberState.reviews.filter((review) => review.mine).length }) },
       { to: ROUTE_PATHS.EVENTS, icon: 'calendar', tone: 'lg-sky', label: t('drawer.events'), sub: t('account.eventsSub', { count: Object.keys(memberState.registrations).length }) },
     ],
   },

@@ -83,11 +83,13 @@ export function resolveRuntimeApiKey() {
 }
 
 /** Gọi AI qua Worker proxy (luồng chuẩn trên production — không lộ API key) */
-export async function streamProxyReply(userText, product = null, onChunk = null) {
+export async function streamProxyReply(userText, product = null, onChunk = null, externalSignal = null) {
   const proxyUrl = ENV_CONFIG.aiProxyUrl
-  if (!proxyUrl) return null
+  if (!proxyUrl || externalSignal?.aborted) return null
 
   const controller = new AbortController()
+  const onExternalAbort = () => controller.abort()
+  externalSignal?.addEventListener('abort', onExternalAbort, { once: true })
   const timeoutTimer = setTimeout(() => controller.abort(), UI_TIMING.chatProxyTimeoutMs)
 
   try {
@@ -121,19 +123,23 @@ export async function streamProxyReply(userText, product = null, onChunk = null)
     return null
   } finally {
     clearTimeout(timeoutTimer)
+    externalSignal?.removeEventListener('abort', onExternalAbort)
   }
 }
 
 /** Gọi trực tiếp Gemini API khi phát triển cục bộ hoặc người dùng nhập session key */
-export async function streamGeminiReply(userText, product = null, onChunk = null) {
+export async function streamGeminiReply(userText, product = null, onChunk = null, externalSignal = null) {
   const apiKey = resolveRuntimeApiKey()
-  if (!apiKey || !ENV_CONFIG.geminiApiBase || !ENV_CONFIG.geminiModels.length) return null
+  if (!apiKey || !ENV_CONFIG.geminiApiBase || !ENV_CONFIG.geminiModels.length || externalSignal?.aborted) return null
 
   const systemPrompt = buildCompactSystemPrompt(userText, product)
   const contents = buildConversationContents(userText)
 
   for (const model of ENV_CONFIG.geminiModels) {
+    if (externalSignal?.aborted) return null
     const controller = new AbortController()
+    const onExternalAbort = () => controller.abort()
+    externalSignal?.addEventListener('abort', onExternalAbort, { once: true })
     const timeoutTimer = setTimeout(() => controller.abort(), UI_TIMING.chatDirectApiTimeoutMs)
 
     const generationConfig = /(2\.5|3\.)/.test(model)
@@ -169,6 +175,7 @@ export async function streamGeminiReply(userText, product = null, onChunk = null
       // Thử model tiếp theo trong danh sách cấu hình
     } finally {
       clearTimeout(timeoutTimer)
+      externalSignal?.removeEventListener('abort', onExternalAbort)
     }
   }
 

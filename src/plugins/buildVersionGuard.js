@@ -40,14 +40,27 @@ export function reloadWithCacheBust({
 } = {}) {
   if (!win?.location) return false
 
+  let storageOk
   try {
     const lastReloadTs = Number(win.sessionStorage?.getItem(RELOAD_COOLDOWN_STORAGE_KEY) || 0)
     if (lastReloadTs && now - lastReloadTs < cooldownMs) {
       return false
     }
     win.sessionStorage?.setItem(RELOAD_COOLDOWN_STORAGE_KEY, String(now))
+    storageOk = Boolean(win.sessionStorage)
   } catch {
-    // Ignore storage errors in restricted WebViews
+    storageOk = false
+  }
+
+  if (!storageOk) {
+    try {
+      const currentUrl = new URL(win.location.href)
+      if (currentUrl.searchParams.has(CACHE_BUST_QUERY_PARAM)) {
+        return false
+      }
+    } catch {
+      return false
+    }
   }
 
   try {
@@ -114,9 +127,11 @@ export function installBuildVersionWatcher({
 
   let lastCheckedAt = 0
   let inFlight = false
+  let destroyed = false
+  let activeController = null
 
   async function checkNow({ force = false } = {}) {
-    if (inFlight) return false
+    if (destroyed || inFlight) return false
     if (win.navigator?.onLine === false) return false
 
     const now = Date.now()
@@ -126,15 +141,19 @@ export function installBuildVersionWatcher({
 
     inFlight = true
     lastCheckedAt = now
+    const controller = typeof AbortController === 'function' ? new AbortController() : null
+    activeController = controller
 
     try {
       const separator = versionUrl.includes('?') ? '&' : '?'
       const response = await fetchImpl(`${versionUrl}${separator}t=${now}`, {
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache' },
+        ...(controller ? { signal: controller.signal } : {}),
       })
-      if (!response?.ok) return false
+      if (destroyed || !response?.ok) return false
       const payload = await response.json()
+      if (destroyed) return false
       const remoteBuildId = typeof payload?.buildId === 'string' ? payload.buildId.trim() : ''
       if (isTrackableBuildId(remoteBuildId) && remoteBuildId !== buildId) {
         onNewBuild(remoteBuildId)
@@ -144,6 +163,7 @@ export function installBuildVersionWatcher({
     } catch {
       return false
     } finally {
+      if (activeController === controller) activeController = null
       inFlight = false
     }
   }
@@ -173,6 +193,9 @@ export function installBuildVersionWatcher({
   return {
     checkNow,
     destroy() {
+      destroyed = true
+      activeController?.abort()
+      activeController = null
       doc?.removeEventListener?.('visibilitychange', handleVisibilityChange)
       win.removeEventListener?.('pageshow', handlePageShow)
       win.removeEventListener?.('online', handleOnline)
