@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "deploy": "pnpm build && wrangler deploy",
     "lint": "eslint src worker tests",
     "lint:fix": "eslint src worker tests --fix",
     "format:check": "prettier --check \"src/**/*.{js,vue}\" \"worker/**/*.js\" \"tests/**/*.js\"",

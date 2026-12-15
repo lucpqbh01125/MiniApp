@@ -3,7 +3,7 @@
 Ứng dụng web hội viên, tra cứu sản phẩm nông nghiệp và trợ lý AI cho **Nông Dược HAI**.
 
 - **Stack:** Vue 3.5 · Vue Router 4.5 · Vite 6 · Vitest 5 · Cloudflare Workers (`worker/index.js`)
-- **Live:** https://miniapp.nongduochai.workers.dev
+- **Live:** https://miniapp.kawaiiluky.workers.dev
 
 ## Yêu cầu
 

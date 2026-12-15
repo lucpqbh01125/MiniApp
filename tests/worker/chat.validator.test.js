@@ -16,7 +16,7 @@ describe('Worker env & CORS middleware', () => {
       GEMINI_API_KEY: '  test-key  ',
       GEMINI_API_BASE: 'https://generativelanguage.googleapis.com/v1beta/models///',
       GEMINI_MODELS: 'model-a, model-b , ',
-      ALLOWED_ORIGINS: 'https://miniapp.nongduochai.workers.dev, http://localhost:5173',
+      ALLOWED_ORIGINS: 'https://miniapp.kawaiiluky.workers.dev, http://localhost:5173',
     })
     expect(validCfg.geminiApiKey).toBe('test-key')
     expect(validCfg.geminiApiBase).toBe('https://generativelanguage.googleapis.com/v1beta/models')
@@ -25,11 +25,11 @@ describe('Worker env & CORS middleware', () => {
   })
 
   it('enforces CORS allowlist and exposes X-AI-Model header', () => {
-    const allowed = ['https://miniapp.nongduochai.workers.dev', 'http://localhost:5173']
-    const reqUrl = new URL('https://miniapp.nongduochai.workers.dev/api/chat')
+    const allowed = ['https://miniapp.kawaiiluky.workers.dev', 'http://localhost:5173']
+    const reqUrl = new URL('https://miniapp.kawaiiluky.workers.dev/api/chat')
 
     expect(isOriginAllowed('', reqUrl, allowed)).toBe(true)
-    expect(isOriginAllowed('https://miniapp.nongduochai.workers.dev', reqUrl, allowed)).toBe(true)
+    expect(isOriginAllowed('https://miniapp.kawaiiluky.workers.dev', reqUrl, allowed)).toBe(true)
     expect(isOriginAllowed('http://localhost:5173', reqUrl, allowed)).toBe(true)
     expect(isOriginAllowed('https://evil.example.com', reqUrl, allowed)).toBe(false)
 
@@ -84,11 +84,11 @@ describe('Worker chat handler integration', () => {
     GEMINI_API_KEY: 'test-secret',
     GEMINI_API_BASE: 'https://api.example.test/models',
     GEMINI_MODELS: 'model-fail,model-ok',
-    ALLOWED_ORIGINS: 'https://miniapp.nongduochai.workers.dev',
+    ALLOWED_ORIGINS: 'https://miniapp.kawaiiluky.workers.dev',
   }
 
   it('blocks unauthorized origin with 403', async () => {
-    const req = new Request('https://miniapp.nongduochai.workers.dev/api/chat', {
+    const req = new Request('https://miniapp.kawaiiluky.workers.dev/api/chat', {
       method: 'POST',
       headers: { Origin: 'https://attacker.test', 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'hi' }] }] }),
@@ -103,7 +103,7 @@ describe('Worker chat handler integration', () => {
       called += 1
       return new Response('', { status: 200 })
     }
-    const req = new Request('https://miniapp.nongduochai.workers.dev/api/chat', {
+    const req = new Request('https://miniapp.kawaiiluky.workers.dev/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(null),
@@ -129,7 +129,7 @@ describe('Worker chat handler integration', () => {
       return new Response(stream, { status: 200 })
     }
 
-    const req = new Request('https://miniapp.nongduochai.workers.dev/api/chat', {
+    const req = new Request('https://miniapp.kawaiiluky.workers.dev/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Chào bot' }] }] }),
@@ -142,7 +142,7 @@ describe('Worker chat handler integration', () => {
   })
 
   it('reports health status accurately', async () => {
-    const req = new Request('https://miniapp.nongduochai.workers.dev/api/health')
+    const req = new Request('https://miniapp.kawaiiluky.workers.dev/api/health')
     const okRes = handleHealthRequest(req, baseEnv)
     expect(okRes.status).toBe(200)
     const badRes = handleHealthRequest(req, {})
