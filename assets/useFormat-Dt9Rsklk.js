@@ -1,1 +1,0 @@
-import{aE as m,aF as n,aG as o,aH as s,aI as u,b as f}from"./index-uOFja677.js";function g(){const{locale:e,t:r}=f();return{fmtNumber:t=>u(t,e.value),fmtCurrency:(t,a="VND")=>s(t,e.value,a),fmtDate:(t,a)=>o(t,a,e.value),fmtGreeting:t=>r(n(t)),maskPhone:m}}export{g as u};
